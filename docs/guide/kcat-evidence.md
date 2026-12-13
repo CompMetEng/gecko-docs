@@ -143,9 +143,9 @@ The tuned kcat and the sources are on one scale, so `fold` and the `src_` column
 
 ## Compare the selected BRENDA kcat with the EC tree
 
-`ecTreeMeasurements` (Python `ec_tree_measurements`) places the selected BRENDA kcat of a reaction among the BRENDA measurements of its EC number. For each selected reaction, it takes the EC number that the EC-tree estimate uses (the one with the most measurements) and collects the wild-type BRENDA measurements at three levels: the full EC number (level 4), its 3-digit class (level 3) and its 2-digit class (level 2). Each class contains the measurements of the deeper levels. The measurements are read from the BRENDA measurement table of the project.
+`ecTreeMeasurements` (Python `ec_tree_measurements`) places the selected BRENDA kcat of a reaction among the BRENDA measurements of its EC number. The selected BRENDA kcat is the highest value among the rows of the `brenda` source file (see [Choose the kcat sources](kcat-sources.md)) with origin 1 and no EC wildcard. These rows hold the value for the organism of the ecModel and the substrate of the reaction. The value can differ from `ec.kcat`, for example when the preset takes the median of several kcats or another source has priority. A reaction without such a row, or a project without the `brenda` file, has `NaN` in the `brenda` columns.
 
-The selected BRENDA kcat is the highest value of the rows of the `brenda` source file (see [Choose the kcat sources](kcat-sources.md)) that have origin 1 and no EC wildcard, that is, the value of the organism of the ecModel on the substrate of the reaction. It can differ from `ec.kcat`, for example when the preset takes the median of several kcats, or when another source has priority. A reaction without such a row, or a project without the `brenda` file, has `NaN` in the `brenda` columns.
+For each reaction, the function takes the EC number that the EC-tree estimate uses (the one with the most measurements) and collects its wild-type BRENDA measurements at three levels: the full EC number (level 4), its 3-digit class (level 3) and its 2-digit class (level 2). A class contains the measurements of the deeper levels. The measurements are read from `measurements.tsv` in `data/brenda` of the project, or from the BRENDA release of the toolbox when the project has no such folder.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -154,54 +154,70 @@ The selected BRENDA kcat is the highest value of the rows of the `brenda` source
 ```matlab
 summary = ecTreeMeasurements(ecModel, 'rxns', 'r_0005_EXP_3');
 [summary, measurements] = ecTreeMeasurements(ecModel, 'rxns', 'r_0005_EXP_3');
-plotKcatDistribution(ecModel, 'r_0005_EXP_3');
-plotKcatDistribution(ecModel, 'r_0005_EXP_3', 'sources', {'okp_kinform_h'}, 'saveAs', 'r_0005.png');
 ```
 
-`rxns` selects reactions as `kcatEvidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`, which is a report for the whole ecModel; `saveAs` writes it to a tab-separated file. The second output, `measurements`, has one row per measurement and level of each reaction and is built when it is requested.
+`rxns` selects reactions as `kcatEvidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`. The second output, `measurements`, has one row per measurement and level of each reaction, and is built when it is requested. The option `saveAs` writes `summary` to a tab-separated file.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```python
-from geckopy.gather_kcats import ec_tree_measurements, plot_kcat_distribution
+from geckopy.gather_kcats import ec_tree_measurements
 
 result = ec_tree_measurements(ec_model, rxns=["r_0005_EXP_3"])
 result.summary
 result = ec_tree_measurements(ec_model, rxns=["r_0005_EXP_3"], detail=True)
 result.measurements
-fig = plot_kcat_distribution(ec_model, "r_0005_EXP_3", sources=["okp_kinform_h"], save_as="r_0005.png")
 ```
 
-`rxns` selects reactions as `kcat_evidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`, which is a report for the whole ecModel; `save_as` writes it to a tab-separated file. `measurements` has one row per measurement and level of each reaction, and is filled when `detail=True`.
+`rxns` selects reactions as `kcat_evidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`. `measurements` has one row per measurement and level of each reaction, and is filled when `detail=True`. The argument `save_as` writes `summary` to a tab-separated file.
 :::
 ::::
 
-`summary` has one row per reaction. The columns are given in MATLAB names, with the Python names in parentheses where they differ:
+`summary` has one row per reaction. The columns have the Python names in parentheses where they differ:
 
 | Column | Content |
 | --- | --- |
 | `ecRxn` (`ec_rxn`), `ec`, `depth` | the row of `ec.rxns`, the EC number that is used, and the deepest EC level with measurements |
-| `estimate` | the EC-tree kcat |
-| `brenda` | the selected BRENDA kcat |
+| `estimate`, `brenda` | the EC-tree kcat and the selected BRENDA kcat |
 | `n<L>`, `min<L>`, `q25<L>`, `median<L>`, `q75<L>`, `max<L>` (`n_<L>`, ...) | the number, minimum, quartiles and maximum of the measurements at level `<L>` (4, 3 or 2) |
-| `brendaPercentile<L>` (`brenda_percentile_<L>`) | the percentage of the measurements at level `<L>` that are below the selected BRENDA kcat; a measurement that equals it counts half |
+| `brendaPercentile<L>` (`brenda_percentile_<L>`) | the percentage of the measurements at level `<L>` below the selected BRENDA kcat; a measurement equal to it counts half |
 
-The columns below show how representative the selected BRENDA kcat is for the reaction in the model:
+The next columns describe the selected BRENDA row and the measurements that support it. The Python names are the snake_case forms of the MATLAB names.
 
 | Column | Content |
 | --- | --- |
-| `brendaSubstrate`, `rxnSubstrates` | the substrates of the selected BRENDA row, and the substrates of the reaction in the model (without protein metabolites), separated by `; ` |
+| `brendaSubstrate`, `rxnSubstrates` | the substrates of the selected BRENDA row and of the reaction in the model (without protein metabolites), separated by `; ` |
 | `brendaEc` | the EC code of the selected BRENDA row |
-| `brendaSupportN`, `brendaSupportOrganisms` | the number of measurements with the same EC number and one of the same substrates (names compared without case), and their organisms |
+| `brendaSupportN`, `brendaSupportOrganisms` | the number and the organisms of the measurements with the same EC number and one of the same substrates (names compared without case) |
 | `brendaSupportMedian`, `brendaSupportMax` | the median and the maximum of these measurements |
-| `brendaAggregate` | `median`, `max`, `both` or empty: whether the selected BRENDA kcat equals the median or the maximum of these measurements |
+| `brendaAggregate` | `median`, `max`, `median and max` or empty: which of these two values equals the selected BRENDA kcat |
 
-The measurements come from all organisms, while the selected BRENDA kcat is the value of the organism of the ecModel, divided by the stoichiometric coefficient of its substrate. The selected kcat therefore does not have to equal any of the measurements. A BRENDA row with several substrates or EC codes, separated by `;`, is matched on each of them. The substrate names are compared as text, so a synonym is not matched and gives no supporting measurements.
+The measurements come from all organisms. The selected BRENDA kcat is the value for the organism of the ecModel, divided by the stoichiometric coefficient of its substrate, and does not have to equal any measurement. A BRENDA row with several substrates or EC codes, separated by `;`, is matched on each of them. Substrate names are compared as text, so a synonym gives no supporting measurement.
 
-`plotKcatDistribution` (Python `plot_kcat_distribution`) draws the measurements of one reaction as histograms of log10 kcat in three panels, one per level. Vertical lines mark the selected BRENDA kcat, the EC-tree estimate, the kcat of the ecModel and, for a tuned reaction, the kcat before tuning. The option `sources` adds the median kcat of other source files. The measurements that support the selected BRENDA kcat are highlighted, and the title gives their organisms and the substrates of the reaction.
+`plotKcatDistribution` (Python `plot_kcat_distribution`) draws the measurements of one reaction as histograms of log10 kcat, one panel per level. Vertical lines mark the selected BRENDA kcat, the EC-tree estimate, the kcat of the ecModel and, for a tuned reaction, the kcat before tuning. The option `sources` adds the median kcat of other source files. The supporting measurements are highlighted, and the title gives their organisms and the substrates of the reaction. The option `saveAs` (Python `save_as`) writes the figure to an image file. `rxn` must name one row of `ec.rxns`; a conventional name of a reaction with several isozymes selects several rows and gives an error, as does an EC number without BRENDA measurements.
 
-The option `ecTreeDistribution` of `kcatEvidence` (Python `ec_tree_distribution`) adds the columns `ectree_n`, `ectree_q25`, `ectree_q75` and `brenda_percentile` to `summary`, for the level of the EC-tree estimate.
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+plotKcatDistribution(ecModel, 'r_0005_EXP_3');
+plotKcatDistribution(ecModel, 'r_0005_EXP_3', 'sources', {'okp_kinform_h'}, 'saveAs', 'r_0005.png');
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from geckopy.gather_kcats import plot_kcat_distribution
+
+fig = plot_kcat_distribution(ec_model, "r_0005_EXP_3", sources=["okp_kinform_h"], save_as="r_0005.png")
+```
+:::
+::::
+
+The option `ecTreeDistribution` of `kcatEvidence` (Python `ec_tree_distribution`) adds the columns `ectree_n`, `ectree_q25`, `ectree_q75` and `brenda_percentile` to `summary`, for the full EC number (level 4) that the EC-tree estimate uses.
 
 ## Get the kcats for one reaction
 

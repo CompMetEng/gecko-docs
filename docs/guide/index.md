@@ -40,7 +40,7 @@ The decision pages are in the order of the work.
 | [Set custom kcats](custom-kcats.md) | curated kcats that take precedence over the kcat sources |
 | [Set the protein pool](protein-pool.md) | the values of the total protein content, the enzyme fraction $f$ and the saturation factor $\sigma$ |
 | [Choose a kcat tuning](kcat-tuning.md) | `sensitivityTuning` or evotune, when the ecModel grows too slowly, and the check of a tuned kcat |
-| [Tune kcats with sensitivityTuning](standard-tuning.md) | the tuning to one maximum growth rate, and the fit of $\sigma$ after it |
+| [Tune kcats with sensitivityTuning](standard-tuning.md) | the tuning to one growth rate, with optional flux bounds, and the fit of $\sigma$ after it |
 | [Tune kcats with evotune](evotune.md) | the data and the settings of the tuning against measured growth rates and fluxes |
 | [Compare kcat sources](kcat-evidence.md) | the kcat of every source file next to the kcat of the ecModel and its tuned value, and a kcat prediction for a few reactions |
 | [Constrain enzymes with proteomics](proteomics.md) | the integration of measured enzyme concentrations |

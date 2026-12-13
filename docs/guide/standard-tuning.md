@@ -1,6 +1,6 @@
 # Tune kcats with sensitivityTuning
 
-`sensitivityTuning` (Python `sensitivity_tuning`) raises the kcats that limit growth, one at a time, until the ecModel reaches one target growth rate, the maximum growth rate of the organism. When the growth rate then ends above the target, `sigmaFitter` (Python `fit_sigma`) lowers the saturation factor $\sigma$ of the protein pool to match it. The result is a tuned ecModel and a list of the changed kcats. [Choose a kcat tuning](kcat-tuning.md) compares this tuning with evotune, and describes how to check a tuned kcat against its source.
+`sensitivityTuning` (Python `sensitivity_tuning`) raises the kcats that limit growth, one at a time, until the ecModel reaches one target growth rate, the maximum growth rate of the organism or the growth rate of one measured condition. When the growth rate then ends above the target, `sigmaFitter` (Python `fit_sigma`) lowers the saturation factor $\sigma$ of the protein pool to match it. The result is a tuned ecModel and a list of the changed kcats. [Choose a kcat tuning](kcat-tuning.md) compares this tuning with evotune, and describes how to check a tuned kcat against its source.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -128,14 +128,15 @@ pd.DataFrame({"rxn": tuned.rxns, "enzymes": tuned.enzymes,
 | `desiredGrowthRate` | `desired_growth_rate` | the growth rate of `condition` if it has one, otherwise `gR_exp` of the model adapter (Python `gr_exp`) | growth rate at which the tuning stops |
 | `foldChange` | `fold_change` | `10` | factor by which a selected kcat is multiplied |
 | `protToIgnore` | `prot_to_ignore` | none | UniProt IDs of enzymes that are never selected |
+| `verbose` | `verbose` | `true` | prints (Python: logs at `INFO`) the growth rate of each iteration |
 | `zeroFlux` | `zero_flux` | none | reactions whose flux is bound to zero while tuning (see [Tune under flux constraints](#tune-under-flux-constraints)) |
 | `maxFlux` | `max_flux` | none | upper bounds of fluxes while tuning |
 | `condition` | `condition` | none | a condition of `fluxData.tsv` that constrains the model while tuning |
 | `experimentData` | `experiment_data` | read from the `data` folder of the model adapter | the measured conditions that `condition` selects from |
 | `boundTolerance` | `bound_tolerance` | `0` | fraction by which the measured fluxes that become upper bounds are increased |
-| | `make_anaerobic`, `change_protein_biomass` | none | functions that a `condition` applies to the model (Python only; MATLAB uses the functions of the model adapter) |
+| | `make_anaerobic`, `change_protein_biomass` | none | functions that a `condition` applies to the model (MATLAB uses the functions of the model adapter) |
 | `flag` | `flag` | `true` | compares each tuned kcat with the known kcats (see [Check tuned kcats that are far above known kcats](#check-tuned-kcats-that-are-far-above-known-kcats)) |
-| `flagFold` | `flag_fold` | `10` | a tuned kcat is flagged when it is more than this many times the highest known kcat |
+| `flagFold` | `flag_fold` | `10` | factor of the highest known kcat above which a tuned kcat is flagged |
 | `evidence` | `evidence` | `false` | adds the kcats of every source file for the tuned reactions (see [Compare kcat sources](kcat-evidence.md)) |
 | `modelAdapter` | | default model adapter | model adapter with the parameters; Python reads `ec_model.adapter` |
 | | `max_iterations` | `1000` | maximum number of iterations |
@@ -147,9 +148,9 @@ When two enzymes, or two reactions of the selected enzyme, have equal values (wi
 
 ## Tune under flux constraints
 
-By default, the tuning maximizes growth with the bounds that the model has. The options `zeroFlux`, `maxFlux` and `condition` (Python `zero_flux`, `max_flux` and `condition`) set further bounds while the tuning runs, and the tuning raises kcats until the model reaches the target growth rate under these bounds. The model that the tuning returns does not have the bounds; it differs from the input model in the kcats and their enzyme constraints.
+The options `zeroFlux`, `maxFlux` and `condition` (Python `zero_flux`, `max_flux` and `condition`) bound fluxes while the tuning runs. The tuning raises kcats until the model reaches the target growth rate under these bounds. The returned model has the tuned kcats and the bounds of the input model.
 
-A tuning raises kcats, which can make more flux possible and cannot make less. The bounds must therefore be ones that higher kcats can satisfy. The typical use is overflow metabolism. An ecModel with a low kcat in respiration can reach the target growth rate by fermentation, so that a tuning without bounds raises no kcat, although the organism does not ferment at this growth rate. With the production of ethanol bound to zero, the model can reach the growth rate through respiration but not through fermentation, and the tuning raises the kcats of the respiratory enzymes that limit it.
+A higher kcat can increase the possible flux and cannot decrease it, so the bounds must be ones that higher kcats can satisfy. An example is overflow metabolism: an ecModel with a low kcat in respiration reaches the target growth rate by fermentation, and the tuning then raises no kcat. With the ethanol production bound to zero, the model reaches the target growth rate through respiration, and the tuning raises the kcats of the respiratory enzymes.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -158,7 +159,8 @@ A tuning raises kcats, which can make more flux possible and cannot make less. T
 ```matlab
 % no ethanol production while tuning
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'zeroFlux', {'r_1761'});
-% at most 1 mmol/gDW/h of ethanol while tuning
+
+% an upper bound of 1 mmol per gDW and hour for ethanol production while tuning
 maxFlux = struct('rxns', {{'r_1761'}}, 'ub', 1);
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'maxFlux', maxFlux);
 ```
@@ -167,81 +169,107 @@ maxFlux = struct('rxns', {{'r_1761'}}, 'ub', 1);
 :sync: python
 
 ```python
+from geckopy import sensitivity_tuning
+
 # no ethanol production while tuning
 tuned = sensitivity_tuning(ec_model, zero_flux=["r_1761"])
-# at most 1 mmol/gDW/h of ethanol while tuning
+
+# an upper bound of 1 mmol per gDW and hour for ethanol production while tuning
 tuned = sensitivity_tuning(ec_model, max_flux={"r_1761": 1.0})
 ```
 :::
 ::::
 
-`zeroFlux` bounds the flux of each listed reaction to zero in both directions. A reaction that the ecModel split into `_REV` or `_EXP_` reactions is bound in all of them. `maxFlux` limits the flux of a reaction from above, in mmol/gDW/h. A reaction that the ecModel split into several reactions cannot be given an upper bound, because the net flux of the reaction is the sum of the fluxes of its parts; the tuning stops with the error `sensitivityTuning:maxFluxSplitReaction` (Python `ValueError`).
+| Option | Content |
+| --- | --- |
+| `zeroFlux` | reaction IDs; the flux of each is bound to 0 in both directions, in all reactions that the ecModel split from it (`_REV`, `_EXP_<n>`) |
+| `maxFlux` | MATLAB: a struct with the fields `rxns` and `ub`; Python: a mapping of reaction ID to upper bound |
+
+A reaction that the ecModel holds only as split reactions has no single flux to bound. `maxFlux` stops with the error `sensitivityTuning:maxFluxSplitReaction` (Python `ValueError`) for such a reaction.
 
 ### Use a measured condition
 
-The option `condition` takes the number of a condition in `fluxData.tsv`, which is read from the `data` folder of the model adapter (see [Data folder files](data-folder-files.md)), or from the option `experimentData`. The condition constrains the model as the simulation of evotune does:
+The option `condition` selects one condition of `fluxData.tsv` (see [Data folder files](data-folder-files.md)). The conditions are read from the `data` folder of the model adapter, or from the option `experimentData`. The condition constrains the model as the simulation of evotune does:
 
-- the uptake of the carbon source of the condition is limited to its measured flux;
-- the model is made anaerobic when the measured oxygen flux is 0, and the protein content is set when `Ptot` is measured; MATLAB calls the functions `makeModelAnaerobic` and `changeProteinBiomass` of the model adapter, and Python calls the arguments `make_anaerobic` and `change_protein_biomass`;
-- every other measured exchange flux of 0 or more (below 1000) becomes an upper bound, increased by the fraction `boundTolerance`;
-- the reactions of `zeroFlux.tsv`, except the carbon source of the condition, are bound to zero, unless the option `zeroFlux` is given (an empty list leaves them out).
+- The uptake of the carbon source of the condition is limited to its measured flux.
+- The uptake reactions of the carbon sources of the other conditions with a weight other than 0 are closed.
+- The model is made anaerobic when the measured oxygen flux is 0, and the protein content is set when `Ptot` is measured. MATLAB calls `makeModelAnaerobic` and `changeProteinBiomass` of the model adapter. Python calls the arguments `make_anaerobic` and `change_protein_biomass`, and skips a step whose argument is not given.
+- Each other measured exchange flux from 0 up to, but not including, 1000 becomes an upper bound, multiplied by `1 + boundTolerance`.
+- The reactions of `zeroFlux.tsv`, except the carbon source of the condition, are bound to 0. The option `zeroFlux` replaces this list, and an empty list leaves it out.
 
-The target growth rate is `desiredGrowthRate` when it is given, otherwise the growth rate of the condition, otherwise `gR_exp` of the model adapter (Python `gr_exp`).
+A condition with weight 0, or without a measured flux of its carbon source, gives an error. The target growth rate is `desiredGrowthRate` when given, otherwise the growth rate of the condition, otherwise `gR_exp` of the model adapter (Python `gr_exp`).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
 ```matlab
-% the third condition of fluxData.tsv, with 10 % tolerance on its measured fluxes
+% condition 3 of fluxData.tsv, with a tolerance of 10 % on its measured fluxes
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'condition', 3, 'boundTolerance', 0.1);
 ```
 
-The first condition of `fluxData.tsv` is condition 1.
+Conditions are numbered from 1.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```python
-# the third condition of fluxData.tsv, with 10 % tolerance on its measured fluxes
+# condition 3 of fluxData.tsv, with a tolerance of 10 % on its measured fluxes
 tuned = sensitivity_tuning(
     ec_model, condition=2, bound_tolerance=0.1,
     make_anaerobic=make_anaerobic, change_protein_biomass=change_protein_biomass,
 )
 ```
 
-The first condition of `fluxData.tsv` is condition 0. The two functions are optional: without them, the oxygen flux and `Ptot` of the condition are not applied.
+Conditions are numbered from 0.
 :::
 ::::
 
-A measured flux that is an upper bound can limit growth more than the kcats do. If the model cannot reach the target growth rate under the bounds, the tuning stops, and the output shows it.
+A measured flux is an upper bound, and the tuning does not check that the model reaches the measured value. [Evotune](evotune.md) scores simulated against measured growth rates and fluxes, and fits several conditions together.
 
-With `zeroFlux`, `maxFlux` or `condition`, the output has three more fields:
+### Output with constraints
 
-| Field (Python) | Content |
+When the options set at least one bound, the output has three more fields (MATLAB: when a bound changes):
+
+| Field | Content |
 | --- | --- |
-| `constraints` | the reactions whose bounds were changed while tuning, with their `lb` and `ub` (Python: a table with the columns `rxn`, `lb` and `ub`) |
-| `growth` | the growth rate that the model reaches with the tuned kcats under the bounds |
-| `reached` | whether `growth` reaches the target growth rate |
+| `constraints` | the reactions whose bounds were set, with `lb` and `ub`; Python: a table with the columns `rxn`, `lb` and `ub` |
+| `growth` | the growth rate of the model with the tuned kcats under the bounds |
+| `reached` | `true` when `growth` reaches the target growth rate |
 
-The tuning raises kcats and never lowers them, so it cannot lower a flux that is above a measurement. [Evotune](evotune.md) fits fluxes in both directions, and fits several conditions together.
+When the model does not reach the target growth rate under the bounds, `reached` is `false` and the tuning issues a warning.
 
 ## Check tuned kcats that are far above known kcats
 
-A tuned kcat is a value that the model needs, and it can lie far above every value that is known for the reaction. The option `flag` (default `true`) compares each tuned kcat with two references: the highest kcat of any source file of the project (see [Compare kcat sources](kcat-evidence.md)), and the highest BRENDA measurement of the EC number of the reaction. The measurements of the full EC number are used when there are at least 5 of them, and otherwise the measurements of its 3-digit class. The larger of the two is the reference kcat. A tuned kcat that is more than `flagFold` times the reference kcat (default 10) is flagged: no source and no measurement supports a value that high, so the EC number, the substrate or the enzyme of the reaction can be wrong.
+The option `flag` (default `true`) compares each tuned kcat with the known kcats of its reaction. A tuned kcat above every known value can indicate a wrong EC number, substrate or enzyme.
 
-A kcat that the tuning raised once by the default `foldChange` of 10, from the highest known kcat, is exactly 10 times the reference and is not flagged. A kcat that was raised twice is flagged.
+The reference kcat of a reaction is the larger of two values:
 
-The tuning prints the flagged reactions, with the largest fold first, and returns the table in `tunedKcats.flags` (Python `TunedKcatsResult.flags`):
+- the highest kcat of any source file of the project (see [Compare kcat sources](kcat-evidence.md));
+- the highest BRENDA measurement of the EC number: of the full EC number when it has at least 5 measurements, otherwise of its 3-digit class.
+
+A tuned kcat is flagged when it is more than `flagFold` (default 10) times the reference kcat, with a relative tolerance of $10^{-9}$. A kcat that the tuning raised once by the default `foldChange` of 10, from the highest known kcat, is 10 times the reference and is not flagged. A kcat raised twice is flagged.
+
+The BRENDA measurements are read from `measurements.tsv` in `data/brenda` of the project, or from the BRENDA release of the toolbox when the project has no `data/brenda` folder (see [Data folder files](data-folder-files.md)). When MATLAB finds a `data/brenda` folder without `measurements.tsv`, the reference is the highest source kcat. A reaction without a known kcat has `NaN` in `reference` and `fold` and is not flagged.
+
+The tuning prints up to 10 flagged reactions, with the largest fold first (Python: logs them as a warning), and returns the table in `tunedKcats.flags` (Python `TunedKcatsResult.flags`):
 
 ```text
 2 of 26 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
   <reaction>: tuned <kcat>, highest known <reference> (<fold>-fold)
 ```
 
-The table has one row per `ec.rxns` row of the tuned reactions, sorted by decreasing `fold`, with the columns `ecRxn` (Python `ec_rxn`), `kcat` (the tuned kcat), `prior` (the kcat before tuning), `maxSource`, `maxMeasured`, `measuredLevel` (4 for the full EC number, 3 for its class, 0 without measurements), `nMeasured`, `reference`, `fold` and `flagged`. A reaction without evidence has `NaN` in `reference` and `fold`, and is not flagged. Without the BRENDA measurement table of the project, the reference is the highest source kcat.
+`flags` has one row per `ec.rxns` row of the tuned reactions, sorted by decreasing `fold`:
 
-`flagTunedKcats` (Python `flag_tuned_kcats`) makes the table for an ecModel and the output of a tuning, with the options `foldAbove` (Python `fold_above`), `minMeasurements` (Python `min_measurements`) and `sources`, the names of the source files that give the source reference. A source file that holds the tuned kcat itself, for example a file that was written from an earlier tuning, raises the reference to the tuned kcat; leave such a file out with `sources`.
+| Column | Content |
+| --- | --- |
+| `ecRxn` (Python `ec_rxn`) | the row of `ec.rxns` |
+| `kcat`, `prior` | the tuned kcat and the kcat before tuning |
+| `maxSource` (`max_source`), `maxMeasured` (`max_measured`) | the highest source kcat and the highest BRENDA measurement |
+| `measuredLevel` (`measured_level`), `nMeasured` (`n_measured`) | the EC level of the measurements (4, 3, or 0 without measurements) and their number |
+| `reference`, `fold`, `flagged` | the larger of the two highest values, `kcat / reference`, and whether `fold` exceeds `flagFold` |
+
+`flagTunedKcats` (Python `flag_tuned_kcats`) makes the table for an ecModel and the output of a tuning. Its options are `foldAbove` (Python `fold_above`, default 10), `minMeasurements` (`min_measurements`, default 5) and `sources`, the names of the source files for the source reference. A source file that holds the tuned kcat itself, for example one written from an earlier tuning, raises the reference to the tuned kcat; `sources` leaves such a file out.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -264,7 +292,7 @@ flags[flags["flagged"]]
 :::
 ::::
 
-[Compare the selected BRENDA kcat with the EC tree](kcat-evidence.md#compare-the-selected-brenda-kcat-with-the-ec-tree) shows where a flagged kcat lies among the measurements of its EC number.
+[Compare the selected BRENDA kcat with the EC tree](kcat-evidence.md#compare-the-selected-brenda-kcat-with-the-ec-tree) places a flagged kcat among the measurements of its EC number.
 
 ## Lower sigma after the tuning
 
@@ -310,7 +338,7 @@ if ec_model.slim_optimize() > params.gr_exp:
 | Error `sensitivityTuning:infeasibleConstraints` (Python: `ValueError` that the FBA with the constraints is not optimal) | The bounds of `zeroFlux`, `maxFlux` or `condition` make the model infeasible, and higher kcats cannot change that | Check the bounds, the measured uptake of the condition and the zero flux reactions |
 | Warning that, with the constraints, the model reaches a growth rate below the target | An upper bound or a zero flux limits growth, and higher kcats do not raise it | Check the bounds, for example the measured fluxes of the condition, or lower the target growth rate |
 | Error `sensitivityTuning:missingReaction` (Python: `ValueError` that a reaction is not in the model) | A reaction of `zeroFlux`, `maxFlux` or the condition is not in the ecModel | Correct the reaction ID |
-| Warning that the tuned kcats were not compared with the known kcats | The source files or the BRENDA measurement table could not be read | Gather the source files (see [Choose the kcat sources](kcat-sources.md)); the tuning itself is complete, and `flagTunedKcats` can be called later |
+| Warning that the tuned kcats were not compared with the known kcats | The source files or the BRENDA measurement table could not be read, for example because the download of the table failed | Gather the source files (see [Choose the kcat sources](kcat-sources.md)); the tuning itself is complete, and `flagTunedKcats` can be called later |
 | Warning that growth does not increase from increased kcats | An exchange bound or the protein pool limits growth | Check the bounds of the uptake reactions; check Ptot, f and sigma |
 | Warning that no protein usage reaction carries flux, or that no reaction draws on the protein pool | The protein pool does not limit growth | Check the nutrient bounds and the stoichiometry of the GEM |
 | Many kcats are tuned, or one kcat is raised several times | The target growth rate is too high, a nutrient uptake is constrained, or the GEM cannot reach the growth rate | Check `gR_exp`, the uptake bounds and the growth rate of the conventional GEM |
