@@ -195,7 +195,7 @@ The option `condition` selects one condition of `fluxData.tsv` (see [Data folder
 - The uptake reactions of the carbon sources of the other conditions with a weight other than 0 are closed.
 - The model is made anaerobic when the measured oxygen flux is 0, and the protein content is set when `Ptot` is measured. MATLAB calls `makeModelAnaerobic` and `changeProteinBiomass` of the model adapter. Python calls the arguments `make_anaerobic` and `change_protein_biomass`, and skips a step whose argument is not given.
 - Each other measured exchange flux from 0 up to, but not including, 1000 becomes an upper bound, multiplied by `1 + boundTolerance`.
-- The reactions of `zeroFlux.tsv`, except the carbon source of the condition, are bound to 0. The option `zeroFlux` replaces this list, and an empty list leaves it out.
+- The reactions of the option `zeroFlux` are bound to 0. The reactions of `zeroFlux.tsv` are not bound unless they are passed as `zeroFlux`, because a model can need flux through some of them to grow.
 
 A condition with weight 0, or without a measured flux of its carbon source, gives an error. The target growth rate is `desiredGrowthRate` when given, otherwise the growth rate of the condition, otherwise `gR_exp` of the model adapter (Python `gr_exp`).
 
