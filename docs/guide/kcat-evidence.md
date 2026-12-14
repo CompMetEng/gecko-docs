@@ -152,8 +152,27 @@ For each reaction, the function takes the EC number that the EC-tree estimate us
 :sync: matlab
 
 ```matlab
-summary = ecTreeMeasurements(ecModel, 'rxns', 'r_0005_EXP_3');
-[summary, measurements] = ecTreeMeasurements(ecModel, 'rxns', 'r_0005_EXP_3');
+[summary, measurements] = ecTreeMeasurements(ecModel, 'rxns', 'r_0727');
+summary(:, {'ecRxn', 'ec', 'depth', 'estimate', 'brenda', 'n4', 'median4', 'max4', 'brendaPercentile4'})
+head(measurements(:, {'level', 'kcat', 'organism', 'supportsSelected'}), 3)
+```
+
+```text
+ans =
+
+  1x9 table
+
+      ecRxn            ec         depth    estimate    brenda    n4    median4    max4    brendaPercentile4
+    __________    ____________    _____    ________    ______    __    _______    ____    _________________
+
+    {'r_0727'}    {'2.1.1.14'}      4      0.21013      0.33     11     0.417     0.6          22.727      
+
+    level    kcat               organism              supportsSelected
+    _____    _____    ____________________________    ________________
+
+      4      0.417    {'Candida albicans'        }         false      
+      4        0.6    {'Saccharomyces cerevisiae'}         false      
+      4        0.4    {'Candida albicans'        }         false      
 ```
 
 `rxns` selects reactions as `kcatEvidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`. The second output, `measurements`, has one row per measurement and level of each reaction, and is built when it is requested. The option `saveAs` writes `summary` to a tab-separated file.
@@ -164,10 +183,18 @@ summary = ecTreeMeasurements(ecModel, 'rxns', 'r_0005_EXP_3');
 ```python
 from geckopy.gather_kcats import ec_tree_measurements
 
-result = ec_tree_measurements(ec_model, rxns=["r_0005_EXP_3"])
-result.summary
-result = ec_tree_measurements(ec_model, rxns=["r_0005_EXP_3"], detail=True)
-result.measurements
+result = ec_tree_measurements(ec_model, rxns=["r_0727"], detail=True)
+result.summary[["ec_rxn", "ec", "depth", "estimate", "brenda", "n_4", "median_4", "max_4", "brenda_percentile_4"]]
+result.measurements[["level", "kcat", "organism", "supports_selected"]].head(3)
+```
+
+```text
+   ec_rxn        ec  depth  estimate  brenda   n_4  median_4  max_4  brenda_percentile_4
+0  r_0727  2.1.1.14      4   0.21013    0.33  11.0     0.417    0.6            22.727273
+   level   kcat                  organism  supports_selected
+0      4  0.417          Candida albicans              False
+1      4  0.600  Saccharomyces cerevisiae              False
+2      4  0.400          Candida albicans              False
 ```
 
 `rxns` selects reactions as `kcat_evidence` does. Without `rxns`, `summary` covers all reactions of `ec.rxns`. `measurements` has one row per measurement and level of each reaction, and is filled when `detail=True`. The argument `save_as` writes `summary` to a tab-separated file.
@@ -202,8 +229,8 @@ The measurements come from all organisms. The selected BRENDA kcat is the value 
 :sync: matlab
 
 ```matlab
-plotKcatDistribution(ecModel, 'r_0005_EXP_3');
-plotKcatDistribution(ecModel, 'r_0005_EXP_3', 'sources', {'okp_kinform_h'}, 'saveAs', 'r_0005.png');
+plotKcatDistribution(ecModel, 'r_0727');
+plotKcatDistribution(ecModel, 'r_0727', 'sources', {'okp_kinform_h'}, 'saveAs', 'r_0727.png');
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -212,7 +239,7 @@ plotKcatDistribution(ecModel, 'r_0005_EXP_3', 'sources', {'okp_kinform_h'}, 'sav
 ```python
 from geckopy.gather_kcats import plot_kcat_distribution
 
-fig = plot_kcat_distribution(ec_model, "r_0005_EXP_3", sources=["okp_kinform_h"], save_as="r_0005.png")
+fig = plot_kcat_distribution(ec_model, "r_0727", sources=["okp_kinform_h"], save_as="r_0727.png")
 ```
 :::
 ::::

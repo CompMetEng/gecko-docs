@@ -97,8 +97,26 @@ The examples need an ecModel with assigned kcats (`assignKcats`, see [Choose the
 
 ```matlab
 [ecModel, tunedKcats] = sensitivityTuning(ecModel);
-struct2table(tunedKcats)
+head(struct2table(rmfield(tunedKcats, 'flags')), 5)
 ```
+
+```text
+Iteration 28: Growth: 0.39603
+Iteration 29: Growth: 0.41416
+2 of 26 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
+  r_1166_EXP_9: tuned 565, highest known 5.32 (106-fold)
+  r_1194: tuned 18.7, highest known 1.79 (10.4-fold)
+          rxns                        rxnNames                       enzymes         oldKcat    newKcat      source   
+    ________________    ____________________________________    _________________    _______    _______    ___________
+
+    {'r_0005_EXP_3'}    {'1,3-beta-glucan synthase'        }    {'Q04952;P06780'}     3.3451    33.451     {'ec_tree'}
+    {'r_0109'      }    {'acetyl-CoA carboxylase, reaction'}    {'P48445;Q00955'}    0.55125    55.125     {'ec_tree'}
+    {'r_0157'      }    {'alanyl-tRNA synthetase'          }    {'P40825'       }    0.54102    5.4102     {'ec_tree'}
+    {'r_0209'      }    {'arginyl-tRNA synthetase'         }    {'Q05506'       }    0.39054    3.9054     {'ec_tree'}
+    {'r_0220'      }    {'Aspartyl-tRNA synthetase'        }    {'P04802'       }     0.2657     2.657     {'ec_tree'}
+```
+
+The tuning raised 26 kcats in 29 iterations. The growth rate rose from 0.105 to 0.414 for a target of 0.41. `tunedKcats` has one field per column of the table, plus the field `flags` (see [Check tuned kcats that are far above known kcats](#check-tuned-kcats-that-are-far-above-known-kcats)).
 
 The options are name-value pairs (`sensitivityTuning(ecModel, 'foldChange', 5)`) or positional in the order `desiredGrowthRate, modelAdapter, foldChange, protToIgnore, verbose`.
 :::
@@ -116,7 +134,17 @@ logging.basicConfig(level=logging.INFO)  # shows the growth rate of each iterati
 tuned = sensitivity_tuning(ec_model)
 pd.DataFrame({"rxn": tuned.rxns, "enzymes": tuned.enzymes,
               "old_kcat": tuned.old_kcat, "new_kcat": tuned.new_kcat,
-              "source": tuned.source})
+              "source": tuned.source}).head()
+```
+
+```text
+sensitivity_tuning: iteration 29, growth = 0.414162
+            rxn        enzymes  old_kcat   new_kcat   source
+0  r_0005_EXP_3  Q04952;P06780  3.345061  33.450611  ec_tree
+1        r_0109  P48445;Q00955  0.551250  55.124986  ec_tree
+2        r_0157         P40825  0.541024   5.410244  ec_tree
+3        r_0209         Q05506  0.390542   3.905418  ec_tree
+4        r_0220         P04802  0.265703   2.657027  ec_tree
 ```
 
 `sensitivity_tuning` changes `ec_model` in place and returns a `TunedKcatsResult`. It reads the target growth rate from `ec_model.adapter`. The options are keyword arguments.
@@ -159,11 +187,71 @@ A higher kcat can increase the possible flux and cannot decrease it, so the boun
 ```matlab
 % no ethanol production while tuning
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'zeroFlux', {'r_1761'});
+tunedKcats.constraints
+tunedKcats.growth
+tunedKcats.reached
+```
 
+```text
+Tuning with 1 constrained reaction(s) to a growth rate of 0.41
+2 of 31 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
+  r_1166_EXP_9: tuned 565, highest known 5.32 (106-fold)
+  r_1194: tuned 18.7, highest known 1.79 (10.4-fold)
+
+ans = 
+
+  struct with fields:
+
+    rxns: {'r_1761'}
+      lb: 0
+      ub: 0
+
+ans =
+
+    0.4179
+
+ans =
+
+  logical
+
+   1
+```
+
+```matlab
 % an upper bound of 1 mmol per gDW and hour for ethanol production while tuning
 maxFlux = struct('rxns', {{'r_1761'}}, 'ub', 1);
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'maxFlux', maxFlux);
+tunedKcats.constraints
+tunedKcats.growth
+tunedKcats.reached
 ```
+
+```text
+Tuning with 1 constrained reaction(s) to a growth rate of 0.41
+2 of 30 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
+  r_1166_EXP_9: tuned 565, highest known 5.32 (106-fold)
+  r_1194: tuned 18.7, highest known 1.79 (10.4-fold)
+
+ans = 
+
+  struct with fields:
+
+    rxns: {'r_1761'}
+      lb: 0
+      ub: 1
+
+ans =
+
+    0.4100
+
+ans =
+
+  logical
+
+   1
+```
+
+Each example starts from the untuned ecModel.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -173,10 +261,34 @@ from geckopy import sensitivity_tuning
 
 # no ethanol production while tuning
 tuned = sensitivity_tuning(ec_model, zero_flux=["r_1761"])
+tuned.constraints
+tuned.growth
+tuned.reached
+```
 
+```text
+      rxn   lb   ub
+0  r_1761  0.0  0.0
+0.4179239495961175
+True
+```
+
+```python
 # an upper bound of 1 mmol per gDW and hour for ethanol production while tuning
 tuned = sensitivity_tuning(ec_model, max_flux={"r_1761": 1.0})
+tuned.constraints
+tuned.growth
+tuned.reached
 ```
+
+```text
+      rxn   lb   ub
+0  r_1761  0.0  1.0
+0.4100023268463717
+True
+```
+
+Each example starts from the untuned ecModel. The tuning logs the flag messages as in the first example.
 :::
 ::::
 
@@ -206,6 +318,26 @@ A condition with weight 0, or without a measured flux of its carbon source, give
 ```matlab
 % condition 3 of fluxData.tsv, with a tolerance of 10 % on its measured fluxes
 [ecModel, tunedKcats] = sensitivityTuning(ecModel, 'condition', 3, 'boundTolerance', 0.1);
+tunedKcats.growth
+tunedKcats.reached
+```
+
+```text
+Tuning with 8 constrained reaction(s) to a growth rate of 0.39
+3 of 30 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
+  r_1166_EXP_9: tuned 565, highest known 5.32 (106-fold)
+  r_1110_EXP_2: tuned 184, highest known 1.86 (99.3-fold)
+  r_1194: tuned 18.7, highest known 1.79 (10.4-fold)
+
+ans =
+
+    0.4211
+
+ans =
+
+  logical
+
+   1
 ```
 
 Conditions are numbered from 1.
@@ -219,6 +351,13 @@ tuned = sensitivity_tuning(
     ec_model, condition=2, bound_tolerance=0.1,
     make_anaerobic=make_anaerobic, change_protein_biomass=change_protein_biomass,
 )
+tuned.growth
+tuned.reached
+```
+
+```text
+0.42106220141367157
+True
 ```
 
 Conditions are numbered from 0.
@@ -256,7 +395,8 @@ The tuning prints up to 10 flagged reactions, with the largest fold first (Pytho
 
 ```text
 2 of 26 tuned kcats are more than 10 times the highest kcat of any source or of the BRENDA measurements of their EC number, and need a closer look:
-  <reaction>: tuned <kcat>, highest known <reference> (<fold>-fold)
+  r_1166_EXP_9: tuned 565, highest known 5.32 (106-fold)
+  r_1194: tuned 18.7, highest known 1.79 (10.4-fold)
 ```
 
 `flags` has one row per `ec.rxns` row of the tuned reactions, sorted by decreasing `fold`:
@@ -279,6 +419,17 @@ The tuning prints up to 10 flagged reactions, with the largest fold first (Pytho
 flags = flagTunedKcats(ecModel, tunedKcats, 'foldAbove', 20);
 flags(flags.flagged, :)
 ```
+
+```text
+ans =
+
+  1x10 table
+
+         ecRxn           kcat     prior     maxSource    maxMeasured    measuredLevel    nMeasured    reference     fold     flagged
+    ________________    ______    ______    _________    ___________    _____________    _________    _________    ______    _______
+
+    {'r_1166_EXP_9'}    565.39    5.6539     5.3155          NaN              0              0         5.3155      106.37     true  
+```
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -288,6 +439,11 @@ from geckopy.kcat_tuning import flag_tuned_kcats
 
 flags = flag_tuned_kcats(ec_model, tuned, fold_above=20)
 flags[flags["flagged"]]
+```
+
+```text
+         ec_rxn        kcat    prior  max_source  max_measured  measured_level  n_measured  reference        fold  flagged
+0  r_1166_EXP_9  565.386592  5.65387    5.315529           NaN               0           0   5.315529  106.365063     True
 ```
 :::
 ::::
