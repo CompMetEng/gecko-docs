@@ -23,5 +23,5 @@ Some blocks of the four executed pages are marked as not run on their own page:
 
 - The flux variability analysis of [Analyse an ecModel](analysis.md) solves two linear problems for each of the 4102 reactions of the conventional GEM, on the GEM and on the ecModel. With GLPK, Python takes about 21 minutes for the page, and MATLAB takes about 19 minutes and returns `NaN` for part of the reactions of the ecModel, so the median range of the ecModel is not a number.
 - The sampling of [Analyse an ecModel](analysis.md) draws 1000 samples from the solution space of the ecModel, which took more than 15 minutes with Gurobi.
-- The parsimonious FBA of the MATLAB tab of [Basic model operations](basic-model-operations.md), `solveLP(ecModel, 1)`, did not finish within ten minutes with GLPK. The Python tab runs `pfba` in seconds, and `getPfbaEnzymes` after it runs in MATLAB.
+- The parsimonious FBA in the MATLAB example of [Basic model operations](basic-model-operations.md), `solveLP(ecModel, 1)`, did not finish within ten minutes with GLPK. The Python example runs `pfba` in seconds, and `getPfbaEnzymes` after it runs in MATLAB.
 - The control coefficients of [Enzyme usage and bottlenecks](enzyme-usage.md) solve one linear problem for each of the 1145 enzymes with a usage reaction.

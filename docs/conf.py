@@ -25,6 +25,7 @@ extensions = [
     # cobrapy names through this inventory.
     "sphinx.ext.intersphinx",
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
+    "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
     # The GECKO introduction has equations ($$ ... $$): dollarmath below parses
     # them into math nodes and this extension renders them with MathJax.
     "sphinx.ext.mathjax",
@@ -102,7 +103,7 @@ html_static_path = ["_static"]
 # site-footer.html is the footer of every page.
 templates_path = ["_templates"]
 html_css_files = ["custom.css"]
-# Remembers the language of the code tabs across pages, browser tabs and visits.
+# language-sync.js changes and remembers the language of the examples.
 html_js_files = [
     "language-sync.js",
     "mermaid-zoom.js",
@@ -115,7 +116,15 @@ html_js_files = [
 # The source pages are generated MyST files, not something a reader can edit.
 html_show_sourcelink = False
 
+# The switch links these pages to each other. The API pages are paired by function.
+language_partners = {
+    "api/matlab/index": "api/python/index",
+    "api/python/index": "api/matlab/index",
+}
+
 html_theme_options = {
+    # language-switch.html is the switch between MATLAB and Python.
+    "navbar_start": ["navbar-logo", "language-switch"],
     "show_nav_level": 1,
     "navigation_depth": 4,
     # Only the active path expands.
