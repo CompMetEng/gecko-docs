@@ -24,7 +24,7 @@ An existing GECKO 3 project is converted to [project format 4](gecko4-project-fo
 
 Steps 2 and 3 need the full ecModel that the custom *k*{sub}`cat` values and the predictions are for. Without it they are listed and skipped.
 
-A file that is replaced or converted is first moved to `legacy/<yyyy-mm-dd>/`, at its place in the folder tree. A step that is done is left out, so the function can run again.
+The originals of `data/customKcats.tsv` and of the ecModel files that are turned forward are moved to `legacy/<yyyy-mm-dd>/`, at their place in the folder tree. `model_adapter.toml` is changed in place, and the files with stored predictions stay where they are. A step that is done is left out, so the function can run again.
 
 ## Run the upgrade
 
