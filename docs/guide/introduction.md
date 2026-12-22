@@ -57,7 +57,7 @@ The enzyme data of an ecModel are in the field `ec` of the model (MATLAB: `ecMod
 | `source` | the source of the *k*{sub}`cat`, and after a tuning also the tuning method and the *k*{sub}`cat` before tuning | reaction |
 | `notes` | free text, empty by default | reaction |
 | `eccodes` | EC numbers | reaction |
-| `genes` | the genes that code for the enzymes | enzyme |
+| `genes` | the genes that code for the enzymes; several genes of one enzyme are joined by `;` | enzyme |
 | `enzymes` | UniProt identifiers of the enzymes | enzyme |
 | `mw` | molecular weights in g/mol | enzyme |
 | `sequence` | amino acid sequences | enzyme |

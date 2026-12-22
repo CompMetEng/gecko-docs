@@ -106,11 +106,7 @@ geckopy installs the command-line tool `geckopy` with the subcommands `init` (ne
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-`GECKOInstaller.install` stops with an error when RAVEN 3 is not on the MATLAB path. Run the checks of RAVEN before the installation of GECKO:
-
-```matlab
-checkRaven;
-```
+`GECKOInstaller.install` stops with an error when RAVEN 3 is not on the MATLAB path. It runs `checkRaven`, which downloads the binaries of RAVEN that are missing and tests the import of models and the solvers. `checkRaven` can be run again at any time.
 
 `GECKOInstaller.install` prints the version of a GECKO release. For a clone of the `develop` branch it prints `unknown version`, and `git log -1` shows the commit.
 :::

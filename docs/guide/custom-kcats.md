@@ -99,7 +99,7 @@ The file is tab-separated. It needs the columns `kcat` and `source`, and `rxn`, 
 | `rxn` | the identifier of the reaction in the conventional GEM, with `_REV` for the reverse direction. Without `enzymes`, the row applies to every isozyme of the reaction |
 | `enzymes` | the UniProt accessions of the enzyme, joined by ` + ` in any order. Without `rxn`, the row applies to every reaction whose enzyme set is this set |
 | `kcat` | the *k*{sub}`cat` in s^-1 |
-| `source` | where the value comes from, for example `custom` or `literature`. A row labelled `brenda` or `sabio_rk`, in any letter case, is ignored without a message, also in the report. `ec.source` holds the label in lower case, with each run of characters other than letters and digits replaced by `_` |
+| `source` | where the value comes from, for example `custom` or `literature`. Every row of the file is a custom *k*{sub}`cat`, whatever its label. `ec.source` holds `custom` for the label `custom` or an empty label, and `custom (source=<label>)` for another one |
 | `note` | free text, for example the reference |
 
 ```text
@@ -208,7 +208,6 @@ apply_kcat_constraints(ec_model)
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
 | A custom *k*{sub}`cat` is not used | the row matches no reaction, or part of an enzyme set | Read `report.sources.custom` (Python: `report["sources"]["custom"]`), an output of `assignKcats` (Python: `assign_kcats`), and correct `rxn` or `enzymes` |
-| A custom *k*{sub}`cat` is not used, and the report does not list the row | `source` is `brenda` or `sabio_rk` | Write another label, for example `literature` |
 | A custom row is listed as invalid | the *k*{sub}`cat` is empty, 0, or not a plain number (for example `5,5` with a decimal comma) | Write the *k*{sub}`cat` as a number with a decimal point |
 | Error `loadKcatSource:columns` (Python: `ValueError` with `needs the columns kcat and source`) | the file lacks `kcat`, `source`, or both `rxn` and `enzymes` | Add the columns to the header line |
 | Error `collectKcats:legacyCustomKcats` (Python: `ValueError`) | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` (Python: `convert_custom_kcats`) |

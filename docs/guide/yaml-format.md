@@ -215,11 +215,11 @@ A reaction without enzymes has an empty `enzymes` entry or none; both are read a
 
 ## `ec-enzymes`: enzyme data per enzyme
 
-`ec-enzymes` has one entry for every enzyme in `ec.enzymes`.
+`ec-enzymes` has one entry for every enzyme in `ec.enzymes`. An accession has one entry, also when several genes code for it. `loadEcModel` (Python `load_ec_model`) merges the repeated entries of an older file and gives a warning.
 
 | Key | Content |
 | --- | --- |
-| `genes` | gene identifier of the enzyme, as in `genes`. GECKO leaves the key out for an enzyme without a gene |
+| `genes` | gene identifier of the enzyme, as in `genes`. For an enzyme with several genes, the sorted identifiers are joined by `;`, for example `G1;G2`. GECKO leaves the key out for an enzyme without a gene |
 | `enzymes` | enzyme identifier: a UniProt accession or, for a gene that KEGG alone matches, the KEGG gene identifier |
 | `mw` | molecular weight in Da. The key is left out when unknown |
 | `sequence` | amino acid sequence. The default is an empty string |

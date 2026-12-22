@@ -119,8 +119,8 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 | TOML key | MATLAB parameter | Default | Description |
 |---|---|---|---|
 | `project_format` | `projectFormat` | none | Layout version of the project folder. `upgradeGECKOproject` (Python `upgrade_project`) writes 4 |
-| `conv_gem` | `convGEM` | none (required in geckopy) | Path to the starting conventional GEM file, for example `models/yeast-GEM.yml` |
-| `org_name` | `org_name` | none (required in geckopy) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (Python `kcats_from_brenda`) |
+| `conv_gem` | `convGEM` | none (required) | Path to the starting conventional GEM file, for example `models/yeast-GEM.yml` |
+| `org_name` | `org_name` | none (required) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (Python `kcats_from_brenda`) |
 | `sigma` | `sigma` | `0.5` | Average enzyme saturation factor |
 | `p_tot` | `Ptot` | `0.5` | Total protein content in the cell [g protein/gDW] |
 | `f` | `f` | `0.5` | Fraction of enzymes in the ecModel relative to all proteins (g enzyme/g protein). `calculateFfactor` (Python: `calculate_f_factor`) computes it from a proteomics data set |
@@ -279,7 +279,7 @@ method = "UniKP"
 Unknown OKP method <name> in [kcat_sources.okp] method; supported: <accepted methods>
 ```
 
-A value that is neither a string nor a list of strings raises `kcat_sources.okp.method must be a string`.
+A value that is neither a string nor a list of strings raises `kcat_sources.okp.method must be a string or a non-empty list of strings`.
 
 The API key is no parameter. It is an argument of the functions, the environment variable `OKP_API_KEY` or the file `data/okpApiKey.txt`.
 
@@ -300,6 +300,8 @@ A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GEC
 | Problem | Possible reason | Solution |
 |---|---|---|
 | `GECKO:loadAdapterParams`: `<file>: unknown key <dotted.key> in model_adapter.toml` | the key is missing from the tables above, is misspelled, or belongs to no key list of its group, stage or *k*{sub}`cat` source table | Correct the key, or place a parameter that GECKO alone uses under `[matlab.params]` |
+| `GECKO:loadAdapterParams`: `<file>: <key> must be <type>, found <type>` (Python: a validation error that names the key) | the value has another type than the parameter, for example `reviewed = "false"` with quotation marks, or text for a number | Write numbers, `true` and `false` without quotation marks, and text with them |
+| `GECKO:loadAdapterParams`: `<file>: conv_gem is required in model_adapter.toml`, or `org_name` (Python: a validation error that names the key) | the file does not set the key | Set the path of the conventional GEM and the name of the organism |
 | `GECKO:loadAdapterParams`: `<file>: matlab.params.kcatAggregation is not allowed; set it in [kcat_sources.brenda] aggregation` (or `matlab.params.evotune`, `set it in [evotune]`) | `[matlab.params]` sets a parameter that has a key of its own | Move the setting to `[kcat_sources.brenda]` or `[evotune]` |
 | `GECKO:loadAdapterParams`: `<file>: evotune.source_groups.<group> needs both sources and sigma0_log`, or `must be a table with sources and sigma0_log` | a group lacks one of the two keys, or is a single value in place of a table | Write the group as a table with `sources` and `sigma0_log` |
 | `GECKO:loadAdapterParams`: `<file>: evotune.source_groups.<group>.sources must be a non-empty list of strings`, or `.sigma0_log must be a positive number` | `sources` is empty or not a list of strings; `sigma0_log` is zero, negative, not finite or not a number | Correct the value |

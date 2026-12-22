@@ -196,7 +196,7 @@ The ecModel has no *k*{sub}`cat` values yet: `ec.kcat` is 0 for every row, and n
 | Split each reversible reaction, except exchange reactions, into a forward reaction and a reverse reaction with the suffix `_REV` | yes | yes |
 | Split each reaction with isozymes (`or` in the gene rule) into one reaction per isozyme, with the suffix `_EXP_<n>` | yes | no |
 | Create `ec` and fill the genes, UniProt identifiers, molecular weights and sequences from `data/uniprot.tsv`, and from `data/kegg.tsv` for genes that UniProt does not match | yes | yes |
-| Record which enzymes each reaction needs in `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`), with 1 for every subunit | yes | yes |
+| Record which enzymes each reaction needs in `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`), with the number of genes of the complex that code for the subunit, which is 1 when each subunit has its own gene | yes | yes |
 | Add a pseudometabolite `prot_<UniProt>` for every enzyme | yes | no |
 | Add the pseudometabolite `prot_pool` | yes | yes |
 | Add a reaction `usage_prot_<UniProt>` for every enzyme, from `prot_pool` to `prot_<UniProt>`, with bounds 0 and 1000 | yes | no |
@@ -209,6 +209,8 @@ The identifiers that these steps add must be new, so `makeEcModel` (Python `make
 ## Match genes to UniProt and KEGG
 
 `makeEcModel` (Python `make_ec_model`) matches each gene of the model to a row of `data/uniprot.tsv`, on the field set by `uniprot.gene_id_field`. When `data/uniprotConversion.tsv` exists, the genes are first converted to UniProt identifiers with that table, and the match is on the UniProt identifier. A gene that UniProt does not match is looked up in `data/kegg.tsv`, on the field set by `kegg.gene_id`. For a gene found in KEGG, `ec.enzymes` gets the UniProt accession of the KEGG row, or the KEGG gene identifier when the row has no accession; a warning lists these genes.
+
+Genes with the same UniProt accession share one enzyme. Its entry in `ec.genes` holds the sorted genes joined by `;`, for example `G1;G2`. In a full ecModel, the enzyme has one pseudometabolite and one usage reaction, with the gene rule `G1 or G2`. For the gene rule `G1 and G2`, the enzyme has the stoichiometry 2 in `ec.rxnEnzMat` (Python `ec.rxn_enz_mat`). For the gene rule `G1 or G2`, each of the two isozymes has the stoichiometry 1.
 
 A gene that matches in neither file has no enzyme in the ecModel. A subunit of a complex without a match is left out of the complex, and the other subunits still give the reaction its enzyme cost. A reaction, or in a full ecModel an isozyme copy of a reaction, whose genes all have no match has an empty row in `ec.rxnEnzMat` (Python `ec.rxn_enz_mat`) and no enzyme cost. In a light ecModel, such an isozyme is left out when the isozyme with the smallest cost is selected. A warning gives the number of genes that match neither file.
 
@@ -252,7 +254,7 @@ For an organism in neither UniProt nor KEGG, write `data/uniprot.tsv` (and, if n
 
 ## Add the stoichiometry of enzyme complexes
 
-`makeEcModel` (Python `make_ec_model`) gives every subunit of an enzyme complex the stoichiometry 1. The [Complex Portal](https://www.ebi.ac.uk/complexportal/complex/organisms) has curated subunit stoichiometries for a limited set of organisms; the link lists them. For an organism in the list, set `complex.taxonomic_id` to its taxonomy identifier and add the data. For another organism, keep the stoichiometry of 1, or write `data/ComplexPortal.json` from other databases or the literature.
+`makeEcModel` (Python `make_ec_model`) gives a subunit of an enzyme complex the stoichiometry 1, or the number of its genes in the complex when several genes have the same UniProt accession. The [Complex Portal](https://www.ebi.ac.uk/complexportal/complex/organisms) has curated subunit stoichiometries for a limited set of organisms; the link lists them. For an organism in the list, set `complex.taxonomic_id` to its taxonomy identifier and add the data. For another organism, keep the stoichiometry of 1, or write `data/ComplexPortal.json` from other databases or the literature.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

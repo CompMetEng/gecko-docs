@@ -253,7 +253,7 @@ The option `saveAs` (Python `save_as`) of `kcatEvidence` (Python `kcat_evidence`
 | a `src_` column is `NaN` for a reaction | the source has no value for the reaction and its enzymes, or the file was made before the EC numbers or the SMILES were filled | in the second case, make the file again (see [Gather the source files](kcat-sources.md#gather-the-source-files)) |
 | rows of a source file are reported as not matching any reaction | the file was made from another ecModel | the message of `loadKcatSource` (Python: `load_kcat_source`) lists them; make the file again (see [Gather the source files](kcat-sources.md#gather-the-source-files)) |
 | `kcatsForReactions` (Python: `kcats_for_reactions`) has no OKP column | the job failed, for example without an API key, or the reaction has no SMILES | the failure is reported for each method; fix the cause and call again |
-| `src_ec_tree` is `NaN` | no BRENDA measurement for the EC number, or the reaction has no EC number | fill the EC numbers (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)); for `kcatEvidence` (Python: `kcat_evidence`), also delete `ec_tree.tsv` and gather it again |
+| `src_ec_tree` is `NaN` | no BRENDA measurement for the EC number, or the reaction has no EC number | fill the EC numbers (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)); for `kcatEvidence` (Python: `kcat_evidence`), also gather the file again (see [Gather the source files](kcat-sources.md#gather-the-source-files)) |
 
 ## See also
 
