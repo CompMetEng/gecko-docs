@@ -58,9 +58,9 @@ The decision pages are in the order of the work.
 
 :::{admonition} MATLAB and Python
 :class: note
-Task pages show both languages in tabs: GECKO (MATLAB), built on RAVEN, and geckopy (Python), built on cobrapy. Function names differ in case (`camelCase` and `snake_case`), and some differ in the word as well; [MATLAB vs Python](../matlab-vs-python.md) lists the name of each function in both languages, and the [API reference](../api/index.md) lists the signatures.
+The task pages have MATLAB examples for GECKO, which is built on RAVEN, and Python examples for geckopy, which is built on cobrapy. The switch in the header shows one language or both. Function names differ in case (`camelCase` and `snake_case`), and some differ in the word as well; [MATLAB vs Python](../matlab-vs-python.md) lists the name of each function in both languages, and the [API reference](../api/index.md) lists the signatures.
 
-The text of a page is the same for both languages. Where it refers to the enzyme data of a model, `ec.kcat` stands for `ecModel.ec.kcat` in MATLAB and `ec_model.ec.kcat` in Python. The field names are identical in both languages except `rxnEnzMat` (Python: `rxn_enz_mat`) and `ec.geckoLight` (Python: `gecko_light`).
+The text of a page is the same for both languages. Where it refers to the enzyme data of a model, `ec.kcat` stands for `ecModel.ec.kcat` in MATLAB and `ec_model.ec.kcat` in Python. The field names are identical in both languages except `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`) and `ec.geckoLight` (Python: `ec.gecko_light`).
 :::
 
 ## See also

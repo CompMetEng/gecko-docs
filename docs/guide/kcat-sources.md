@@ -177,7 +177,7 @@ GECKO looks for the API key in the environment variable `OKP_API_KEY` and then i
 ```matlab
 ecModel = getECfromGEM(ecModel);
 noEC = cellfun(@isempty, ecModel.ec.eccodes);
-ecModel = getECfromDatabase(ecModel, noEC);
+ecModel = getECfromDatabase(ecModel, 'ecRxns', noEC);
 [ecModel, noSMILES] = findMetSmiles(ecModel);
 ```
 :::
@@ -380,7 +380,7 @@ Name: count, dtype: int64
 :::
 ::::
 
-The MATLAB adapter is a value object, so `other` is a copy and the default adapter keeps its preset. In Python, the preset is changed on the adapter of the model and set back afterwards. To keep the other preset, write it in `model_adapter.toml`.
+In MATLAB, the adapter is a value object, so `other` is a copy and the default adapter keeps its preset. In Python, the preset is changed on the adapter of the model and set back afterwards. To keep the other preset, write it in `model_adapter.toml`.
 
 Presets with other source settings share the source files: `gecko_classic` gathers `brenda.tsv` with the BRENDA maximum and the other presets with the median. Gathering the sources of one preset then makes the file outdated for the other. Compare such presets in a copy of the project folder, or run `updateKcatSources` (Python `update_kcat_sources`) with the preset of the project again before `assignKcats` (Python `assign_kcats`).
 

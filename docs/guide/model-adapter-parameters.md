@@ -118,9 +118,9 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 
 | TOML key | MATLAB parameter | Default | Description |
 |---|---|---|---|
-| `project_format` | `projectFormat` | none | Layout version of the project folder. `upgradeGECKOproject` and `geckopy upgrade` write 4 |
+| `project_format` | `projectFormat` | none | Layout version of the project folder. `upgradeGECKOproject` (Python `upgrade_project`) writes 4 |
 | `conv_gem` | `convGEM` | none (required in geckopy) | Path to the starting conventional GEM file, for example `models/yeast-GEM.yml` |
-| `org_name` | `org_name` | none (required in geckopy) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (`kcats_from_brenda`) |
+| `org_name` | `org_name` | none (required in geckopy) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (Python `kcats_from_brenda`) |
 | `sigma` | `sigma` | `0.5` | Average enzyme saturation factor |
 | `p_tot` | `Ptot` | `0.5` | Total protein content in the cell [g protein/gDW] |
 | `f` | `f` | `0.5` | Fraction of enzymes in the ecModel relative to all proteins (g enzyme/g protein). `calculateFfactor` (Python: `calculate_f_factor`) computes it from a proteomics data set |
@@ -180,7 +180,7 @@ A table of another source is an unknown key, and so is `[kcat_sources.okp_<x>]` 
 
 ### BRENDA aggregation
 
-`kcat.tsv` of the BRENDA release records a maximum and a median *k*{sub}`cat` per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` selects which of the two is used, and no other key of the file selects it. `updateKcatSources` gathers `brenda.tsv` with this setting. `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata` (Python: `kcats_from_brenda` and `fuzzy_kcat_matching`), called without an aggregation, use the same setting as the *k*{sub}`cat` assignment configuration resolves it:
+`kcat.tsv` of the BRENDA release records a maximum and a median *k*{sub}`cat` per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` selects which of the two is used, and no other key of the file selects it. `updateKcatSources` (Python `update_kcat_sources`) gathers `brenda.tsv` with this setting. `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata` (Python: `kcats_from_brenda` and `fuzzy_kcat_matching`), called without an aggregation, use the same setting as the *k*{sub}`cat` assignment configuration resolves it:
 
 | *K*{sub}`cat` assignment in the file | BRENDA aggregation |
 |---|---|
@@ -190,7 +190,7 @@ A table of another source is an unknown key, and so is `[kcat_sources.okp_<x>]` 
 | preset `okp`, or stages, without `[kcat_sources.brenda] aggregation` | `max` |
 | any, with `[kcat_sources.brenda] aggregation` | the value of `aggregation` |
 
-An aggregation given in the call is used in place of the setting: `aggregation` of `kcatsFromBrenda` and `kcats_from_brenda`, `kcatAggregation` of `fuzzyKcatMatching` and `loadBRENDAdata`, and `aggregate` of `fuzzy_kcat_matching`. A value other than `max` or `median` raises `<file>: kcat_sources.brenda.aggregation must be max or median` when the file is read, and `aggregation must be max or median` when it is given in a call.
+An aggregation given in the call is used in place of the setting: `aggregation` of `kcatsFromBrenda` (Python `kcats_from_brenda`) and `kcatAggregation` (Python `aggregate`) of `fuzzyKcatMatching` (Python `fuzzy_kcat_matching`). A value other than `max` or `median` raises `<file>: kcat_sources.brenda.aggregation must be max or median` when the file is read, and `aggregation must be max or median` when it is given in a call.
 
 To use the BRENDA maximum with the default preset:
 
@@ -260,7 +260,7 @@ Groups in the file replace all default groups.
 
 ## OpenKineticsPredictor
 
-`[kcat_sources.okp] method` is the one setting that names the OpenKineticsPredictor (OKP) method; the default is `"KinForm-H"`. The `okp` source of the presets and stages stands for the file `okp_<method>.tsv` of this method, `updateKcatSources` gathers that file, and `kcatsFromOKP` (Python: `kcats_from_okp`) called without `method` uses it. The `[okp]` table names no method; it holds the options of each request to the OKP service:
+`[kcat_sources.okp] method` is the one setting that names the OpenKineticsPredictor (OKP) method; the default is `"KinForm-H"`. The `okp` source of the presets and stages stands for the file `okp_<method>.tsv` of this method, `updateKcatSources` (Python `update_kcat_sources`) gathers that file, and `kcatsFromOKP` (Python: `kcats_from_okp`) called without `method` uses it. The `[okp]` table names no method; it holds the options of each request to the OKP service:
 
 | TOML key | MATLAB parameter | Default | Description |
 |---|---|---|---|
@@ -273,7 +273,7 @@ Groups in the file replace all default groups.
 method = "UniKP"
 ```
 
-`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. CatPred and TurNup read whole reactions, and `kcatsFromOKP` does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
+`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. CatPred and TurNup read whole reactions, and `kcatsFromOKP` (Python `kcats_from_okp`) does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
 
 ```text
 Unknown OKP method <name> in [kcat_sources.okp] method; supported: <accepted methods>

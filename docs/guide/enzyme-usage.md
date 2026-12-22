@@ -115,7 +115,7 @@ growth_rate = 0.99 * ec_model.slim_optimize()
 
 Each enzyme draws its protein from the shared protein pool (`prot_pool_exchange`) through a usage reaction `usage_prot_<id>`, which runs forward. Its flux is the usage of the enzyme in mg/gDCW. After `makeEcModel` (Python `make_ec_model`), every usage reaction has an upper bound of 1000 mg/gDCW, so the pool is the one enzyme constraint that can bind. `constrainEnzConcs` (Python `constrain_enz_concs`) sets the upper bound of the usage reaction of each enzyme with a measured concentration to that concentration; the enzyme still draws from the pool ([Constrain enzymes with proteomics](proteomics.md)).
 
-| Question | Analysis (MATLAB / Python) | Condition |
+| Question | Analysis | Condition |
 | --- | --- | --- |
 | Which enzymes take most of the protein pool? | absolute usage (`getEnzymeUsage` / `enzyme_usage`, `reportEnzymeUsage` / `report_enzyme_usage`) | any solution; the ranking shows the allocation of the pool when the pool limits the solution |
 | Which enzymes run at their measured concentration? | capacity usage (`getEnzymeUsage` / `enzyme_usage`, `reportEnzymeUsage` / `report_enzyme_usage`) | enzymes have measured concentrations as upper bounds |
@@ -186,7 +186,7 @@ report.top_abs_usage.iloc[:6, :7]
 
 The usage data has one entry per enzyme of `ec.enzymes` that has a usage reaction (an enzyme without one is left out with a warning):
 
-| Field (MATLAB / Python) | Content | Unit |
+| Field | Content | Unit |
 | --- | --- | --- |
 | `protID` / `prot_id` | UniProt identifier | (none) |
 | `absUsage` / `abs_usage` | absolute usage: the absolute flux of `usage_prot_<id>` | mg/gDCW |
@@ -206,7 +206,7 @@ A `demandRatio` (Python `demand_ratio`) above 1 means that the solution uses mor
 
 `reportEnzymeUsage` (Python `report_enzyme_usage`) returns:
 
-| Field (MATLAB / Python) | Content | Option, default |
+| Field | Content | Option, default |
 | --- | --- | --- |
 | `topAbsUsage` / `top_abs_usage` | the enzymes with the highest absolute usage, with the usage as a percentage of the upper bound of `prot_pool_exchange`, the *k*{sub}`cat`, its source and the reaction | `topAbsUsage` (Python: `top_abs_usage`), 10; 0 or `Inf` (Python: `inf`) lists all enzymes |
 | `highCapUsage` / `high_cap_usage` | the enzymes with a capacity usage above the threshold, with the same columns and the capacity usage | `highCapUsage` (Python: `high_cap_usage`), 0.9 |
@@ -279,7 +279,7 @@ P31382   YAL023C             0.0 ...  0.000000  0.000000e+00       1000.0       
 
 The result is a table (in Python a DataFrame indexed by UniProt identifier) sorted by `objectiveGain` (Python `objective_gain`). `bottlenecks.Properties.UserData.nResolved` (Python `bottlenecks.attrs["n_resolved"]`) is the number of enzymes that were solved again, and `UserData.activeConstraints` (Python `bottlenecks.attrs["active_constraints"]`) the number of active capacity constraints.
 
-| Column (MATLAB / Python) | Content |
+| Column | Content |
 | --- | --- |
 | `uniprot` (Python: the index), `gene` | the enzyme |
 | `objectiveGain` / `objective_gain` | objective after raising the bound minus the objective before; 0 for enzymes not at their bound, for gains below 1e-10 and for solves that are not optimal |
@@ -377,7 +377,7 @@ The usage reactions must have a lower bound of 0. MATLAB raises an error when a 
 | `highCapUsage` (Python: `high_cap_usage`) is empty | no enzyme has a measured concentration as its bound, or none is above the threshold | Constrain enzymes with measured concentrations, or lower `highCapUsage` (Python: `high_cap_usage`) |
 | `demandRatio` (Python: `demand_ratio`) is NaN | `ec.concs` has no measured concentration | Load proteomics data with `fillEnzConcs` (Python: `fill_enz_concs`) |
 | Error that names light ecModels | the ecModel is a light ecModel | Make a full ecModel |
-| MATLAB: `getPfbaEnzymes` raises an error about a negative lower bound | a `usage_prot_<id>` reaction allows reverse flux | Set the lower bound of the usage reactions to 0 |
+| In MATLAB, `getPfbaEnzymes` raises an error about a negative lower bound | a `usage_prot_<id>` reaction allows reverse flux | Set the lower bound of the usage reactions to 0 |
 | The `usage_prot_*` reactions carry negative flux | the model has these reactions in the reverse direction and was not loaded with `loadEcModel` (Python: `load_ec_model`) | Run `upgradeEcModel` (Python: `upgrade_ec_model`) |
 
 ## See also

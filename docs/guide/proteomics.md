@@ -351,7 +351,7 @@ prot_cond = ProtData(
 )
 f = calculate_f_factor(ec_model, prot_cond)
 print(f)
-set_prot_pool_size(ec_model, p_tot=float(flux_data.p_tot[0]), f=f)
+print(set_prot_pool_size(ec_model, p_tot=float(flux_data.p_tot[0]), f=f))
 ```
 
 The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set_prot_pool_size` returns:
@@ -425,7 +425,7 @@ With `'max'`, the growth rate cannot exceed the measured one. A growth rate belo
 | A complex is still limited by one subunit after levelling | the subunit is in three or more complexes, in two complexes of equal weight, or catalyses a reaction alone, and keeps its measured value | Check the list `shared` of the result of `levelComplexConcs` (Python: `level_complex_concs`) |
 | `applyFluxDataConstraints:missingReaction` (Python: `ValueError`) | a reaction identifier in the header of `fluxData.tsv` is not in the ecModel | Correct the header to `<metabolite> (<reaction id>)` |
 | Python: `ValueError` from `constrain_enz_concs` | the ecModel is a light ecModel, or `ec.concs` has a negative value | Use a full ecModel; correct the proteomics data |
-| MATLAB: `updateProtPool` raises an error | `updateProtPool` is deprecated and does not accept an ecModel in which measured enzymes draw from the protein pool | Use `setProtPoolSize` with the Ptot and f of the condition |
+| MATLAB: `updateProtPool` raises an error | `updateProtPool` is deprecated and does not accept an ecModel in which measured enzymes draw from the protein pool | Use `setProtPoolSize` (Python `set_prot_pool_size`) with the Ptot and f of the condition |
 
 ## See also
 

@@ -164,8 +164,8 @@ pip uninstall geckopy raven-toolbox
 | Solver | License | Good for |
 |---|---|---|
 | Gurobi | Free academic | Genome-scale models and large ecModels (recommended) |
-| SCIP | Open source | Open-source solver of RAVEN (`setRavenSolver('scip')`); RAVEN provides a precompiled MEX binary for Windows only, and other systems compile the interface |
-| HiGHS through the optlang scipy interface | Open source | Solver of geckopy that needs no licence |
+| SCIP | Open source | In MATLAB, the open-source solver of RAVEN (`setRavenSolver('scip')`); RAVEN provides a precompiled MEX binary for Windows only, and other systems compile the interface |
+| HiGHS through the optlang scipy interface | Open source | In Python, the solver that needs no licence |
 
 MATLAB reaches the solvers through RAVEN, Python through cobrapy.
 

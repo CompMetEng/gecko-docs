@@ -13,12 +13,12 @@ An existing GECKO 3 project is converted to [project format 4](gecko4-project-fo
 
 ## Steps of the upgrade
 
-`upgradeGECKOproject` performs these steps for a project made with GECKO 3 or with an earlier GECKO 4:
+`upgradeGECKOproject` (Python `upgrade_project`) performs these steps for a project made with GECKO 3 or with an earlier GECKO 4:
 
 1. Adapter: in MATLAB, an adapter class without `model_adapter.toml` gets one (`convertAdapterToToml`), and the methods that the class overrides are listed, because they need to be converted by hand. The fields `kcatAggregation`, `evotune.kcatSources` and `evotune.sigma0logSource` are listed as not carried over; their settings are `[kcat_sources.brenda] aggregation` and `[evotune.source_groups]` (see [Adapter classes](gecko3-to-gecko4.md#adapter-classes)). The class stays. `geckopy upgrade` lists the adapter as a step to do by hand and skips steps 2 and 3 for such a project.
-2. Custom *k*{sub}`cat` values: `data/customKcats.tsv` becomes `data/kcats/custom.tsv` (`convertCustomKcats`). The *k*{sub}`cat` values are those that `applyCustomKcats` gives the ecModel, including which of two entries for the same reaction applies. The column `stoicho` is not copied, because the complex stoichiometry comes from `applyComplexData`.
-3. Stored predictions: `data/DLKcat.tsv` and stored OpenKineticsPredictor results become *k*{sub}`cat` source files (`kcatsFromDLKcat`, and `kcatsFromOKP` with `'useStored'`). No prediction is run.
-4. Saved ecModels: The ecModels in `models/*.yml` made with GECKO 3 get their protein usage and pool reactions turned forward (`upgradeEcModel`).
+2. Custom *k*{sub}`cat` values: `data/customKcats.tsv` becomes `data/kcats/custom.tsv` (`convertCustomKcats` (Python `convert_custom_kcats`)). The *k*{sub}`cat` values are those that `applyCustomKcats` gives the ecModel, including which of two entries for the same reaction applies. The column `stoicho` is not copied, because the complex stoichiometry comes from `applyComplexData` (Python `apply_complex_data`).
+3. Stored predictions: `data/DLKcat.tsv` and stored OpenKineticsPredictor results become *k*{sub}`cat` source files (`kcatsFromDLKcat`, and `kcatsFromOKP` (Python `kcats_from_dlkcat`, and `kcats_from_okp`) with the option for stored results). No prediction is run.
+4. Saved ecModels: The ecModels in `models/*.yml` made with GECKO 3 get their protein usage and pool reactions turned forward (`upgradeEcModel` (Python `upgrade_ec_model`)).
 5. Project format: `project_format = 4` is written to `model_adapter.toml`.
 6. Scripts: the lines of the `.m` files of the project (in Python, the `.py` files) that call renamed or replaced functions are listed and not changed.
 
@@ -28,7 +28,7 @@ A file that is replaced or converted is first moved to `legacy/<yyyy-mm-dd>/`, a
 
 ## Run the upgrade
 
-The default of `upgradeGECKOproject` is a dry run. The report has one row per step, with the status `to do`, `done`, `skipped`, `failed` or `by hand`, and one row per script line.
+The default of `upgradeGECKOproject` (Python `upgrade_project`) is a dry run. The report has one row per step, with the status `to do`, `done`, `skipped`, `failed` or `by hand`, and one row per script line.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -49,19 +49,19 @@ geckopy upgrade myproject --apply --ec-model models/ecModel.yml
 :::
 ::::
 
-`ecModel` (`--ec-model`) is the full ecModel for steps 2 and 3.
+`ecModel` (Python `--ec-model`) is the full ecModel for steps 2 and 3.
 
 ## Upgrade one ecModel
 
-`upgradeEcModel` turns each protein usage reaction (`usage_prot_<id>`) and the pool exchange (`prot_pool_exchange`) that still runs in the GECKO 3 direction. The column of the S-matrix, the bounds and the objective coefficient of the reaction change sign. A reaction that is forward is left as it is, so a second call changes nothing. The `ecModel` format becomes 4. Flux values of the usage reactions and the pool exchange of an earlier solution have the opposite sign in the upgraded model.
+`upgradeEcModel` (Python `upgrade_ec_model`) turns each protein usage reaction (`usage_prot_<id>`) and the pool exchange (`prot_pool_exchange`) that still runs in the GECKO 3 direction. The column of the S-matrix, the bounds and the objective coefficient of the reaction change sign. A reaction that is forward is left as it is, so a second call changes nothing. The ecModel format becomes 4. Flux values of the usage reactions and the pool exchange of an earlier solution have the opposite sign in the upgraded model.
 
-`loadEcModel` calls `upgradeEcModel` on a GECKO 3 ecModel in the loaded model and prints a warning. `saveEcModel` stores the upgraded model.
+`loadEcModel` (Python `load_ec_model`) calls `upgradeEcModel` (Python `upgrade_ec_model`) on a GECKO 3 ecModel in the loaded model and prints a warning. `saveEcModel` (Python `save_ec_model`) stores the upgraded model.
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| Steps 2 and 3 are `skipped` | no `ecModel` was given, or in Python the project has an adapter class and no `model_adapter.toml` | Give the full ecModel the custom *k*{sub}`cat` values and predictions are for, and in Python convert the adapter by hand |
+| Steps 2 and 3 are `skipped` | no ecModel was given, or in Python the project has an adapter class and no `model_adapter.toml` | Give the full ecModel the custom *k*{sub}`cat` values and predictions are for, and in Python convert the adapter by hand |
 | Step 1 lists methods | the adapter class overrides methods that the TOML file cannot hold | Keep the adapter class, or move the code to a subclass of `TomlAdapter`. The `[matlab]` section holds only `make_model_anaerobic` and `change_protein_biomass` |
 | Script lines are listed | the script calls renamed functions | Change the lines by hand, with [Renamed functions](gecko3-to-gecko4.md#renamed-functions) |
 | A *k*{sub}`cat` differs from the GECKO 3 model | the default *k*{sub}`cat` preset changed | Set `preset = "gecko_classic"` (see [*K*{sub}`cat` assignment](gecko4-kcat-assignment.md)) |

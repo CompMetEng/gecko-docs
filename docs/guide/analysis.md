@@ -174,7 +174,7 @@ print(max_growth)
 :::
 ::::
 
-To see the effect of the protein pool constraint, solve a copy of the ecModel with an unlimited pool: `setProtPoolSize(ecModel, Inf)` in MATLAB, and in Python `set_prot_pool_size(ec_model_copy, p_tot=math.inf)` on a copy made with `ec_model.copy()`, because the Python function changes the model in place. Each enzyme usage reaction has an upper bound of 1000 mg/gDCW unless proteomics data constrain it, so the copy has no effective enzyme constraint. The `full_ecModel` tutorial of GECKO makes this comparison for yeast: its function `code/plotCrabtree.m` simulates the exchange fluxes over a range of growth rates and plots them against measured fluxes, and the tutorial runs it on the ecModel and on a copy with an unlimited pool.
+To see the effect of the protein pool constraint, solve a copy of the ecModel with an unlimited pool: `setProtPoolSize(ecModel, Inf)` in MATLAB, and in Python `set_prot_pool_size(ec_model_copy, p_tot=math.inf)` on a copy made with `ec_model.copy()`, because the Python function changes the model in place. Each enzyme usage reaction has an upper bound of 1000 mg/gDCW unless proteomics data constrain it, so the copy has no effective enzyme constraint. The `full_ecModel` tutorial of GECKO makes this comparison for yeast: its function `code/plotCrabtree.m` (Python `code/plot_crabtree.py`) simulates the exchange fluxes over a range of growth rates and plots them against measured fluxes, and the tutorial runs it on the ecModel and on a copy with an unlimited pool.
 
 ### Minimise protein pool usage at fixed growth
 
@@ -216,7 +216,7 @@ print(pool_usage)
 :::
 ::::
 
-For a measured growth rate, call `constrainFluxData` with `maxMinGrowth` set to `'min'` (Python: `apply_flux_data_constraints` with `max_min_growth="min"`): the measured growth rate becomes the lower bound of the biomass reaction. [Constrain enzymes with proteomics](proteomics.md) describes the flux data file.
+For a measured growth rate, call `constrainFluxData` (Python `apply_flux_data_constraints`) with the option `maxMinGrowth` (Python `max_min_growth`) set to `min`: the measured growth rate becomes the lower bound of the biomass reaction. [Constrain enzymes with proteomics](proteomics.md) describes the flux data file.
 
 If `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux, the model has these reactions in the reverse direction. `upgradeEcModel` (Python: `upgrade_ec_model`) turns them forward, and `loadEcModel` (Python: `load_ec_model`) does this with a warning when it loads such a model ([GECKO 3 to GECKO 4](../gecko3-to-gecko4.md)).
 
@@ -360,8 +360,7 @@ mapped.mapped_flux, mapped.enz_usage_flux, mapped.usage_enz
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
 | `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux | the model has these reactions in the reverse direction and was not loaded with `loadEcModel` (Python: `load_ec_model`) | Run `upgradeEcModel` (Python: `upgrade_ec_model`) |
-| `mapRxnsToConv` or `ecFVA` raises "Not all reactions from model.rxns can be found in the ecModel" | the conventional GEM differs from the GEM that the ecModel was made from | Pass the GEM that `makeEcModel` started from |
-| `map_rxns_to_conv` or `ec_fva` raises a `ValueError` that lists conventional reactions missing from the ecModel | the conventional GEM differs from the GEM that the ecModel was made from | Pass the GEM that `make_ec_model` started from |
+| `mapRxnsToConv` (Python `map_rxns_to_conv`) or `ecFVA` (Python `ec_fva`) raises an error that reactions of the conventional GEM are missing from the ecModel | the conventional GEM differs from the GEM that the ecModel was made from | Pass the GEM that `makeEcModel` (Python `make_ec_model`) started from |
 | The `ecFVA` (Python: `ec_fva`) ranges of the ecModel reach 1000 for many reactions | the bounds of the condition are missing, so the default bounds limit the fluxes | Set the growth rate and the uptake rates before `ecFVA` (Python: `ec_fva`) |
 | Independent sampling chains give different flux distributions | the chains have not converged | Increase `thinning` and the number of samples, and check again |
 

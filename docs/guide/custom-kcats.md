@@ -207,7 +207,7 @@ apply_kcat_constraints(ec_model)
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| A custom *k*{sub}`cat` is not used | the row matches no reaction, or part of an enzyme set | Read `report.sources.custom` of `assignKcats` (Python: `report["sources"]["custom"]` of `assign_kcats`) and correct `rxn` or `enzymes` |
+| A custom *k*{sub}`cat` is not used | the row matches no reaction, or part of an enzyme set | Read `report.sources.custom` (Python: `report["sources"]["custom"]`), an output of `assignKcats` (Python: `assign_kcats`), and correct `rxn` or `enzymes` |
 | A custom row is listed as invalid | the *k*{sub}`cat` is empty, 0, or not a plain number (for example `5,5` with a decimal comma) | Write the *k*{sub}`cat` as a number with a decimal point |
 | Error `loadKcatSource:columns` (Python: `ValueError` with `needs the columns kcat and source`) | the file lacks `kcat`, `source`, or both `rxn` and `enzymes` | Add the columns to the header line |
 | Error `collectKcats:legacyCustomKcats` (Python: `ValueError`) | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` (Python: `convert_custom_kcats`) |

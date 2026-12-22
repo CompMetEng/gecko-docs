@@ -107,7 +107,7 @@ The MATLAB functions return the relaxed ecModel, and the Python functions change
 
 Use `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`), with `perComplex` (Python `per_complex`) when the concentrations were levelled with `levelComplexConcs` (Python `level_complex_concs`). Its result keeps the measured bound of every enzyme that the final solution does not need to raise. Use `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) when enzymes with a bound of 0 limit growth; each enzyme that it relaxes has no bound of its own afterwards. `relaxEnzConcs` (Python `relax_enz_concs`) gives a result that does not depend on the order in which enzymes become limiting; compare it with the result of `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`). Run each method on the same constrained ecModel: the examples keep `ecModel` (Python: `ec_model`) unchanged and relax a copy. An enzyme that both methods raise is limiting in the data; a conclusion that depends on an enzyme that one method raises and the other does not is uncertain.
 
-## Relax with flexibilizeEnzConcs
+## Raise the bounds of the limiting enzymes in steps
 
 On each iteration, `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) computes the control coefficient (growth gained per mg/gDCW added) of every measured enzyme whose usage is above 75 % of its bound. It raises the bound of the enzyme with the largest coefficient to concentration × (1 + F × k) on its k-th selection, where F is the option `foldChange` (Python `fold_change`), or keeps the current bound when that is higher. With the default F of 2, the bound is 3, 5, 7, 9 and 11 times the concentration on the first to fifth selection.
 
@@ -156,7 +156,7 @@ The copy `flex_model` is changed in place, and `ec_model` keeps the bounds from 
 :::
 ::::
 
-## Relax with relaxProteomicsGreedy
+## Remove the bounds of the limiting enzymes
 
 `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) is the relaxation of the earlier geckopy package ([Carrasco et al. 2023](https://doi.org/10.1128/spectrum.01705-23)). It solves the ecModel, takes the enzyme with the largest absolute shadow price of its `prot_<id>` metabolite among the enzymes with a usage bound below 1000, sets that bound to 1000, and solves again. It stops in one of three cases:
 
@@ -186,7 +186,7 @@ result = relax_proteomics_greedy(greedy_model, minimal_growth=float(flux_data.gr
 :::
 ::::
 
-## Relax with relaxEnzConcs
+## Minimise the sum of the relaxations
 
 `relaxEnzConcs` (Python `relax_enz_concs`) writes the bound of every enzyme with a concentration as b × (1 + x), where b is the current upper bound (the concentration, or a higher bound from an earlier relaxation), and minimises the sum of the x values under growth ≥ target, in one linear program. A bound raised earlier is therefore never lowered.
 
@@ -228,7 +228,7 @@ The `result` of `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) has t
 - `relaxed`, which maps each relaxed enzyme to its value in `ec.concs`.
 - `finalGrowth` (Python `final_growth`) and `converged`.
 
-The examples print the first six relaxed enzymes of the `full_ecModel` tutorial, and then the steps of the greedy relaxation:
+The examples print the first six relaxed enzymes of the `full_ecModel` tutorial, and then the steps of the greedy relaxation, whose output is not shown:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -284,7 +284,7 @@ print(pd.DataFrame([vars(step) for step in result.trace]))
 :::
 ::::
 
-The column `ratioIncr` (Python `ratio`) has the bound of the enzyme as ratio to its measured concentration. Enzymes with the same ratio can be in a different order in MATLAB and in Python, so the last two rows of the two tables differ.
+The column `ratioIncr` (Python `ratio`) has the bound of the enzyme as ratio to its measured concentration. The order of enzymes with the same ratio is not fixed, so the last rows can name other enzymes.
 
 ## Interpret a large relaxation
 

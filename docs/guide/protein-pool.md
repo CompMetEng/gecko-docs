@@ -205,9 +205,10 @@ f =
     0.4478
 ```
 
-From proteomics data, loaded with `loadProtData(3)`:
+From proteomics data with three replicates:
 
 ```matlab
+protData = loadProtData(3);
 f = calculateFfactor(ecModel, 'protData', protData)
 ```
 
@@ -226,7 +227,7 @@ from geckopy import calculate_f_factor
 
 f = calculate_f_factor(ec_model)
 print(f)
-set_prot_pool_size(ec_model, f=f)
+print(set_prot_pool_size(ec_model, f=f))
 ```
 
 The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set_prot_pool_size` returns with this *f*:
@@ -238,9 +239,12 @@ The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set
 
 The project is the one of `ec_model.adapter`.
 
-From proteomics data, loaded with `load_prot_data(..., [3])`:
+From proteomics data with three replicates:
 
 ```python
+from geckopy import load_prot_data
+
+prot_data = load_prot_data(ec_model.adapter.params.path / "data" / "proteomics.tsv", [3])
 f = calculate_f_factor(ec_model, prot_data)
 print(f)
 ```
@@ -371,7 +375,7 @@ A fitted $\sigma$ close to 1 means that the enzymes work at their maximum rate o
 | Python: `fit_sigma` raises a `ValueError` that `model.adapter` is None | the ecModel has no adapter attached, and `growth_rate`, `p_tot` or `f` is not given | attach the adapter, or give `growth_rate`, `p_tot` and `f` |
 | The fitted $\sigma$ is 1, or the error is large at every $\sigma$ | the *k*{sub}`cat` values, the nutrient constraints or the network limit growth | see [Sigma and *k*{sub}`cat` tuning](#sigma-and-kcat-tuning) |
 | The growth rate is free after `sigmaFitter` (Python: `fit_sigma`), although its bounds were fixed before | the function sets the bounds of the objective reaction to 0 and 1000, and the resulting ecModel keeps them | set the bounds of the growth reaction again |
-| `sigmaFitter` and `fit_sigma` give different $\sigma$ values for the same ecModel | on a growth plateau, `fit_sigma` with `method="grid"` has no tolerance for rounding errors of the solver | in Python, use `method="bisect"`, or compare the growth rates in `fit.growth_grid` |
+| In Python, `fit_sigma` and the MATLAB function `sigmaFitter` give different $\sigma$ values for the same ecModel | on a growth plateau, `fit_sigma` with `method="grid"` has no tolerance for rounding errors of the solver | in Python, use `method="bisect"`, or compare the growth rates in `fit.growth_grid` |
 
 ## See also
 

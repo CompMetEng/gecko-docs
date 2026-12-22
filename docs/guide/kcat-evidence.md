@@ -9,13 +9,13 @@
 | MATLAB | Python | Note |
 | --- | --- | --- |
 | `kcatEvidence` | `kcat_evidence` | reads the source files in `data/kcats` for the selected reactions and returns the long table `evidence` and the table `summary` with one row per reaction |
-| `kcatsForReactions` | `kcats_for_reactions` | `kcatEvidence` for a few reactions, with the EC-tree estimate and optional OKP predictions |
+| `kcatsForReactions` | `kcats_for_reactions` | the same for a few reactions, with the EC-tree estimate and optional OKP predictions |
 | `kcatsFromOKP` | `kcats_from_okp` | the option `jobTag` (Python `job_tag`) keeps a prediction for a few reactions apart from the prediction for all reactions |
-| `sensitivityTuning` | `sensitivity_tuning` | the option `evidence` adds the `summary` table of `kcatEvidence` for the tuned reactions to the output (`tunedKcats.evidence`, Python `TunedKcatsResult.evidence`) |
+| `sensitivityTuning` | `sensitivity_tuning` | the option `evidence` adds the `summary` table for the tuned reactions to the output (`tunedKcats.evidence`, Python `TunedKcatsResult.evidence`) |
 
 ## Setup
 
-The printed output comes from the ecModel of the `full_ecModel` tutorial project of GECKO (yeast-GEM), built once in MATLAB and once in Python. MATLAB and Python print the tables in different formats. The examples need an ecModel with assigned *k*{sub}`cat` values and source files in `data/kcats` (see [Choose the *k*{sub}`cat` sources](kcat-sources.md)), in the variable `ecModel` (Python `ec_model`). The sources are read as they are: a source file that is outdated is not gathered again. The OKP predictions need an API key (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)) and use the daily prediction quota of the key.
+The printed output comes from the ecModel of the `full_ecModel` tutorial project of GECKO (yeast-GEM), built once in MATLAB and once in Python. The examples need an ecModel with assigned *k*{sub}`cat` values and source files in `data/kcats` (see [Choose the *k*{sub}`cat` sources](kcat-sources.md)), in the variable `ecModel` (Python `ec_model`). The sources are read as they are: a source file that is outdated is not gathered again. The OKP predictions need an API key (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)) and use the daily prediction quota of the key.
 
 ## Select the reactions
 
@@ -122,9 +122,9 @@ tuned.evidence
 
 The columns of `summary`:
 
-| Column (Python) | Content |
+| Column | Content |
 | --- | --- |
-| `ecRxn` (`ec_rxn`) | the row of `ec.rxns` |
+| `ecRxn` (Python `ec_rxn`) | the row of `ec.rxns` |
 | `kcat` | the *k*{sub}`cat` of the ecModel |
 | `tuned`, `fold`, `prior` | whether the *k*{sub}`cat` has a tuning status in `ec.source`, `kcat / prior` (`NaN` without a positive prior), and the *k*{sub}`cat` before the first tuning (`NaN` without one) |
 | `origin` | the origin of the *k*{sub}`cat` in `ec.source` |
@@ -215,7 +215,7 @@ The tuned *k*{sub}`cat` of `r_0005_EXP_3` is 10 times the EC-tree estimate, whic
 
 ## Predict the *k*{sub}`cat` values of a few reactions with OKP
 
-The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: `true` for the method of `[kcat_sources.okp] method`, a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. `false` or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
+The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: `true` (Python `True`) for the method of `[kcat_sources.okp] method`, a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. `false` (Python `False`) or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

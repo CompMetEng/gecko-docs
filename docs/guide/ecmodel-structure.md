@@ -84,7 +84,7 @@ flowchart TB
 | `loadConventionalGEM` | `load_conventional_gem` | load the GEM named by `conv_gem` in the model adapter |
 | `makeEcModel` | `make_ec_model` | build a full or a light ecModel |
 | `getComplexData` | `get_complex_data` | download complex stoichiometries from the Complex Portal |
-| `applyComplexData` | `apply_complex_data` | write the subunit stoichiometry of matching complexes to `ec.rxnEnzMat` |
+| `applyComplexData` | `apply_complex_data` | write the subunit stoichiometry of matching complexes to `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`) |
 
 ## Setup
 
@@ -116,7 +116,7 @@ Build a full ecModel unless the size of the full model makes the simulations too
 
 | Task | MATLAB | Python |
 |---|---|---|
-| Constrain enzymes with proteomics | `constrainEnzConcs` raises an error, so the functions that relax these constraints have nothing to act on; `relaxProteomicsGreedy` and `getIsozymeCoverage` raise an error themselves | `constrain_enz_concs` raises a `ValueError`; the flux, bound, shadow price and concentration setter of `Enzyme` raise a `NotImplementedError` |
+| Constrain enzymes with proteomics | `constrainEnzConcs` raises an error, so the functions that relax these constraints have nothing to act on; `relaxProteomicsGreedy` and `getIsozymeCoverage` (Python `relax_proteomics_greedy` and `get_isozyme_coverage`) raise an error themselves | `constrain_enz_concs` raises a `ValueError`; the flux, bound, shadow price and concentration setter of `Enzyme` raise a `NotImplementedError` |
 | Enzyme usage and bottlenecks | `getEnzymeUsage`, `getEnzymeBottlenecks` and `getPfbaEnzymes` raise an error | `enzyme_usage` and `pfba_enzymes` raise a `NotImplementedError`; `get_enzyme_bottlenecks` raises a `KeyError`, because the `prot_<UniProt>` constraints it reads do not exist |
 | Fill *k*{sub}`cat` values from other isozymes | `fillKcatsFromIsozymes` raises an error | `fill_kcats_from_isozymes` raises a `NotImplementedError` |
 | Add reactions to an ecModel | `addNewRxnsToEC` raises an error | `add_new_rxns_to_ec` raises a `NotImplementedError` |
@@ -185,7 +185,7 @@ print(len(ec_model.reactions))
 
 The ecModel has no *k*{sub}`cat` values yet: `ec.kcat` is 0 for every row, and no metabolic reaction consumes an enzyme (full ecModel) or `prot_pool` (light ecModel). [Choose the *k*{sub}`cat` sources](kcat-sources.md) fills the *k*{sub}`cat` values and applies them.
 
-## Steps of makeEcModel
+## Steps of the build
 
 `makeEcModel` (Python: `make_ec_model`) runs these steps in order:
 
@@ -329,7 +329,7 @@ The stoichiometry changes `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`). The enzyme 
 | Error that none of the proteins in `uniprot.tsv` or `kegg.tsv` match the genes (Python: `ValueError`) | the UniProt and KEGG parameters do not fit the gene identifiers | see [Match genes to UniProt and KEGG](#match-genes-to-uniprot-and-kegg) |
 | MATLAB error that the model was likely loaded with the COBRA Toolbox | the model has the field `rules` or `modelID` | load it with `importModel`, or convert it with `ravenCobraWrapper` |
 | An error that names a light ecModel (Python: `NotImplementedError` or `ValueError`) | the function needs a full ecModel | build a full ecModel |
-| Warning that no taxonomic identifier is specified, and no complex data | `complex.taxonomic_id` is not set; `getComplexData` returns an empty structure (Python: `get_complex_data` returns an empty list) | set it in `model_adapter.toml`, or give it as an argument |
+| Warning that no taxonomic identifier is specified, and no complex data | `complex.taxonomic_id` is not set, so the complex data are empty | set it in `model_adapter.toml`, or give it as an argument |
 | Error that no data could be gathered from the Complex Portal | the Complex Portal has no complexes for this taxonomy identifier | skip the complex data |
 | The rows of `ec.rxns` do not match `model.rxns` (Python: `model.reactions`) in a light ecModel | the rows have the prefix `001_`, `002_`, ... | remove the first four characters |
 

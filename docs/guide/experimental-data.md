@@ -17,7 +17,7 @@ Measured growth rates and exchange fluxes of growth conditions constrain an ecMo
 | `computeCarbonWeights` | `compute_carbon_weights` | weight of each exchange reaction in the score |
 | `datasetRmse`, `experimentDistance` | `dataset_rmse`, `experiment_distance` | distance between the simulation and the measurements, for one kind of condition and for both kinds combined |
 
-`constrainFluxData` (Python `apply_flux_data_constraints`) takes the biomass reaction and the preferred carbon source from the model adapter. In MATLAB, it passes them on to `applyFluxDataConstraints` of RAVEN; in Python, to the function `apply_flux_data_constraints` of raven-toolbox. The tuning functions of [Tune *k*{sub}`cat` values with evotune](evotune.md) call the loaders and the scoring functions.
+`constrainFluxData` (Python `apply_flux_data_constraints`) takes the biomass reaction and the preferred carbon source from the model adapter. It passes them on to `applyFluxDataConstraints` of RAVEN in MATLAB and to `apply_flux_data_constraints` of raven-toolbox in Python. The tuning functions of [Tune *k*{sub}`cat` values with evotune](evotune.md) call the loaders and the scoring functions.
 
 ## Files
 

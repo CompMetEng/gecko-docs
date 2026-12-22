@@ -179,8 +179,8 @@ The transport reactions are listed apart from the other target reactions, and ea
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| `ecFSEOF` or `ec_fseof` returns no targets | no reaction reaches `corrThreshold` (Python: `correlation_threshold`) | Lower the threshold, or check the bounds of the production and carbon source reactions |
-| `ecFSEOF` raises `ecFSEOF:noRange`; `ec_fseof` raises a `ValueError` that says there is no range to scan | the production at maximum growth is equal to 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
+| `ecFSEOF` (Python `ec_fseof`) returns no targets | no reaction reaches `corrThreshold` (Python: `correlation_threshold`) | Lower the threshold, or check the bounds of the production and carbon source reactions |
+| Error `ecFSEOF:noRange` (Python `ValueError`): there is no range to scan | the production at maximum growth is equal to 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
 | Warning about the lower bound of the carbon source | the uptake at maximum growth does not reach the lower bound of the carbon source reaction | Set the lower bound to the uptake rate of the condition |
 
 ## See also
