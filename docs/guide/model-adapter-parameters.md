@@ -38,7 +38,7 @@ adapter = ModelAdapter.from_folder(project_path)
 
 `ModelAdapterManager.setDefault` makes the adapter the default of all GECKO functions that take the option `modelAdapter`. In geckopy, `adapter.params` holds the parameters under the TOML key names, and an ecModel made with `make_ec_model` holds the adapter as `ec_model.adapter`.
 
-The `full_ecModel` tutorial uses these entries:
+The `full_ecModel` tutorial sets these entries for the organism and the protein pool:
 
 ```toml
 conv_gem = "models/yeast-GEM.yml"
@@ -150,7 +150,7 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 | `spontaneous.name_contains` | `spontaneous.name_contains` | none | Reactions whose name contains this text are spontaneous |
 | `spontaneous.file` | `spontaneous.file` | none | TSV of spontaneous reactions, relative to the project folder: a header row, reaction identifiers in the first column and, optionally, a second column in which `1` or `true` marks the spontaneous reactions |
 
-A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives spontaneous reactions no standard *k*{sub}`cat`.
+A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives a spontaneous reaction without a gene association no standard *k*{sub}`cat`.
 
 ## *K*{sub}`cat` assignment
 
@@ -273,13 +273,13 @@ Groups in the file replace all default groups.
 method = "UniKP"
 ```
 
-`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. CatPred and TurNup read whole reactions, and `kcatsFromOKP` (Python `kcats_from_okp`) does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
+`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. With CatRange, the presets that read OKP predictions stop with an error, because the combination has no parameters for this method. CatPred and TurNup read whole reactions, and `kcatsFromOKP` (Python `kcats_from_okp`) does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
 
 ```text
 Unknown OKP method <name> in [kcat_sources.okp] method; supported: <accepted methods>
 ```
 
-A value that is not a string raises `kcat_sources.okp.method must be a string`.
+A value that is neither a string nor a list of strings raises `kcat_sources.okp.method must be a string`.
 
 The API key is no parameter. It is an argument of the functions, the environment variable `OKP_API_KEY` or the file `data/okpApiKey.txt`.
 
@@ -291,7 +291,7 @@ The API key is no parameter. It is an argument of the functions, the environment
 | `matlab.change_protein_biomass` | `matlab.changeProteinBiomass` | none | Name of a MATLAB function that changes the protein content of the biomass; it receives the ecModel and the protein content |
 | `matlab.params` | the parameter name | none | Parameters that GECKO uses and geckopy does not use, kept under their MATLAB names. `kcatAggregation` and `evotune` are not allowed here, as they have keys of their own |
 
-geckopy ignores the `[matlab]` section. The functions are searched on the MATLAB path, to which the `code` folder of the project is added.
+geckopy checks the keys of the `[matlab]` section and does not use their values. The functions are searched on the MATLAB path, to which the `code` folder of the project is added.
 
 A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md#adapter-classes) describes how such a class is used and converted.
 

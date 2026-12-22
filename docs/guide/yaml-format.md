@@ -23,7 +23,7 @@ The file is an ordered mapping (`!!omap`) that is written as a list of single-ke
 
 The writers add `gecko_light`, `ec-rxns` and `ec-enzymes` when the model has an `ec` structure. A file with one of `ec-rxns` and `ec-enzymes` and without the other is an error in geckopy, and `load_ec_model` raises a `ValueError` when `ec-rxns` or `ec-enzymes` is missing or empty. The readers also accept `id`, `name`, `version` and `gecko_light` at the top level of the file.
 
-The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_ecModel` tutorial, abridged. This file has no `gecko_format`, `generator` or `description` key:
+The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_ecModel` tutorial, abridged:
 
 ```yaml
 !!omap
@@ -39,6 +39,7 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
   - organization: Chalmers University of Technology
   - taxonomy: taxonomy/559292
   - note: Saccharomyces cerevisiae - strain S288C
+  - gecko_format: "4"
 - metabolites:
   - !!omap
     - id: s_0001
@@ -235,7 +236,7 @@ The pseudo-enzyme `standard` has `standard` as gene and enzyme identifier (see [
     - sequence: MPQLVPFYFMNQLTYGFLLMITLLILFSQFFLPMILRLYVSRLFISKL
 ```
 
-A missing `mw` or `concs` is read as NaN, a missing `kcat` as 0, and a missing `source`, `notes`, `eccodes` or `sequence` as an empty string.
+A missing `mw` or `concs` is read as NaN, and a missing `source`, `notes`, `eccodes` or `sequence` as an empty string. A missing `kcat` is read as NaN by GECKO and as 0 by geckopy.
 
 ## Files of earlier releases
 

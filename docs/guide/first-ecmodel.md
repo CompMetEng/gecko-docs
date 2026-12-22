@@ -203,7 +203,7 @@ The model adapter holds the values that `model_adapter.toml` had when it was rea
 
 ## 3. Assign *k*{sub}`cat` values
 
-The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first. The output is from the `full_ecModel` tutorial. Its source files in `data/kcats` are current, so `updateKcatSources` (Python `update_kcat_sources`) gathers nothing.
+The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first. The output is from the `full_ecModel` tutorial project of GECKO. Its source files in `data/kcats` are current, so `updateKcatSources` (Python `update_kcat_sources`) gathers nothing.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -303,7 +303,7 @@ set_prot_pool_size(ec_model)
 
 ## 5. Check the growth rate
 
-The growth rate of the ecModel is compared with `gr_exp`, the growth rate of the organism without a limitation of the nutrient uptake. The uptake of the carbon source is therefore opened (the uptake is a negative flux of the exchange reaction), and the biomass reaction is the objective. The output is the growth rate (1/h) in the tutorial. It is below `gr_exp`, 0.41 1/h.
+The growth rate of the ecModel is compared with `gr_exp`, the growth rate of the organism without a limitation of the nutrient uptake. The uptake of the carbon source is therefore opened (the uptake is a negative flux of the exchange reaction), and the biomass reaction is the objective. The output is the growth rate (1/h) from the steps of this page and the data of the `full_ecModel` tutorial project of GECKO. It is below `gr_exp`, 0.41 1/h.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -341,7 +341,7 @@ print(growth)
 
 ## 6. Tune *k*{sub}`cat` values and fit sigma
 
-This step uses `sensitivityTuning` (Python `sensitivity_tuning`), which needs one growth rate, `gr_exp`. With measured growth rates of several conditions or measured exchange fluxes, use evotune in place of this step ([Tune *k*{sub}`cat` values with evotune](evotune.md)), without `sigmaFitter` (Python `fit_sigma`). When the growth rate is lower than `gr_exp`, `sensitivityTuning` (Python `sensitivity_tuning`) raises the *k*{sub}`cat` values that limit growth; when the model already reaches `gr_exp`, it changes no *k*{sub}`cat`. Each step multiplies a *k*{sub}`cat` by 10, so the growth rate after tuning is often above `gr_exp`. A *k*{sub}`cat` tuning only raises *k*{sub}`cat` values, so when the growth rate is above `gr_exp`, `sigmaFitter` (Python `fit_sigma`) lowers the saturation factor $\sigma$ until the growth rate matches `gr_exp`, and sets the protein pool with that value.
+This step uses `sensitivityTuning` (Python `sensitivity_tuning`), which needs one growth rate, `gr_exp`. With measured growth rates of several conditions or measured exchange fluxes, use evotune in place of this step ([Tune *k*{sub}`cat` values with evotune](evotune.md)), without `sigmaFitter` (Python `fit_sigma`). When the growth rate is lower than `gr_exp`, `sensitivityTuning` (Python `sensitivity_tuning`) raises the *k*{sub}`cat` values that limit growth; when the model already reaches `gr_exp`, it changes no *k*{sub}`cat`. Each step multiplies a *k*{sub}`cat` by 10, so the growth rate after tuning is often above `gr_exp`. `sensitivityTuning` (Python `sensitivity_tuning`) only raises *k*{sub}`cat` values, so when the growth rate is above `gr_exp`, `sigmaFitter` (Python `fit_sigma`) lowers the saturation factor $\sigma$ to the value at which the growth rate is closest to `gr_exp`, and sets the protein pool with that value.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

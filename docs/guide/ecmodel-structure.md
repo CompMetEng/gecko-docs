@@ -246,37 +246,7 @@ Many genes without a match mean that the UniProt query or the gene identifier fi
 - **KEGG organism code.** `kegg.id` is the code from the [KEGG organism list](https://www.genome.jp/kegg/catalog/org_list.html), for example `sce` or `hsa`. The default is empty: the build then downloads no KEGG file, prints a warning and uses no KEGG data, which is the setting for an organism that is not in KEGG.
 - **KEGG gene identifier.** With `kegg.gene_id = "kegg"`, the genes are matched on the KEGG gene identifier. Another value is read from the "Other DBs" links of each KEGG gene entry, for example `Ensembl` for the gene identifiers of Human-GEM. A KEGG entry without a UniProt link is not written to `data/kegg.tsv`.
 
-When no UniProt field matches the gene identifiers, `data/uniprotConversion.tsv` maps them: a header row, then one row per gene with the gene identifier and the UniProt identifier, tab-separated. `data/kegg.tsv` has both identifiers in its first and third columns (UniProt, gene, KEGG gene, comma-separated, no header), which gives the table for an organism whose GEM uses KEGG gene identifiers, such as *E. coli* iML1515 with `b0008`:
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-```matlab
-params = ModelAdapterManager.getDefault().getParameters();
-DB = loadDatabases('kegg');
-fID = fopen(fullfile(params.path, 'data', 'uniprotConversion.tsv'), 'w');
-fprintf(fID, '%s\t%s\n', 'genes', 'uniprot');
-output = transpose([DB.kegg.keggGene, DB.kegg.uniprot]);
-fprintf(fID, '%s\t%s\n', output{:});
-fclose(fID);
-```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-import pandas as pd
-
-data = adapter.params.path / "data"
-columns = ["uniprot", "gene", "kegg_gene", "ec", "mw", "pathway", "sequence"]
-kegg = pd.read_csv(data / "kegg.tsv", header=None, names=columns)
-kegg[["kegg_gene", "uniprot"]].rename(columns={"kegg_gene": "genes"}).to_csv(
-    data / "uniprotConversion.tsv", sep="\t", index=False,
-)
-```
-:::
-::::
+When neither a UniProt field nor KEGG matches the gene identifiers, write `data/uniprotConversion.tsv`. It has a header row and one row per gene, with the gene identifier and the UniProt identifier, separated by a tab.
 
 For an organism in neither UniProt nor KEGG, write `data/uniprot.tsv` (and, if needed, `data/kegg.tsv`) by hand, with the columns of the files of the `full_ecModel` tutorial. The identifiers can be invented, but the molecular weights and sequences must be correct, because the enzyme costs and the *k*{sub}`cat` predictions use them.
 

@@ -1,6 +1,6 @@
 # Analyse an ecModel
 
-An ecModel has the structure of a conventional GEM, so every method for a conventional GEM runs on it. GECKO adds functions that take the enzyme constraints into account and map the results to the reactions of the conventional GEM. The analyses below set an objective, compute flux ranges or samples, and map the results to the conventional GEM for comparison.
+An ecModel has the structure of a conventional GEM, so functions for a conventional GEM accept it. GECKO adds functions that take the enzyme constraints into account and map the results to the reactions of the conventional GEM. The analyses below set an objective, compute flux ranges or samples, and map the results to the conventional GEM for comparison.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -135,7 +135,7 @@ flux_data = load_flux_data(params.path / "data" / "fluxData.tsv")
 
 [Enzyme usage and bottlenecks](enzyme-usage.md) describes the analyses of single enzymes: which enzymes a solution uses, and which enzymes limit the objective.
 
-For flux ranges, use `ecFVA` (Python `ec_fva`). A [convergence study of the samplers of raven-toolbox](inv:raven:std:doc#parameter-tuning/studies/sampling-convergence-calibration) found no setting that gave converged samples on yeast-GEM, a conventional GEM of about 4,100 reactions. The study did not test an ecModel.
+For flux ranges, use `ecFVA` (Python `ec_fva`). Sampling an ecModel of yeast takes hours. In a comparison with a time limit of 4 hours per run, only the default method `'crhmc'` came close to convergence (see [Sample the solution space](#sample-the-solution-space)).
 
 ## Set the objective
 
@@ -222,7 +222,7 @@ If `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux, the
 
 ## Compare the solution space with the conventional GEM
 
-`ecFVA` (Python `ec_fva`) groups the reactions of the ecModel by identifier without the suffixes `_REV` and `_EXP_<n>`: the isozyme copies and the reverse copy of a reaction form one group. For each group it minimises and maximises the combined flux, which takes two linear problems per group, the enzyme usage reactions and `prot_pool_exchange` included. The result has the reaction order of the conventional GEM and leaves out the enzyme usage reactions; for those, run a plain FVA on the ecModel (`getAllowedBounds` in RAVEN, `cobra.flux_analysis.flux_variability_analysis` in Python). The objective of the model is not used: each reaction varies within the bounds of the model, so set the bounds that define the condition (growth rate, uptake rates) on all models first. In MATLAB, a conventional GEM that does not match the ecModel raises its error after all problems are solved.
+`ecFVA` (Python `ec_fva`) groups the reactions of the ecModel by identifier without the suffixes `_REV` and `_EXP_<n>`: the isozyme copies and the reverse copy of a reaction form one group. For each group it minimises and maximises the combined flux, which takes two linear problems per group, the enzyme usage reactions and `prot_pool_exchange` included. The result has the reaction order of the conventional GEM and leaves out the enzyme usage reactions; for those, run a plain FVA on the ecModel (`getAllowedBounds` in RAVEN, `cobra.flux_analysis.flux_variability_analysis` in Python). The objective of the model is not used: each reaction varies within the bounds of the model, so set the bounds that define the condition (growth rate, uptake rates) on all models first. A conventional GEM that does not match the ecModel raises an error after all problems are solved.
 
 The example gives the conventional GEM and the ecModel the same exchange constraints from `fluxData` (Python `flux_data`), the output of `loadFluxData` (Python `load_flux_data`), and compares the ranges. The output is the median range of the fluxes (in mmol per gDCW and hour) of the conventional GEM and of the ecModel for the first condition of the `full_ecModel` tutorial:
 
@@ -249,7 +249,7 @@ ans =
 
 The first value is the median range of the conventional GEM and the second value that of the ecModel.
 
-`ecFVA` runs in parallel when the Parallel Computing Toolbox is installed (option `runParallel`, default `true`). `plotEcFVA` takes one column per model, leaves out the reactions whose minimum and maximum are both 0, and plots the cumulative distribution of the ranges (`maxFlux - minFlux`) on a log scale, with the median of each model in the legend.
+`ecFVA` runs in parallel when the Parallel Computing Toolbox is installed (option `runParallel`, default `true`). `plotEcFVA` takes one column per model, leaves out the reactions whose minimum and maximum are both 0, and plots the cumulative distribution of the ranges (`maxFlux - minFlux`) on a log scale, with the median of each model in the legend. These medians are higher than the printed medians, which include the reactions without flux.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -278,7 +278,7 @@ GEM        0.718276
 dtype: float64
 ```
 
-`ec_fva` returns a DataFrame indexed by the reaction identifiers of the conventional GEM, with the columns `min_flux` and `max_flux`. The option `n_proc` sets the number of worker processes (default `cobra.Configuration().processes`). With the default solver GLPK, `ec_fva` is slow on a genome-scale ecModel; a commercial solver (`ec_model.solver = "gurobi"`, with a licence) or more worker processes shorten the run.
+`ec_fva` returns a DataFrame indexed by the reaction identifiers of the conventional GEM, with the columns `min_flux` and `max_flux`. The option `n_proc` sets the number of worker processes (default `cobra.Configuration().processes`). With the solver GLPK, `ec_fva` is slow on a genome-scale ecModel; a commercial solver (`ec_model.solver = "gurobi"`, with a licence) or more worker processes shorten the run.
 :::
 ::::
 
@@ -288,13 +288,14 @@ A smaller range in the ecModel than in the conventional GEM shows a reaction tha
 
 ## Sample the solution space
 
-FVA gives the extremes of each reaction, one reaction at a time. A sampler draws flux vectors from the space that the bounds of the model define, so the samples depend on every bound of the model at the time of the call (growth rate, uptake rates, enzyme bounds). The samplers are part of RAVEN (MATLAB) and raven-toolbox (Python):
+FVA gives the extremes of each reaction, one reaction at a time. A sampler draws flux vectors from the space that the bounds of the model define, so the samples depend on every bound of the model at the time of the call (growth rate, uptake rates, enzyme bounds). The samplers are part of RAVEN (MATLAB) and raven-toolbox (Python). The default method `'crhmc'` needs a compiled solver, which is downloaded on the first use. When no method is given and this solver is not available, both toolboxes give a warning and use `'achr'`. The last column of the table shows the result on an ecModel of yeast with 8,010 reactions, measured in MATLAB with a time limit of 4 hours per run. A split R-hat below 1.01 means that independent runs agree.
 
-| `method` | Samples | Note |
+| `method` | Samples | Result on the ecModel of yeast |
 | --- | --- | --- |
-| `'achr'` (default) | points inside the solution space | Artificially Centered Hit-and-Run |
-| `'chrr'` | points inside the solution space | Coordinate Hit-and-Run with Rounding; the help of both toolboxes states that it mixes better in thin, ill-conditioned spaces such as those of enzyme-constrained models |
-| `'randomObjective'` (Python: `"random_objective"`) | corners of the solution space | each sample optimises a random objective of a few reactions; in MATLAB, the `usage_prot_*` reactions of an ecModel are not used as objectives |
+| `'crhmc'` (default) | points inside the solution space | split R-hat at most 1.017; every run stopped at the time limit, with 140 to 339 samples |
+| `'achr'` | points inside the solution space | split R-hat up to 10.2, so the runs do not agree |
+| `'chrr'` | points inside the solution space | no samples; the setup had not finished after 4.8 hours, when the job ended |
+| `'randomObjective'` (Python: `"random_objective"`) | corners of the solution space | not measured; each sample optimises a random objective of a few reactions; in MATLAB, the `usage_prot_*` reactions of an ecModel are not used as objectives |
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -303,7 +304,8 @@ FVA gives the extremes of each reaction, one reaction at a time. A sampler draws
 <!-- run-examples: skip -->
 
 ```matlab
-samples = randomSampling(ecModel, 1000, 'method', 'chrr', 'seed', 1);
+samples = randomSampling(ecModel, 200, 'method', 'crhmc', ...
+    'maxTime', 14400, 'seed', 1);
 mappedSamples = mapRxnsToConv(ecModel, model, samples);
 ```
 :::
@@ -316,7 +318,9 @@ mappedSamples = mapRxnsToConv(ecModel, model, samples);
 from geckopy import map_rxns_to_conv
 from raven_toolbox.analysis import random_sampling
 
-result = random_sampling(ec_model, n_samples=1000, method="chrr", seed=1)
+result = random_sampling(
+    ec_model, n_samples=200, method="crhmc", max_time=14400, seed=1,
+)
 samples = result.samples[[r.id for r in ec_model.reactions]].T.to_numpy()
 mapped_samples = map_rxns_to_conv(ec_model, model, samples).mapped_flux
 ```
@@ -325,7 +329,9 @@ mapped_samples = map_rxns_to_conv(ec_model, model, samples).mapped_flux
 :::
 ::::
 
-Run several chains with different seeds and compare them, for example with the R-hat statistic, before the samples are used. The [convergence study](inv:raven:std:doc#parameter-tuning/studies/sampling-convergence-calibration) describes the check and the settings it tested.
+The method first computes the flux range of every reaction, which takes two linear problems per reaction. The sampler then stops when the estimated number of independent samples reaches the requested number, or after `maxTime` (Python `max_time`) seconds, by default 3600. In the second case it returns the samples drawn so far, with a warning.
+
+Check the convergence before the samples are used. `'crhmc'` runs four chains and returns the largest split R-hat over the reactions in `info.rhatMax`, where `info` is the third output of `randomSampling` (Python `result.info.rhat_max`). For the other methods, run several chains with different seeds and compare them, for example with the R-hat statistic. [Random sampling](inv:raven:std:doc#guide/sampling) describes the methods, their options and the check.
 
 ## Map fluxes to the conventional GEM
 
@@ -362,7 +368,7 @@ mapped.mapped_flux, mapped.enz_usage_flux, mapped.usage_enz
 | `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux | the model has these reactions in the reverse direction and was not loaded with `loadEcModel` (Python: `load_ec_model`) | Run `upgradeEcModel` (Python: `upgrade_ec_model`) |
 | `mapRxnsToConv` (Python `map_rxns_to_conv`) or `ecFVA` (Python `ec_fva`) raises an error that reactions of the conventional GEM are missing from the ecModel | the conventional GEM differs from the GEM that the ecModel was made from | Pass the GEM that `makeEcModel` (Python `make_ec_model`) started from |
 | The `ecFVA` (Python: `ec_fva`) ranges of the ecModel reach 1000 for many reactions | the bounds of the condition are missing, so the default bounds limit the fluxes | Set the growth rate and the uptake rates before `ecFVA` (Python: `ec_fva`) |
-| Independent sampling chains give different flux distributions | the chains have not converged | Increase `thinning` and the number of samples, and check again |
+| Independent sampling chains give different flux distributions | the chains have not converged | With `'crhmc'`, raise `maxTime` (Python: `max_time`) or combine runs with different seeds. With `'achr'` or `'chrr'`, use `'crhmc'` |
 
 ## See also
 

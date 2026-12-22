@@ -145,7 +145,7 @@ ans =
     {'YDR454C'}    {'GUK1' }    {[0.6004]}    {'OE'}    {'essential'}
 ```
 
-`rxnTargets` and `transportTargets` list the target reactions with identifier, name, slope, gene rule and equation; they have no action column. The columns of `geneTargets` are gene, short name, mean slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
+`rxnTargets` and `transportTargets` list the target reactions with identifier, name, absolute slope, gene rule and equation. The absolute slope does not show whether the flux rises or falls. `fseof.v_matrix` shows this, because it holds the flux of each target reaction at each step. The columns of `geneTargets` are gene, short name, mean absolute slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -173,7 +173,7 @@ result.gene_targets.head(8)
 :::
 ::::
 
-The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
+The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean absolute slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
 
 ## Troubleshooting
 

@@ -31,7 +31,7 @@ A conventional reaction name selects every `ec.rxns` row of the reaction, that i
 
 ## Show the *k*{sub}`cat` values after a tuning
 
-The tuning of the tutorial ecModel of yeast tuned 23 reactions in 26 steps. The examples print the first six rows of `summary`, which has one row per tuned reaction, without the columns `enzymes` and `eccodes`. They then print the first five rows of `evidence`, which has one row per *k*{sub}`cat` of a source.
+The tuning of the tutorial ecModel of yeast tuned 23 reactions in 25 steps. The examples print the first six rows of `summary`, which has one row per tuned reaction, without the columns `enzymes` and `eccodes`. They then print the first five rows of `evidence`, which has one row per *k*{sub}`cat` of a source.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -133,7 +133,7 @@ The columns of `summary`:
 
 `evidence` has the columns `ecRxn` (Python `ec_rxn`), `kcat`, `source`, `substrate`, `detail` and `assigned`. `assigned` is true when the *k*{sub}`cat` equals the *k*{sub}`cat` that was assigned to the reaction, that is, the *k*{sub}`cat` before tuning for a tuned reaction and the *k*{sub}`cat` of the ecModel for any other. The comparison allows a relative difference of $10^{-5}$, because `ec.source` stores the prior with six significant digits. Two sources with the same *k*{sub}`cat` are both marked. The column `detail` has the detail of the source file, for example the number of measurements and the EC level of an EC-tree value.
 
-The tuned *k*{sub}`cat` and the sources are on one scale, so `fold` and the `src_` columns show which source the tuned *k*{sub}`cat` moves toward. A tuned *k*{sub}`cat` that is within the range of one source supports that source. A tuned *k*{sub}`cat` above all sources is a prompt to check the measurement or the enzyme, and is not evidence for the value itself.
+The tuned *k*{sub}`cat` and the sources are on one scale, so `fold` and the `src_` columns show which source the tuned *k*{sub}`cat` moves toward. By default, `sensitivityTuning` (Python `sensitivity_tuning`) multiplies a *k*{sub}`cat` by 10 in each step, so a tuned *k*{sub}`cat` can be close to a source by coincidence. A source with a higher value than `prior` is a candidate to replace it: check the measurement, then write the value of the source to `custom.tsv` ([Set custom *k*{sub}`cat` values](custom-kcats.md)). A tuned *k*{sub}`cat` above all sources is a prompt to check the measurement or the enzyme, and is not evidence for the value itself.
 
 ## Get the *k*{sub}`cat` values for one reaction
 
@@ -215,7 +215,7 @@ The tuned *k*{sub}`cat` of `r_0005_EXP_3` is 10 times the EC-tree estimate, whic
 
 ## Predict the *k*{sub}`cat` values of a few reactions with OKP
 
-The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: `true` (Python `True`) for the method of `[kcat_sources.okp] method`, a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. `false` (Python `False`) or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
+The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. In Python, `True` stands for the method of `[kcat_sources.okp] method`. `false` (Python `False`) or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -250,10 +250,10 @@ The option `saveAs` (Python `save_as`) of `kcatEvidence` (Python `kcat_evidence`
 | --- | --- | --- |
 | `Not reactions of model.ec` | a name in `rxns` or `tunedKcats` (Python: `tuned`) is neither a row of `ec.rxns` nor a conventional reaction | use the names of `ec.rxns` or the conventional name, including `_REV` for a reverse direction |
 | `Not in model.ec.enzymes` | an accession in `enzymes` is not an enzyme of the ecModel | remove it; remove `prot_pool` from `flexEnz.uniprotIDs` (Python: `flex_result.uniprot_ids`) (see [Relax proteomics constraints](relaxing-proteomics.md#check-the-kcat-values-of-the-relaxed-enzymes)) |
-| a `src_` column is `NaN` for a reaction | the source file has no row for the reaction and its enzymes | gather the file again with `updateKcatSources` (Python: `update_kcat_sources`), or accept that the source has no value |
-| rows of a source file are reported as not matching any reaction | the file was made from another ecModel | the message of `loadKcatSource` (Python: `load_kcat_source`) lists them; gather the file again |
+| a `src_` column is `NaN` for a reaction | the source has no value for the reaction and its enzymes, or the file was made before the EC numbers or the SMILES were filled | in the second case, make the file again (see [Gather the source files](kcat-sources.md#gather-the-source-files)) |
+| rows of a source file are reported as not matching any reaction | the file was made from another ecModel | the message of `loadKcatSource` (Python: `load_kcat_source`) lists them; make the file again (see [Gather the source files](kcat-sources.md#gather-the-source-files)) |
 | `kcatsForReactions` (Python: `kcats_for_reactions`) has no OKP column | the job failed, for example without an API key, or the reaction has no SMILES | the failure is reported for each method; fix the cause and call again |
-| `src_ec_tree` is `NaN` | no BRENDA measurement for the EC number, or the reaction has no EC number | fill the EC numbers (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)) |
+| `src_ec_tree` is `NaN` | no BRENDA measurement for the EC number, or the reaction has no EC number | fill the EC numbers (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)); for `kcatEvidence` (Python: `kcat_evidence`), also delete `ec_tree.tsv` and gather it again |
 
 ## See also
 
