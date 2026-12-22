@@ -70,7 +70,7 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
 | `givenName`, `familyName`, `authors`, `email`, `organization`, `taxonomy`, `note`, `sourceUrl` | authorship and origin |
 | other keys of the model annotation | written in alphabetical order after the keys above |
 
-`saveEcModel` and `save_ec_model` add three keys to `metaData` of the file:
+`saveEcModel` (Python `save_ec_model`) adds three keys to `metaData` of the file:
 
 | Key | Content |
 | --- | --- |
@@ -86,7 +86,7 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
 
 The key `geckopy_version` of earlier geckopy releases is not written, and both save functions remove an existing one. `readYAMLmodel` reads `gecko_format`, `generator` and `description` into `ecModel.annotation`, where `description` becomes `annotation.note`. geckopy keeps `metaData` in `ec_model.notes["metaData"]`.
 
-`writeYAMLmodel` and `write_yaml_model` write the metadata that the model holds and do not add `gecko_format` and `generator`. A file without `gecko_format` was written by GECKO 3 or by a writer that does not set the key.
+`writeYAMLmodel` (Python `write_yaml_model`) writes the metadata that the model holds and does not add `gecko_format` and `generator`. A file without `gecko_format` was written by GECKO 3 or by a writer that does not set the key.
 
 ## Metabolites, reactions, genes and compartments
 
@@ -105,7 +105,7 @@ The entries have these keys, in this order. A key is left out when its value is 
 - Numbers have at least one decimal (`1000.0`). A string that YAML reads as a number, boolean, null or date is written in double quotes.
 - `compartments` is a flat mapping, for example `c: cytoplasm`.
 
-The reactions of an ecModel have the identifiers of the build: `_REV` for the reverse direction and `_EXP_<n>` for an isozyme (see [Choose the ecModel structure](ecmodel-structure.md#steps-of-makeecmodel)). Once *k*{sub}`cat` values are applied, the metabolites of a reaction include the enzymes (`prot_<id>`) with the coefficient `-MW/(kcat*3600)`:
+The reactions of an ecModel have the identifiers of the build: `_REV` for the reverse direction and `_EXP_<n>` for an isozyme (see [Choose the ecModel structure](ecmodel-structure.md#steps-of-the-build)). Once *k*{sub}`cat` values are applied, the metabolites of a reaction include the enzymes (`prot_<id>`) with the coefficient `-MW/(kcat*3600)`:
 
 ```yaml
 - reactions:
@@ -141,7 +141,7 @@ The reactions of an ecModel have the identifiers of the build: `_REV` for the re
 
 ## Protein reactions
 
-The reactions `usage_prot_<enzyme>` and `prot_pool_exchange` run forward. `usage_prot_<enzyme>` converts `prot_pool` into `prot_<enzyme>`, and `prot_pool_exchange` supplies `prot_pool`. The flux of `usage_prot_<enzyme>` is the usage of the enzyme and is positive. The upper bound of `usage_prot_<enzyme>` is 1000 until `constrainEnzConcs` sets a measured concentration, and the upper bound of `prot_pool_exchange` is the protein pool size that `setProtPoolSize` sets.
+The reactions `usage_prot_<enzyme>` and `prot_pool_exchange` run forward. `usage_prot_<enzyme>` converts `prot_pool` into `prot_<enzyme>`, and `prot_pool_exchange` supplies `prot_pool`. The flux of `usage_prot_<enzyme>` is the usage of the enzyme and is positive. The upper bound of `usage_prot_<enzyme>` is 1000 until `constrainEnzConcs` (Python `constrain_enz_concs`) sets a measured concentration, and the upper bound of `prot_pool_exchange` is the protein pool size that `setProtPoolSize` (Python `set_prot_pool_size`) sets.
 
 ```yaml
     - id: usage_prot_P00925
@@ -169,9 +169,9 @@ The reactions `usage_prot_<enzyme>` and `prot_pool_exchange` run forward. `usage
 
 A light ecModel has `prot_pool` and `prot_pool_exchange` and no usage reactions (see [Choose the ecModel structure](ecmodel-structure.md)).
 
-GECKO 3 defines both reactions in the reverse direction, with negative flux (see [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md)). `loadEcModel` and `load_ec_model` turn the protein reactions of such an ecModel forward in the loaded model. A `usage_prot_<id>` reaction with a positive coefficient of `prot_pool`, and a `prot_pool_exchange` with a negative coefficient, change the sign of their stoichiometry, bounds and objective coefficient. `upgradeEcModel` (Python: `upgrade_ec_model`) applies the same rule to a model in memory and returns the reactions it turned. Both leave a forward model unchanged. The loaders warn with the number of reactions. The file stays as it is until `saveEcModel` stores the upgraded model, and `upgradeGECKOproject` upgrades all ecModel files of a project (see [Upgrade a GECKO 3 project](../gecko3-upgrade-project.md)). In MATLAB, `loadEcModel` turns the reactions and `readYAMLmodel` leaves them as they are.
+GECKO 3 defines both reactions in the reverse direction, with negative flux (see [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md)). `loadEcModel` (Python `load_ec_model`) turns the protein reactions of such an ecModel forward in the loaded model. A `usage_prot_<id>` reaction with a positive coefficient of `prot_pool`, and a `prot_pool_exchange` with a negative coefficient, change the sign of their stoichiometry, bounds and objective coefficient. `upgradeEcModel` (Python: `upgrade_ec_model`) applies the same rule to a model in memory and returns the reactions it turned. Both leave a forward model unchanged. The loaders warn with the number of reactions. The file stays as it is until `saveEcModel` (Python `save_ec_model`) stores the upgraded model, and `upgradeGECKOproject` (Python `upgrade_project`) upgrades all ecModel files of a project (see [Upgrade a GECKO 3 project](../gecko3-upgrade-project.md)). In MATLAB, `loadEcModel` turns the reactions and `readYAMLmodel` leaves them as they are.
 
-A file with a `gecko_format` above 4 is an error (`loadEcModel:format` in MATLAB, a `ValueError` in geckopy) that asks for an update of the toolbox. `upgradeEcModel` sets `gecko_format` to 4 when the key is missing or lower, for a model that has `prot_pool`.
+A file with a `gecko_format` above 4 is an error (`loadEcModel:format` in MATLAB, a `ValueError` in geckopy) that asks for an update of the toolbox. `upgradeEcModel` (Python `upgrade_ec_model`) sets `gecko_format` to 4 when the key is missing or lower, for a model that has `prot_pool`.
 
 ## `ec-rxns`: enzyme data per reaction
 
@@ -255,10 +255,10 @@ geckopy repairs an entry `enzymes: !!omap` without items and a value in double q
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| Error `loadEcModel:format`, or a `ValueError` that names the ecModel format | The file has a `gecko_format` above 4 | Update GECKO or geckopy |
-| Warning that protein usage and pool reactions are in the GECKO 3 direction | The file was saved by GECKO 3 | The loaded model is upgraded. Run `saveEcModel` to store the upgraded model |
-| `ValueError` that the YAML lacks `ec-rxns` and `ec-enzymes` | The file is a conventional model | Build the ecModel with `makeEcModel` |
-| `ValueError` that ecModels are saved or loaded as YAML | The filename ends in `.xml` or `.sbml` | Use a `.yml` filename. `cobra.io.write_sbml_model` writes SBML without the `ec` fields |
+| Error `loadEcModel:format` (Python `ValueError` that names the ecModel format) | The file has a `gecko_format` above 4 | Update GECKO or geckopy |
+| Warning that protein usage and pool reactions are in the GECKO 3 direction | The file was saved by GECKO 3 | The loaded model is upgraded. Run `saveEcModel` (Python `save_ec_model`) to store the upgraded model |
+| In Python, a `ValueError` that the YAML lacks `ec-rxns` and `ec-enzymes` | The file is a conventional model | Build the ecModel with `makeEcModel` (Python `make_ec_model`) |
+| In Python, a `ValueError` that ecModels are saved or loaded as YAML | The filename ends in `.xml` or `.sbml` | Use a `.yml` filename. `cobra.io.write_sbml_model` writes SBML without the `ec` fields |
 
 ## See also
 

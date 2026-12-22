@@ -17,7 +17,7 @@ Measured growth rates and exchange fluxes of growth conditions constrain an ecMo
 | `computeCarbonWeights` | `compute_carbon_weights` | weight of each exchange reaction in the score |
 | `datasetRmse`, `experimentDistance` | `dataset_rmse`, `experiment_distance` | distance between the simulation and the measurements, for one kind of condition and for both kinds combined |
 
-`constrainFluxData` and `apply_flux_data_constraints` take the biomass reaction and the preferred carbon source from the model adapter and pass them on to RAVEN's `applyFluxDataConstraints` and raven-toolbox's `apply_flux_data_constraints`. The tuning functions of [Tune *k*{sub}`cat` values with evotune](evotune.md) call the loaders and the scoring functions.
+`constrainFluxData` (Python `apply_flux_data_constraints`) takes the biomass reaction and the preferred carbon source from the model adapter. It passes them on to `applyFluxDataConstraints` of RAVEN in MATLAB and to `apply_flux_data_constraints` of raven-toolbox in Python. The tuning functions of [Tune *k*{sub}`cat` values with evotune](evotune.md) call the loaders and the scoring functions.
 
 ## Files
 
@@ -43,7 +43,7 @@ fructose    NaN    0.338    NaN                -1000               ...   1      
 - `Ptot` is the measured protein content in g/gDCW, and `NaN` when it is not measured.
 - `grRate` is the measured growth rate in 1/h.
 - Each exchange column is headed `<metabolite> (<reaction ID>)` and holds the flux of that reaction in mmol/gDCW/h. Uptake is negative and excretion is positive. The header is split at the parenthesis that closes it, so a reaction ID may contain parentheses (`X (EX_a(e))` is the metabolite `X` and the reaction `EX_a(e)`). A flux of `-1000` or `1000` leaves uptake or excretion unconstrained, and an empty or non-numeric cell is read as `NaN`, which means not measured.
-- `weight` is optional and scales the error of the row in the score of the *k*{sub}`cat` tuning. A row with the weight `0` is left out of the simulation and of the score, and its `Condition` need not match an exchange column. Without the column every row has the weight 1. A file with the column `evotuneRMSEweight` raises an error that names `weight`.
+- `weight` is optional and scales the error of the row in the score of the *k*{sub}`cat` tuning. A row with the weight `0` is left out of the simulation and of the score, and its `Condition` need not match an exchange column. Without the column every row has the weight 1. When the tuning functions load a file with the column `evotuneRMSEweight`, they raise an error that names `weight`.
 - `source` is optional free text that names where the data come from. The columns `weight` and `source` may stand in any position after `grRate`.
 
 A row with the weight `0` can hold a condition that the tuning does not use but another step reads. The first row of `fluxData.tsv` in the `full_ecModel` tutorial is `Std`, with `Ptot` 0.4228, the growth rate 0.1 and the glucose uptake -1.1. Its weight is `0`, so the tuning leaves it out, and the protein-constraint step of the tutorial reads it as the first condition (`condition=0` in Python, `'condition',1` in MATLAB).
@@ -63,11 +63,11 @@ The *k*{sub}`cat` tuning simulates every row of `fluxData.tsv` and `maxGrowth.ts
 
 Two steps depend on the organism and are passed as functions: an anaerobic switch, which runs for a row whose `oxygen` column is exactly `0`, and a change of the protein content, which runs for a row with a `Ptot` value. Without the function, the row is simulated without that step.
 
-Each condition is solved by maximising the growth. The scoring of the tuning sets the biomass reaction `bioRxn` of the model adapter as the objective for the simulations, whatever objective the model has, and leaves the objective of the model as it was. The growth rate is the flux of `bioRxn` in that solution. When the experiment functions of RAVEN or raven-toolbox are called directly, the objective of the model is used as it is: a warning (`simulateConditions:objectiveNotGrowth` in MATLAB, a `UserWarning` in Python) is issued once per call when it is not the maximisation of the biomass reaction alone, and a maximum-growth condition then compares a flux that is not the maximal growth rate with the measurement.
+Each condition is solved by maximising the growth. The scoring of the tuning sets the biomass reaction `bioRxn` (Python `bio_rxn`) of the model adapter as the objective for the simulations, whatever objective the model has, and leaves the objective of the model as it was. The growth rate is the flux of `bioRxn` (Python `bio_rxn`) in that solution. When the experiment functions of RAVEN or raven-toolbox are called directly, the objective of the model is used as it is: a warning (`simulateConditions:objectiveNotGrowth` in MATLAB, a `UserWarning` in Python) is issued once per call when it is not the maximisation of the biomass reaction alone, and a maximum-growth condition then compares a flux that is not the maximal growth rate with the measurement.
 
 ## Examples
 
-The tutorial `full_ecModel` has the three files in its `data` folder.
+The tutorial `full_ecModel` has the three files in its `data` folder. The examples load them and print the number of conditions and reactions in each file.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -79,8 +79,6 @@ fprintf('%d flux conditions, %d max-growth conditions, %d zero-flux reactions\n'
     numel(experimentData.fluxData.conds), numel(experimentData.maxGrowth.conds), ...
     numel(experimentData.zeroFlux))
 ```
-
-Output in the `full_ecModel` tutorial:
 
 ```
 34 flux conditions, 8 max-growth conditions, 219 zero-flux reactions
@@ -102,8 +100,6 @@ print(
 )
 ```
 
-Output in the `full_ecModel` tutorial:
-
 ```
 34 flux conditions, 8 max-growth conditions, 219 zero-flux reactions
 ```
@@ -118,9 +114,9 @@ Output in the `full_ecModel` tutorial:
 | --- | --- | --- |
 | Error that a carbon source in the provided flux data or max-growth data cannot be matched by name with an exchange reaction | The `Condition` of a row with a `weight` other than `0` is not the metabolite name of an exchange column | Rename the condition to the metabolite name of the column of its carbon source, or set its `weight` to `0` if the row is not for the tuning |
 | Error that the header has fewer than three columns, or that a row has a different number of cells than the header | The file is not tab-separated, or a line is incomplete | Correct the line that the message names |
-| Error `loadEvotuneData:legacyWeightColumn` from `loadEvotuneData` or the tuning functions, which names the column `weight` | `fluxData.tsv` or `maxGrowth.tsv` has the column `evotuneRMSEweight` | Rename the column to `weight` |
+| Error `loadEvotuneData:legacyWeightColumn` (Python: `ValueError`) from the tuning functions (in MATLAB also from `loadEvotuneData`), which names the column `weight` | `fluxData.tsv` or `maxGrowth.tsv` has the column `evotuneRMSEweight` | Rename the column to `weight` |
 | Error that there are no exchange-flux columns | No column after `grRate` is headed `<metabolite> (<reaction ID>)` | Head each exchange column in that form |
-| Error `evotune:noData` that the experimental data have neither flux data nor max-growth data | `fluxData.tsv` and `maxGrowth.tsv` are missing from `<project>/data/` | Add one of the files, or pass the loaded data |
+| Error `evotune:noData` (Python: `ValueError`) that the experimental data have neither flux data nor max-growth data | `fluxData.tsv` and `maxGrowth.tsv` are missing from `<project>/data/` | Add one of the files, or pass the loaded data |
 | A condition scores `99` | The model is infeasible in that condition | Check the carbon source, the oxygen flux and the bounds of the measured fluxes |
 
 ## See also

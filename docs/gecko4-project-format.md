@@ -11,10 +11,10 @@ A GECKO 4 project is a folder with a configuration file, input data, *k*{sub}`ca
 | `model_adapter.toml` | the parameters of the project, read by both toolboxes |
 | `data/` | input data: proteomics, UniProt, ComplexPortal and the other files listed in [Files in the data folder](guide/data-folder-files.md) |
 | `data/kcats/<source>.tsv` | one *k*{sub}`cat` source file per source: `custom`, `brenda`, `ec_tree`, `homologs`, `dlkcat`, `okp_<method>` |
-| `data/brenda/` | optional BRENDA files of the project. Without this folder, `fetchBrendaAsset` supplies the files of the toolbox-assets release `brenda-2026.1-1` |
+| `data/brenda/` | optional BRENDA files of the project. Without this folder, `fetchBrendaAsset` (Python `fetch_brenda_asset`) supplies the files of the toolbox-assets release `brenda-2026.1-1` |
 | `models/` | conventional GEM and saved ecModels |
-| `output/` | results, including `<model id>_kcatDecisions.tsv` written by `assignKcats` |
-| `legacy/<yyyy-mm-dd>/` | the files that `upgradeGECKOproject` replaced or converted |
+| `output/` | results, including `<model id>_kcatDecisions.tsv` written by `assignKcats` (Python `assign_kcats`) |
+| `legacy/<yyyy-mm-dd>/` | the files that `upgradeGECKOproject` (Python `upgrade_project`) replaced or converted |
 
 `createGECKOproject` (MATLAB) and `geckopy init` (Python) create the project with `model_adapter.toml`. `createGECKOproject` writes an adapter class instead with the option `'adapterFormat','class'`.
 
@@ -40,28 +40,28 @@ The file holds the parameters that an adapter class sets in GECKO 3. Paths are r
 
 A *k*{sub}`cat` source file stores the *k*{sub}`cat` values of one source. Each row is keyed by the conventional reaction and the enzyme set, which do not depend on the index in `model.ec.rxns`. A file stays valid when the ecModel is rebuilt and applies to full and light ecModels. GECKO and geckopy read and write the same files.
 
-`loadKcatSource` maps a file to a model and reports the rows with an invalid *k*{sub}`cat`, the rows that fit no reaction, and the rows that match part of an enzyme set. `saveKcatSource` writes a *k*{sub}`cat` list as a source file. `getEcRxnKeys` returns the conventional reaction and the enzyme set of every reaction in `model.ec`.
+`loadKcatSource` (Python `load_kcat_source`) maps a file to a model and reports the rows with an invalid *k*{sub}`cat`, the rows that fit no reaction, and the rows that match part of an enzyme set. `saveKcatSource` (Python `save_kcat_source`) writes a *k*{sub}`cat` list as a source file. `getEcRxnKeys` (Python `ec_rxn_keys`) returns the conventional reaction and the enzyme set of every reaction in `model.ec`.
 
 | Source file | Function that writes it |
 | --- | --- |
-| `custom.tsv` | `convertCustomKcats`, or written by hand |
-| `brenda.tsv` | `kcatsFromBrenda` |
-| `ec_tree.tsv` | `kcatsFromECTree` |
-| `homologs.tsv` | `kcatsFromHomologs` |
-| `dlkcat.tsv` | `kcatsFromDLKcat` |
-| `okp_<method>.tsv` | `kcatsFromOKP` |
+| `custom.tsv` | `convertCustomKcats` (Python `convert_custom_kcats`), or written by hand |
+| `brenda.tsv` | `kcatsFromBrenda` (Python `kcats_from_brenda`) |
+| `ec_tree.tsv` | `kcatsFromECTree` (Python `kcats_from_ec_tree`) |
+| `homologs.tsv` | `kcatsFromHomologs` (Python `kcats_from_homologs`) |
+| `dlkcat.tsv` | `kcatsFromDLKcat` (Python `kcats_from_dlkcat`) |
+| `okp_<method>.tsv` | `kcatsFromOKP` (Python `kcats_from_okp`) |
 
 ## ecModel format
 
-`saveEcModel` writes `gecko_format` (the ecModel format, 4) and `generator` (the release of the toolbox that wrote the file) to the `metaData` of the YAML file. The key `geckopy_version` of earlier geckopy releases is not written. A model without a description gets `Enzyme-constrained model of <id>`, and an existing description is kept.
+`saveEcModel` (Python `save_ec_model`) writes `gecko_format` (the ecModel format, 4) and `generator` (the release of the toolbox that wrote the file) to the `metaData` of the YAML file. The key `geckopy_version` of earlier geckopy releases is not written. A model without a description gets `Enzyme-constrained model of <id>`, and an existing description is kept.
 
-`loadEcModel` upgrades an ecModel whose protein reactions run in the GECKO 3 direction in the loaded model and prints a warning. It raises an error for a `gecko_format` above 4. See [ecModel YAML format](guide/yaml-format.md) for the file structure.
+`loadEcModel` (Python `load_ec_model`) upgrades an ecModel whose protein reactions run in the GECKO 3 direction in the loaded model and prints a warning. It raises an error for a `gecko_format` above 4. See [ecModel YAML format](guide/yaml-format.md) for the file structure.
 
 ## BRENDA data
 
 GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat.tsv`, `sa.tsv`, `mw.tsv` and `measurements.tsv` of the toolbox-assets release `brenda-2026.1-1` (BRENDA 2026.1, CC BY 4.0) on first use, checks them against the checksums of the toolbox-assets manifest, and unpacks them into `databases/brenda-2026.1-1` in the GECKO folder. The release also holds `sequences.fasta`, `substrates.tsv` and `kcatCombineParams.tsv`. geckopy reads the same release (`fetch_brenda_asset`).
 
-`kcat.tsv` and `sa.tsv` record a maximum and a median per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` (`"max"` or `"median"`) selects the value for `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata`; without it, the value is the one of the *k*{sub}`cat` assignment preset, `median` for the default preset `brenda_ec_tree` (see [BRENDA aggregation](guide/model-adapter-parameters.md#brenda-aggregation)). The option `aggregation` of `kcatsFromBrenda` and the option `kcatAggregation` of `fuzzyKcatMatching` and `loadBRENDAdata` set it for one call.
+`kcat.tsv` and `sa.tsv` record a maximum and a median per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` (`"max"` or `"median"`) selects the value for `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata` (Python `kcats_from_brenda`, `fuzzy_kcat_matching` and `load_brenda_data`); without it, the value is the one of the *k*{sub}`cat` assignment preset, `median` for the default preset `brenda_ec_tree` (see [BRENDA aggregation](guide/model-adapter-parameters.md#brenda-aggregation)). The option `aggregation` of `kcatsFromBrenda` (Python `kcats_from_brenda`) and the option `kcatAggregation` of `fuzzyKcatMatching` and `loadBRENDAdata` (Python `fuzzy_kcat_matching` and `load_brenda_data`) set it for one call.
 
 ## See also
 

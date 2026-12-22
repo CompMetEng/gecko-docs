@@ -159,16 +159,16 @@ The sources read different parts of the ecModel and of the project:
 
 | Input | Read by | How to get it |
 | --- | --- | --- |
-| EC numbers in `ec.eccodes` | BRENDA, EC tree | `getECfromGEM` (from the GEM), `getECfromDatabase` (from UniProt and KEGG) |
-| SMILES of the metabolites | OKP, DLKcat | `findMetSmiles`; substrates without a SMILES are left out of a prediction |
-| enzyme sequences in `ec.sequence` | OKP, DLKcat, homologs | `makeEcModel` fills them from UniProt ([Choose the ecModel structure](ecmodel-structure.md)) |
-| BRENDA files | BRENDA, EC tree, homologs, combined stages | `fetchBrendaAsset` downloads the release `brenda-2026.1-1` on first use. A project folder `data/brenda` takes precedence. MATLAB needs RAVEN 3 for the download |
+| EC numbers in `ec.eccodes` | BRENDA, EC tree | `getECfromGEM` / `fill_eccodes_from_gem` (from the GEM), `getECfromDatabase` / `fill_eccodes_from_database` (from UniProt and KEGG) |
+| SMILES of the metabolites | OKP, DLKcat | `findMetSmiles` / `find_met_smiles`; substrates without a SMILES are left out of a prediction |
+| enzyme sequences in `ec.sequence` | OKP, DLKcat, homologs | `makeEcModel` / `make_ec_model` fills them from UniProt ([Choose the ecModel structure](ecmodel-structure.md)) |
+| BRENDA files | BRENDA, EC tree, homologs, combined stages | `fetchBrendaAsset` / `fetch_brenda_asset` downloads the release `brenda-2026.1-1` on first use. A project folder `data/brenda` takes precedence. MATLAB needs RAVEN 3 for the download |
 | DIAMOND | homologs | the DIAMOND executable of RAVEN (MATLAB) or raven-toolbox (Python) |
 | OpenKineticsPredictor API key | OKP, DLKcat without `data/DLKcat.tsv` | generate a key at [predictor.openkinetics.org](https://predictor.openkinetics.org/) |
 
 GECKO looks for the API key in the environment variable `OKP_API_KEY` and then in the file `data/okpApiKey.txt` of the project. The key is never read from `model_adapter.toml`. Do not commit `data/okpApiKey.txt` to a public repository.
 
-`getECfromDatabase` replaces the EC numbers of the reactions it is given, so the reactions that still have no EC number after `getECfromGEM` are selected. In Python, KEGG fills the reactions without a UniProt EC number when `kegg_db` is given:
+`getECfromDatabase` (Python `fill_eccodes_from_database`) replaces the EC numbers of the reactions it is given, so the reactions that still have no EC number after `getECfromGEM` (Python `fill_eccodes_from_gem`) are selected. In MATLAB, the function reads both UniProt and KEGG from the project. In Python, KEGG fills the reactions without a UniProt EC number when `kegg_db` is given:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -177,7 +177,7 @@ GECKO looks for the API key in the environment variable `OKP_API_KEY` and then i
 ```matlab
 ecModel = getECfromGEM(ecModel);
 noEC = cellfun(@isempty, ecModel.ec.eccodes);
-ecModel = getECfromDatabase(ecModel, noEC);
+ecModel = getECfromDatabase(ecModel, 'ecRxns', noEC);
 [ecModel, noSMILES] = findMetSmiles(ecModel);
 ```
 :::
@@ -199,13 +199,15 @@ find_met_smiles(ec_model, cache_path=data / "smilesDB.tsv")
 :::
 ::::
 
-When the EC numbers of the GEM are not reliable, skip `getECfromGEM` and fill all reactions from the databases: `ecModel = getECfromDatabase(ecModel);` (Python: `fill_eccodes_from_database(ec_model, uniprot_db, kegg_db=kegg_db)`).
+When the EC numbers of the GEM are not reliable, skip `getECfromGEM` (Python `fill_eccodes_from_gem`) and fill all reactions from the databases: `ecModel = getECfromDatabase(ecModel);` (Python: `fill_eccodes_from_database(ec_model, uniprot_db, kegg_db=kegg_db)`).
 
-`findMetSmiles` queries PubChem by metabolite name and keeps the results in `data/smilesDB.tsv`. A metabolite name that PubChem does not find gets no SMILES; correct the name in the model or add the SMILES to `data/smilesDB.tsv`.
+`findMetSmiles` (Python `find_met_smiles`) queries PubChem by metabolite name and keeps the results in `data/smilesDB.tsv`. In Python, `cache_path` gives this file. A metabolite name that PubChem does not find gets no SMILES; correct the name in the model or add the SMILES to `data/smilesDB.tsv`.
 
 ## Gather the source files
 
-`updateKcatSources` lists the source files that the preset reads and gathers each file that is missing or outdated. A file is outdated when the settings in its header differ from the settings of the preset and `[kcat_sources.<name>]`, or when it was made from another BRENDA release than the BRENDA files in use. `custom.tsv` is never gathered or changed. The option `dryRun` reports the status of each file without gathering.
+`updateKcatSources` (Python `update_kcat_sources`) lists the source files that the preset reads and gathers each file that is missing or outdated. A file is outdated when the settings in its header differ from the settings of the preset and `[kcat_sources.<name>]`, or when it was made from another BRENDA release than the BRENDA files in use. `custom.tsv` is never gathered or changed. The option `dryRun` (Python `dry_run`) reports the status of each file without gathering.
+
+The output below the code is the status of the source files before and after `updateKcatSources` (Python `update_kcat_sources`) in the `full_ecModel` tutorial, whose source files are current.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -215,8 +217,6 @@ When the EC numbers of the GEM are not reliable, skip `getECfromGEM` and fill al
 report = updateKcatSources(ecModel, 'dryRun', true);
 report = updateKcatSources(ecModel);
 ```
-
-The status of the source files before and after `updateKcatSources` in the `full_ecModel` tutorial, whose source files are current:
 
 ```text
          source            status              note
@@ -245,8 +245,6 @@ report = update_kcat_sources(ec_model)
 print(report)
 ```
 
-The status of the source files before and after `update_kcat_sources` in the `full_ecModel` tutorial, whose source files are current:
-
 ```text
           source   status             note
 0         custom  skipped  curated by hand
@@ -262,9 +260,9 @@ The status of the source files before and after `update_kcat_sources` in the `fu
 :::
 ::::
 
-`report` has one row per source file, with the columns `source`, `status` and `note`. The status is `current`, `gathered`, `pending`, `outdated`, `missing`, `failed` or `skipped`. OpenKineticsPredictor is a web service with a job queue: the first call submits the job and reports the source as `pending`, and a later call fetches the result and writes the file. Call `updateKcatSources` again until no source is `pending`. A source that is `failed` has the reason in `note`, for example a missing API key.
+`report` has one row per source file, with the columns `source`, `status` and `note`. The status is `current`, `gathered`, `pending`, `outdated`, `missing`, `failed` or `skipped`. OpenKineticsPredictor is a web service with a job queue: the first call submits the job and reports the source as `pending`, and a later call fetches the result and writes the file. Call `updateKcatSources` (Python `update_kcat_sources`) again until no source is `pending`. A source that is `failed` has the reason in `note`, for example a missing API key.
 
-`[kcat_sources.<name>]` of `model_adapter.toml` holds the settings with which `updateKcatSources` gathers a source file. A preset sets `aggregation` of `brenda` and `k` of `ec_tree`. A `[kcat_sources.<name>]` table in `model_adapter.toml` overrides the keys that it sets and keeps the other settings of the preset. A source file gathered before a change of these settings is then reported as `outdated`.
+`[kcat_sources.<name>]` of `model_adapter.toml` holds the settings with which `updateKcatSources` (Python `update_kcat_sources`) gathers a source file. A preset sets `aggregation` of `brenda` and `k` of `ec_tree`. A `[kcat_sources.<name>]` table in `model_adapter.toml` overrides the keys that it sets and keeps the other settings of the preset. A source file gathered before a change of these settings is then reported as `outdated`.
 
 | Table | Key | Default |
 | --- | --- | --- |
@@ -276,19 +274,19 @@ The status of the source files before and after `update_kcat_sources` in the `fu
 | `[kcat_sources.homologs]` | `coverage`: minimum coverage of both sequences, as a fraction | 0.8 |
 | `[kcat_sources.okp]` | `method`: the OpenKineticsPredictor method whose file `okp_<method>.tsv` `okp` stands for in a stage | `"KinForm-H"` |
 
-The tables of `custom`, `dlkcat` and `okp_<method>` take no keys; the method of an `okp_<method>` file is the method whose name gives the file name. Any other key is an error when `model_adapter.toml` is read (see [Model adapter parameters](model-adapter-parameters.md#kcat-source-settings)). The BRENDA aggregation also applies to `kcatsFromBrenda` and `fuzzyKcatMatching` called without an aggregation ([BRENDA aggregation](model-adapter-parameters.md#brenda-aggregation)).
+The tables of `custom`, `dlkcat` and `okp_<method>` take no keys; the method of an `okp_<method>` file is the method whose name gives the file name. Any other key is an error when `model_adapter.toml` is read (see [Model adapter parameters](model-adapter-parameters.md#kcat-source-settings)). The BRENDA aggregation also applies to `kcatsFromBrenda` (Python `kcats_from_brenda`) and to `fuzzyKcatMatching` (Python `fuzzy_kcat_matching`) called without an aggregation ([BRENDA aggregation](model-adapter-parameters.md#brenda-aggregation)).
 
 The source `dlkcat` (presets `gecko_median` and `gecko_classic`) reads `data/DLKcat.tsv` when the file exists. Without it, `dlkcat` is predicted with the DLKcat method of OpenKineticsPredictor.
 
 :::{admonition} DLKcat in Docker
 :class: note
 
-DLKcat can also run on the local computer, in the Docker image `ghcr.io/sysbiochalmers/dlkcat-gecko:0.1`. This is the older method and needs Docker installed and running. `kcatsFromDLKcat(ecModel, 'via', 'docker')` (Python: `kcats_from_dlkcat(ec_model, via="docker")`) runs it and writes `data/kcats/dlkcat.tsv`; `updateKcatSources` then finds the file current.
+DLKcat can also run on the local computer, in the Docker image `ghcr.io/sysbiochalmers/dlkcat-gecko:0.1`. This is the older method and needs Docker installed and running. `kcatsFromDLKcat(ecModel, 'via', 'docker')` (Python: `kcats_from_dlkcat(ec_model, via="docker")`) runs it and writes `data/kcats/dlkcat.tsv`; `updateKcatSources` (Python: `update_kcat_sources`) then finds the file current.
 :::
 
 ## Compare presets before applying
 
-`collectKcats` determines the *k*{sub}`cat` values as `assignKcats` does and does not change the model. It writes the result to `output/<model id>_kcatDecisions.tsv` unless `writeReport` (Python: `write_report`) is false. The file has one row per reaction of `ec.rxns` with these columns; the table that MATLAB returns has the names in parentheses:
+`collectKcats` (Python `collect_kcats`) determines the *k*{sub}`cat` values as `assignKcats` (Python `assign_kcats`) does and does not change the model. It writes the result to `output/<model id>_kcatDecisions.tsv` unless `writeReport` (Python: `write_report`) is false. The file has one row per reaction of `ec.rxns` with these columns; the table that MATLAB returns has the names in parentheses:
 
 | Column | Content |
 | --- | --- |
@@ -300,7 +298,7 @@ DLKcat can also run on the local computer, in the Docker image `ghcr.io/sysbioch
 | `spread_log10` (`spreadLog10`) | the range of these values in log10 units |
 | `sd_log10` (`sdLog10`) | the uncertainty of a combined value in log10 units |
 
-To compare two presets, change the preset of a copy of the adapter, gather its sources, and collect the decisions of both:
+To compare two presets, change the preset of a copy of the adapter, gather its sources, and collect the decisions of both. The output below the code is the number of reactions per stage, first for the default preset and then for `ec_tree_okp`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -317,7 +315,7 @@ groupcounts(a, 'stage')
 groupcounts(b, 'stage')
 ```
 
-The number of reactions per stage for the default preset (first table) and for `ec_tree_okp` (second table), after the messages of `updateKcatSources` and `collectKcats`:
+The two tables follow the messages of `updateKcatSources` and `collectKcats`:
 
 ```text
 Homolog kcats for 352 reactions written to /tmp/ecMyModel/data/kcats/homologs.tsv
@@ -365,8 +363,6 @@ print(a["stage"].value_counts())
 print(b["stage"].value_counts())
 ```
 
-The number of reactions per stage for the default preset (first count) and for `ec_tree_okp` (second count):
-
 ```text
 stage
 1           4003
@@ -384,13 +380,13 @@ Name: count, dtype: int64
 :::
 ::::
 
-The MATLAB adapter is a value object, so `other` is a copy and the default adapter keeps its preset. In Python, the preset is changed on the adapter of the model and set back afterwards. To keep the other preset, write it in `model_adapter.toml`.
+In MATLAB, the adapter is a value object, so `other` is a copy and the default adapter keeps its preset. In Python, the preset is changed on the adapter of the model and set back afterwards. To keep the other preset, write it in `model_adapter.toml`.
 
-Presets with other source settings share the source files: `gecko_classic` gathers `brenda.tsv` with the BRENDA maximum and the other presets with the median. Gathering the sources of one preset then makes the file outdated for the other. Compare such presets in a copy of the project folder, or run `updateKcatSources` with the preset of the project again before `assignKcats`.
+Presets with other source settings share the source files: `gecko_classic` gathers `brenda.tsv` with the BRENDA maximum and the other presets with the median. Gathering the sources of one preset then makes the file outdated for the other. Compare such presets in a copy of the project folder, or run `updateKcatSources` (Python `update_kcat_sources`) with the preset of the project again before `assignKcats` (Python `assign_kcats`).
 
 ## Assign the *k*{sub}`cat` values
 
-`assignKcats` determines the *k*{sub}`cat` values, writes `ec.kcat` and `ec.source` (see [Provenance of a *k*{sub}`cat`](../gecko4-kcat-assignment.md#provenance-of-a-kcat)), applies the enzyme constraints and writes the decisions file. The *k*{sub}`cat` values that the model had before are replaced.
+`assignKcats` (Python `assign_kcats`) determines the *k*{sub}`cat` values, writes `ec.kcat` and `ec.source` (see [Provenance of a *k*{sub}`cat`](../gecko4-kcat-assignment.md#provenance-of-a-kcat)), applies the enzyme constraints and writes the decisions file. The *k*{sub}`cat` values that the model had before are replaced.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -415,7 +411,7 @@ decisions, report = assign_kcats(ec_model)  # changes ec_model in place
 
 After the stages, two settings of `[kcat_assignment]` fill the reactions that are still without a *k*{sub}`cat`:
 
-- `isozymes` (default true): in a full ecModel, a reaction without a *k*{sub}`cat` gets the mean *k*{sub}`cat` of its isozymes. An isozyme reaction with a *k*{sub}`cat` of 0 has no enzyme cost after `applyKcatConstraints`, so an optimisation uses it in place of the isozymes that have a *k*{sub}`cat`. A light ecModel uses the most efficient isozyme and skips this step.
+- `isozymes` (default true): in a full ecModel, a reaction without a *k*{sub}`cat` gets the mean *k*{sub}`cat` of its isozymes. An isozyme reaction with a *k*{sub}`cat` of 0 has no enzyme cost after `applyKcatConstraints` (Python `apply_kcat_constraints`), so an optimisation uses it in place of the isozymes that have a *k*{sub}`cat`. A light ecModel uses the most efficient isozyme and skips this step.
 - `standard` (default true): the remaining reactions get the standard *k*{sub}`cat`, which is the median *k*{sub}`cat` of the subsystem of the reaction when the subsystem has at least 10 reactions with a *k*{sub}`cat`, and the median of all *k*{sub}`cat` values otherwise. Reactions without a gene association get the pseudo-enzyme `prot_standard`, with the median molecular weight of the proteins in `data/uniprot.tsv`. Exchange, transport, spontaneous and pseudo-reactions get no standard *k*{sub}`cat`; list other reactions to leave out in `data/pseudoRxns.tsv` ([Files in the data folder](data-folder-files.md)).
 
 ## Add custom *k*{sub}`cat` values
@@ -426,13 +422,13 @@ After the stages, two settings of `[kcat_assignment]` fill the reactions that ar
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| OKP sources stay `pending` | the OpenKineticsPredictor job is still running | Call `updateKcatSources` again later |
+| OKP sources stay `pending` | the OpenKineticsPredictor job is still running | Call `updateKcatSources` (Python: `update_kcat_sources`) again later |
 | OKP sources are `failed` with `No OpenKineticsPredictor API key found` | no key in `OKP_API_KEY` or in `data/okpApiKey.txt` | Generate a key and store it in one of the two places |
-| `No kcat source file <file>; it is left out` | a stage names a source that has no file in `data/kcats` | Run `updateKcatSources`, or remove the source from the stages |
+| `No kcat source file <file>; it is left out` | a stage names a source that has no file in `data/kcats` | Run `updateKcatSources` (Python: `update_kcat_sources`), or remove the source from the stages |
 | BRENDA and the EC tree give *k*{sub}`cat` values for few reactions | many reactions have no EC number | Fill `ec.eccodes` (section [Prepare the inputs](#prepare-the-inputs)) |
 | Few reactions get a predicted *k*{sub}`cat` | many metabolites have no SMILES | Read `noSMILES` of `findMetSmiles` (Python: the log of `find_met_smiles`, with the number at INFO level and the names at DEBUG level) and correct the metabolite names or `data/smilesDB.tsv` |
 | Error `kcatAssignment:config` (Python: a validation error of the adapter) | an unknown preset, a preset and stages together, a stage with a wrong value, or an unknown OKP method in `[kcat_sources.okp] method` | Correct `[kcat_assignment]` or `[kcat_sources.okp]` |
-| *K*{sub}`cat` values set by hand are gone | `assignKcats` replaced them | Write them to `data/kcats/custom.tsv` ([Set custom *k*{sub}`cat` values](custom-kcats.md)) |
+| *K*{sub}`cat` values set by hand are gone | `assignKcats` (Python: `assign_kcats`) replaced them | Write them to `data/kcats/custom.tsv` ([Set custom *k*{sub}`cat` values](custom-kcats.md)) |
 
 ## See also
 

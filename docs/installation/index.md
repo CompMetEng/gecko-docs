@@ -164,8 +164,8 @@ pip uninstall geckopy raven-toolbox
 | Solver | License | Good for |
 |---|---|---|
 | Gurobi | Free academic | Genome-scale models and large ecModels (recommended) |
-| SCIP | Open source | Open-source solver of RAVEN (`setRavenSolver('scip')`); RAVEN provides a precompiled MEX binary for Windows only, and other systems compile the interface |
-| HiGHS through the optlang scipy interface | Open source | Solver of geckopy that needs no licence |
+| SCIP | Open source | In MATLAB, the open-source solver of RAVEN (`setRavenSolver('scip')`); RAVEN provides a precompiled MEX binary for Windows only, and other systems compile the interface |
+| HiGHS through the optlang scipy interface | Open source | In Python, the solver that needs no licence |
 
 MATLAB reaches the solvers through RAVEN, Python through cobrapy.
 
@@ -177,7 +177,7 @@ GLPK, the default solver of RAVEN, is not recommended for GECKO: it solves a gen
 
 ## OpenKineticsPredictor
 
-`kcatsFromOKP` and `kcatsFromDLKcat` (Python: `kcats_from_okp`, `kcats_from_dlkcat`) predict *k*{sub}`cat` values with the hosted [OpenKineticsPredictor](https://predictor.openkinetics.org/) service. The service needs an API key, which GECKO reads from the environment variable `OKP_API_KEY` or from `data/okpApiKey.txt` in the project folder. A project made with `createGECKOproject` (Python: `geckopy init`) has a `.gitignore` that keeps that file out of git. [Choose the *k*{sub}`cat` sources](../guide/kcat-sources.md) describes the method and the job.
+`kcatsFromOKP` (Python: `kcats_from_okp`) and `kcatsFromDLKcat` (Python: `kcats_from_dlkcat`) predict *k*{sub}`cat` values with the hosted [OpenKineticsPredictor](https://predictor.openkinetics.org/) service. The service needs an API key, which GECKO reads from the environment variable `OKP_API_KEY` or from `data/okpApiKey.txt` in the project folder. A project made with `createGECKOproject` (Python: `geckopy init`) has a `.gitignore` that keeps that file out of git. [Choose the *k*{sub}`cat` sources](../guide/kcat-sources.md) describes the method and the job.
 
 :::{admonition} DLKcat on the local computer
 :class: note
@@ -187,13 +187,19 @@ GLPK, the default solver of RAVEN, is not recommended for GECKO: it solves a gen
 
 ## Tutorial code
 
+The `full_ecModel` tutorial has the same steps in MATLAB and in Python, with an ecModel for *Saccharomyces cerevisiae*.
+
+:::{difference} the `light_ecModel` tutorials start from different models
+In MATLAB, the tutorial builds the light ecModel from Human-GEM. In Python, it builds the light ecModel from a demo model with 5 reactions.
+:::
+
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
 In `GECKO/tutorials`:
 
-- `full_ecModel/protocol.m` reconstructs and analyzes a tutorial ecModel for *Saccharomyces cerevisiae*.
+- `full_ecModel/protocol.m` reconstructs and analyses the tutorial ecModel.
 - `light_ecModel/protocol.m` builds a light ecModel of the generic human-GEM.
 :::
 :::{tab-item} 🐍 Python
@@ -201,7 +207,7 @@ In `GECKO/tutorials`:
 
 In `geckopy/tutorials`:
 
-- `full_ecModel/protocol.py` mirrors the MATLAB full-ecModel tutorial step for step, covering the full pipeline for *S. cerevisiae*.
+- `full_ecModel/protocol.py` covers the full pipeline, from the reconstruction to the analysis of the tutorial ecModel.
 - `light_ecModel/protocol.py` builds a light ecModel from a small 5-reaction demo model (`geckopy/examples/ecTestGEM`) without external data.
 :::
 ::::

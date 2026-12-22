@@ -150,7 +150,7 @@ A working ecModel with the default settings, from a project folder to a saved mo
 :link: guide/index
 :link-type: doc
 
-One page per choice, from the ecModel structure to the analysis, with MATLAB and Python tabs.
+One page per choice, from the ecModel structure to the analysis, with examples in MATLAB and Python.
 :::
 
 :::{grid-item-card} API reference

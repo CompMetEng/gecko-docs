@@ -2,7 +2,7 @@
 
 <!-- docs-site: concept-page -->
 
-GECKO 4 assigns the *k*{sub}`cat` of each reaction from *k*{sub}`cat` source files, in an order that `model_adapter.toml` sets. `collectKcats` determines the *k*{sub}`cat` values and does not change the model. `assignKcats` applies the decisions and the *k*{sub}`cat` constraints. [Choose the *k*{sub}`cat` sources](guide/kcat-sources.md) describes how the sources are gathered and assigned, and [Set the protein pool](guide/protein-pool.md) the step after the assignment.
+GECKO 4 assigns the *k*{sub}`cat` of each reaction from *k*{sub}`cat` source files, in an order that `model_adapter.toml` sets. `collectKcats` (Python `collect_kcats`) determines the *k*{sub}`cat` values and does not change the model. `assignKcats` (Python `assign_kcats`) applies the decisions and the *k*{sub}`cat` constraints. [Choose the *k*{sub}`cat` sources](guide/kcat-sources.md) describes how the sources are gathered and assigned, and [Set the protein pool](guide/protein-pool.md) the step after the assignment.
 
 ## Functions
 
@@ -32,7 +32,7 @@ A source is the name of a file in `data/kcats` (`custom`, `ec_tree`, `homologs`,
 
 A stage determines the *k*{sub}`cat` of the reactions that are still open. The action `select` takes the first listed source that has a value. The action `combine` takes all listed sources that have a value, corrects each for the bias of the source and weights it by 1 divided by its error variance. The error variance depends on the evidence of the source for the reaction: for the EC tree the measurements of the EC number and of its EC class, for an OKP method the similarity of the enzyme to the training sequences of the method. The parameters are in `kcatCombineParams.tsv` of the BRENDA files. `model.ec.source` reads `combined (sd=<log10 sd>, n=<sources>)` for a combined value.
 
-When a stage lists `custom`, `data/kcats/custom.tsv` does not exist and the GECKO 3 file `data/customKcats.tsv` does, `collectKcats` raises the error `collectKcats:legacyCustomKcats`; `convertCustomKcats` converts the file. After the stages, with `isozymes = true`, a reaction without a *k*{sub}`cat` in a full ecModel takes one from its isozymes. With `standard = true`, the remaining reactions get the standard *k*{sub}`cat`.
+When a stage lists `custom`, `data/kcats/custom.tsv` does not exist and the GECKO 3 file `data/customKcats.tsv` does, `collectKcats` (Python `collect_kcats`) raises the error `collectKcats:legacyCustomKcats`; `convertCustomKcats` (Python `convert_custom_kcats`) converts the file. After the stages, with `isozymes = true`, a reaction without a *k*{sub}`cat` in a full ecModel takes one from its isozymes. With `standard = true`, the remaining reactions get the standard *k*{sub}`cat`.
 
 ## Presets
 
@@ -79,7 +79,7 @@ Against measured *k*{sub}`cat` values hidden from the search, the EC tree was cl
 
 The origin is the label of the *k*{sub}`cat` source in lower case with underscores (`brenda`, `ec_tree`, `okp_kinform_h`). The detail has the pairs `wc` and `origin` for a BRENDA match and `sd` and `n` for a combined value. The assignment writes a new origin and drops a tuning status. `sensitivityTuning` and `cmaesKcatTuning` (Python `sensitivity_tuning` and `cmaes_kcat_tuning`) keep the origin and detail of every *k*{sub}`cat` they change and add their method, `sensitivity` or `cmaes`, to the tuning status. The `prior` stays the *k*{sub}`cat` before the first tuning, and a second tuning with the same method adds nothing.
 
-`parseKcatSource` and `formatKcatSource` read and write these entries. The parser returns the origin as it was written, the detail pairs (a number when the value is a plain decimal number, text otherwise), the tuning methods and the prior. An entry that does not follow the form is read as one origin without detail, so an entry that an earlier release wrote stays readable. The formatter writes the origin in lower case with underscores, a number with six significant digits and a prior only together with a tuning status. A detail pair without a value, with an infinite value or with a key that does not start with a letter is left out. An empty origin with a detail or a tuning status is written as `unknown`.
+`parseKcatSource` and `formatKcatSource` (Python `parse_kcat_source` and `format_kcat_source`) read and write these entries. The parser returns the origin as it was written, the detail pairs (a number when the value is a plain decimal number, text otherwise), the tuning methods and the prior. An entry that does not follow the form is read as one origin without detail, so an entry that an earlier release wrote stays readable. The formatter writes the origin in lower case with underscores, a number with six significant digits and a prior only together with a tuning status. A detail pair without a value, with an infinite value or with a key that does not start with a letter is left out. An empty origin with a detail or a tuning status is written as `unknown`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -135,17 +135,17 @@ decisions, report = assign_kcats(ec_model)   # changes ec_model in place
 :::
 ::::
 
-`updateKcatSources` has the option `dryRun`, which reports what would be gathered without gathering it. A source that needs an OpenKineticsPredictor API key (`okp_<method>`, and `dlkcat` when `data/DLKcat.tsv` does not exist) gets the status `failed` when it is gathered and no key is found. `dryRun` does not check the key. A `[kcat_sources.<name>]` table overrides the keys that it sets and keeps the other settings of the preset for that source. A file is outdated when its header records other settings than the preset and `[kcat_sources.<name>]` ask for, or for `brenda`, `ec_tree` and `homologs` another BRENDA release than the files in use. `custom.tsv` and other files it cannot gather are left as they are.
+`updateKcatSources` (Python `update_kcat_sources`) has the option `dryRun` (Python `dry_run`), which reports what would be gathered without gathering it. A source that needs an OpenKineticsPredictor API key (`okp_<method>`, and `dlkcat` when `data/DLKcat.tsv` does not exist) gets the status `failed` when it is gathered and no key is found. `dryRun` (Python `dry_run`) does not check the key. A `[kcat_sources.<name>]` table overrides the keys that it sets and keeps the other settings of the preset for that source. A file is outdated when its header records other settings than the preset and `[kcat_sources.<name>]` ask for, or for `brenda`, `ec_tree` and `homologs` another BRENDA release than the files in use. `custom.tsv` and other files it cannot gather are left as they are.
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| Error `kcatAssignment:config` | an empty preset, a criteria name in capitals, or a stage with a `sources` value of another type than list | Correct `[kcat_assignment]` |
-| OKP sources are pending | the OpenKineticsPredictor job is still running | Call `updateKcatSources` again later |
-| Error `collectKcats:legacyCustomKcats` | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` |
+| Error `kcatAssignment:config` (Python: a validation error of the adapter) | an empty preset, a criteria name in capitals, or a stage with a `sources` value of another type than list | Correct `[kcat_assignment]` |
+| OKP sources are pending | the OpenKineticsPredictor job is still running | Call `updateKcatSources` (Python `update_kcat_sources`) again later |
+| Error `collectKcats:legacyCustomKcats` (Python `ValueError`) | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` (Python `convert_custom_kcats`) |
 | *K*{sub}`cat` values differ from a GECKO 3 model | the default preset `brenda_ec_tree` reads other sources than the GECKO 3 tutorial | Set `preset = "gecko_classic"` |
-| Rows of a source file are not applied | the row fits no reaction, or part of an enzyme set | Read the report of `loadKcatSource` |
+| Rows of a source file are not applied | the row fits no reaction, or part of an enzyme set | Read the report of `loadKcatSource` (Python `load_kcat_source`) |
 
 ## See also
 

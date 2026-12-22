@@ -2,7 +2,7 @@
 
 <!-- run-examples: skip-file -->
 
-`data/kcats/custom.tsv` holds the curated *k*{sub}`cat` values of a project, for example a value from the literature or a value kept after [*k*{sub}`cat` tuning](kcat-tuning.md). The result is a `custom.tsv` that `assignKcats` reads before all other sources, and an ecModel with the custom *k*{sub}`cat` values applied.
+`data/kcats/custom.tsv` holds the curated *k*{sub}`cat` values of a project, for example a value from the literature or a value kept after [*k*{sub}`cat` tuning](kcat-tuning.md). The result is a `custom.tsv` that `assignKcats` (Python `assign_kcats`) reads before all other sources, and an ecModel with the custom *k*{sub}`cat` values applied.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -86,11 +86,11 @@ flowchart TB
 
 ## Setup
 
-The examples start from an ecModel made with `makeEcModel` (Python: `make_ec_model`), full or light. In MATLAB, the project is the default model adapter (`ModelAdapterManager.setDefault`); in Python, `ec_model.adapter` holds the project. The other source files of the preset are in `data/kcats` ([Choose the *k*{sub}`cat` sources](kcat-sources.md#gather-the-source-files)); `assignKcats` leaves a missing source file out.
+The examples start from an ecModel made with `makeEcModel` (Python: `make_ec_model`), full or light. In MATLAB, the project is the default model adapter (`ModelAdapterManager.setDefault`); in Python, `ec_model.adapter` holds the project. The other source files of the preset are in `data/kcats` ([Choose the *k*{sub}`cat` sources](kcat-sources.md#gather-the-source-files)); `assignKcats` (Python `assign_kcats`) leaves a missing source file out.
 
 ## Write custom.tsv
 
-Every preset reads `custom.tsv` in its first stage ([Choose the *k*{sub}`cat` sources](kcat-sources.md)), so a custom *k*{sub}`cat` is used before all other sources. `updateKcatSources` and `saveKcatSource` do not write this file.
+Every preset reads `custom.tsv` in its first stage ([Choose the *k*{sub}`cat` sources](kcat-sources.md)), so a custom *k*{sub}`cat` is used before all other sources. `updateKcatSources` (Python `update_kcat_sources`) and `saveKcatSource` (Python `save_kcat_source`) do not write this file.
 
 The file is tab-separated. It needs the columns `kcat` and `source`, and `rxn`, `enzymes` or both. The other columns of a *k*{sub}`cat` source file (`substrate`, `log10_sd`, `detail`, `ec_code`, `note`) are optional. Lines that start with `#` before the column header are header lines.
 
@@ -112,7 +112,7 @@ R2_REV		35	custom	value for all isozymes
 
 ## Apply the custom *k*{sub}`cat` values
 
-`assignKcats` reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file:
+`assignKcats` (Python `assign_kcats`) reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file. In the `full_ecModel` tutorial, every row of `custom.tsv` is applied, so the three tables are empty:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -124,8 +124,6 @@ report.sources.custom.invalid
 report.sources.custom.unmatched
 report.sources.custom.partial
 ```
-
-In the `full_ecModel` tutorial, every row of `custom.tsv` is applied, so the three tables are empty:
 
 ```text
 Kcats decided for 4834 of 4834 reactions.
@@ -156,8 +154,6 @@ print(custom["unmatched"])
 print(custom["partial"])
 ```
 
-In the `full_ecModel` tutorial, every row of `custom.tsv` is applied, so the three tables are empty:
-
 ```text
 Empty DataFrame
 Columns: [line, rxn, enzymes, kcat]
@@ -180,7 +176,7 @@ A row in `partial` shares at least half of its enzymes with a reaction of the ec
 
 ## Change *k*{sub}`cat` values by hand
 
-`setKcatForReactions` changes `ec.kcat` of the named reactions, and `applyKcatConstraints` applies the change to the stoichiometry. In a full ecModel, a reaction name without `_EXP_<n>` changes all isozymes of the reaction. In a light ecModel, the names in `ec.rxns` have a number prefix (`001_R1`), and the name is given with this prefix. A name that matches no entry of `ec.rxns` is ignored without a message. `ec.source` of a changed reaction reads `manual`.
+`setKcatForReactions` (Python `set_kcat_for_reactions`) changes `ec.kcat` of the named reactions, and `applyKcatConstraints` (Python `apply_kcat_constraints`) applies the change to the stoichiometry. In a full ecModel, a reaction name without `_EXP_<n>` changes all isozymes of the reaction. In a light ecModel, the names in `ec.rxns` have a number prefix (`001_R1`), and the name is given with this prefix. A name that matches no entry of `ec.rxns` is ignored without a message. `ec.source` of a changed reaction reads `manual`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -204,18 +200,18 @@ apply_kcat_constraints(ec_model)
 ::::
 
 :::{warning}
-`assignKcats` replaces all *k*{sub}`cat` values of the model with the values from the source files. A *k*{sub}`cat` set with `setKcatForReactions` is lost when `assignKcats` runs again. Write a *k*{sub}`cat` that must stay in the model to `data/kcats/custom.tsv`.
+`assignKcats` (Python `assign_kcats`) replaces all *k*{sub}`cat` values of the model with the values from the source files. A *k*{sub}`cat` set with `setKcatForReactions` (Python `set_kcat_for_reactions`) is lost when `assignKcats` (Python `assign_kcats`) runs again. Write a *k*{sub}`cat` that must stay in the model to `data/kcats/custom.tsv`.
 :::
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| A custom *k*{sub}`cat` is not used | the row matches no reaction, or part of an enzyme set | Read `report.sources.custom` of `assignKcats` and correct `rxn` or `enzymes` |
+| A custom *k*{sub}`cat` is not used | the row matches no reaction, or part of an enzyme set | Read `report.sources.custom` (Python: `report["sources"]["custom"]`), an output of `assignKcats` (Python: `assign_kcats`), and correct `rxn` or `enzymes` |
 | A custom row is listed as invalid | the *k*{sub}`cat` is empty, 0, or not a plain number (for example `5,5` with a decimal comma) | Write the *k*{sub}`cat` as a number with a decimal point |
 | Error `loadKcatSource:columns` (Python: `ValueError` with `needs the columns kcat and source`) | the file lacks `kcat`, `source`, or both `rxn` and `enzymes` | Add the columns to the header line |
-| Error `collectKcats:legacyCustomKcats` (Python: `ValueError`) | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` |
-| *K*{sub}`cat` values set by hand are gone | `assignKcats` replaced them | Write them to `data/kcats/custom.tsv` |
+| Error `collectKcats:legacyCustomKcats` (Python: `ValueError`) | the project has the GECKO 3 file `data/customKcats.tsv` and no `data/kcats/custom.tsv` | Run `convertCustomKcats` (Python: `convert_custom_kcats`) |
+| *K*{sub}`cat` values set by hand are gone | `assignKcats` (Python: `assign_kcats`) replaced them | Write them to `data/kcats/custom.tsv` |
 | Error `convertCustomKcats:exists` (Python: `FileExistsError`) | the function does not overwrite the file | Remove the file, or give another `outFile` (Python: `out_file`) |
 | Error `convertCustomKcats:light` (Python: `ValueError`) | the conversion needs the full ecModel | Convert with the full ecModel; the `custom.tsv` written also applies to the light ecModel |
 

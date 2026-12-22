@@ -261,6 +261,7 @@ write_report
 write_to
 zeroFlux
 zero_flux
+max_min_growth
 
 # -- functions and methods of RAVEN, raven-toolbox, cobrapy, the tutorials and the earlier geckopy package --
 Path
@@ -406,3 +407,10 @@ parseRAVENargs
 fillCarbonNum
 evoData
 ecYeastGEM
+ec_stats
+tuned_kcats
+dry_run
+relaxed_uniprot
+growth_before
+growth_after
+final_growth

@@ -31,7 +31,7 @@ The decision pages are in the order of the work.
 | [Set custom *k*{sub}`cat` values](custom-kcats.md) | curated *k*{sub}`cat` values that take precedence over the *k*{sub}`cat` sources |
 | [Set the protein pool](protein-pool.md) | the values of the total protein content, the enzyme fraction $f$ and the saturation factor $\sigma$ |
 | [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) | `sensitivityTuning` or evotune, when the ecModel grows too slowly, and the check of a tuned *k*{sub}`cat` |
-| [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) | the tuning to one maximum growth rate, and the fit of $\sigma$ after it |
+| [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md) | the tuning to one maximum growth rate, and the fit of $\sigma$ after it |
 | [Tune *k*{sub}`cat` values with evotune](evotune.md) | the data and the settings of the tuning against measured growth rates and fluxes |
 | [Compare *k*{sub}`cat` sources](kcat-evidence.md) | the *k*{sub}`cat` of every source file next to the *k*{sub}`cat` of the ecModel and its tuned value, and a *k*{sub}`cat` prediction for a few reactions |
 | [Constrain enzymes with proteomics](proteomics.md) | the integration of measured enzyme concentrations |
@@ -58,9 +58,9 @@ The decision pages are in the order of the work.
 
 :::{admonition} MATLAB and Python
 :class: note
-Task pages show both languages in tabs: GECKO (MATLAB), built on RAVEN, and geckopy (Python), built on cobrapy. Function names differ in case (`camelCase` and `snake_case`), and some differ in the word as well; [MATLAB vs Python](../matlab-vs-python.md) lists the name of each function in both languages, and the [API reference](../api/index.md) lists the signatures.
+The task pages have MATLAB examples for GECKO, which is built on RAVEN, and Python examples for geckopy, which is built on cobrapy. The switch in the header shows one language or both. Function names differ in case (`camelCase` and `snake_case`), and some differ in the word as well; [MATLAB vs Python](../matlab-vs-python.md) lists the name of each function in both languages, and the [API reference](../api/index.md) lists the signatures.
 
-Text outside a MATLAB or Python tab reads the same in both languages. Where it refers to the enzyme data of a model, `ec.kcat` stands for `ecModel.ec.kcat` in MATLAB and `ec_model.ec.kcat` in Python. The field names are identical in both languages except `rxnEnzMat` (Python: `rxn_enz_mat`) and `ec.geckoLight` (Python: `gecko_light`).
+The text of a page is the same for both languages. Where it refers to the enzyme data of a model, `ec.kcat` stands for `ecModel.ec.kcat` in MATLAB and `ec_model.ec.kcat` in Python. The field names are identical in both languages except `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`) and `ec.geckoLight` (Python: `ec.gecko_light`).
 :::
 
 ## See also
