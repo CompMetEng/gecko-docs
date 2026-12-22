@@ -6,7 +6,7 @@ GECKO is available as a MATLAB toolbox and as the Python package geckopy. Both i
 
 A computer running macOS, Windows or Linux, with an internet connection to reach [KEGG](https://www.genome.jp/kegg/), [UniProt](https://www.uniprot.org/), [PubChem](https://pubchem.ncbi.nlm.nih.gov/) and [GitHub](https://github.com/CompMetEng/GECKO/). Data from these sources can also be downloaded or reconstructed manually elsewhere; GECKO functions download them directly.
 
-The starting point is a conventional constraint-based metabolic model, at genome scale or smaller, in SBML format L3V1 FBCv2. The procedure works on any valid model, whether or not it belongs to a model organism.
+The starting point is a conventional constraint-based metabolic model, at genome scale or smaller, in SBML format (L3V1 with FBC version 2) or in YAML format. The procedure works on any valid model, whether or not it belongs to a model organism.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -56,7 +56,7 @@ GECKO 4 is a pre-release. It is installed with `git` or from a ZIP archive of a 
 git clone --depth=1 https://github.com/CompMetEng/GECKO
 ```
 
-The clone is the development version, the `develop` branch; adding `--branch <tag>` selects a release tag. The tags and their ZIP archives are on the [tags page](https://github.com/CompMetEng/GECKO/tags) of the repository; a ZIP archive is extracted to a location with read and write access.
+The clone is the latest release, the `main` branch. `--branch develop` selects the development version, and `--branch <tag>` selects a release tag. The tags and their ZIP archives are on the [tags page](https://github.com/CompMetEng/GECKO/tags) of the repository; a ZIP archive is extracted to a location with read and write access.
 
 The [MATLAB Add-On](https://mathworks.com/help/matlab/matlab_env/get-add-ons.html) (Home → Add-Ons → Get Add-Ons → search "GECKO Toolbox") installs a GitHub release; the latest, v3.2.5, is GECKO 3 (see [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md#staying-on-gecko-3)).
 
@@ -70,16 +70,16 @@ GECKOInstaller.install
 :::{tab-item} 🐍 Python
 :sync: python
 
-The GECKO 4 releases of geckopy and the releases of raven-toolbox that it depends on are pre-releases on PyPI, so `--pre` is required. Without `--pre`, pip installs geckopy 2.0.2, an earlier and unrelated package of the same name:
+The GECKO 4 releases of geckopy are pre-releases on PyPI. The version specifier in the command selects them, together with the matching release of raven-toolbox. Without it, pip installs geckopy 2.0.2, the Python package of GECKO 2:
 
 ```bash
-pip install --pre geckopy
+pip install "geckopy>=4.0.0b1"
 ```
 
-The dependency of geckopy on raven-toolbox names a pre-release, so `--pre` also selects the pre-release of raven-toolbox, which does not need naming separately. A version of geckopy is pinned with `==` and the version number from the [PyPI release history](https://pypi.org/project/geckopy/):
+The option `--pre` is not needed, and it also installs pre-releases of other dependencies, for example numpy and scipy. A version of geckopy is pinned with `==` and the version number from the [PyPI release history](https://pypi.org/project/geckopy/):
 
 ```bash
-pip install --pre geckopy==<version>
+pip install geckopy==<version>
 ```
 
 For the development version, ahead of the latest PyPI release, install the `develop` branch from GitHub instead. The tags pages of [raven-toolbox](https://github.com/CompMetEng/raven-toolbox/tags) and [geckopy](https://github.com/CompMetEng/geckopy/tags) list the releases, and `@<tag>` in place of `@develop` selects one:
@@ -93,7 +93,7 @@ pip install \
 The extra `geckopy[tutorial]` adds matplotlib for the plots of the tutorial.
 
 ```bash
-pip install --pre "geckopy[tutorial]"
+pip install "geckopy[tutorial]>=4.0.0b1"
 ```
 
 geckopy installs the command-line tool `geckopy` with the subcommands `init` (new ecModel project), `upgrade` (GECKO 3 project to the GECKO 4 layout), `brenda-refresh`, `uniprot-download`, `kegg-download` and `adapter` (`adapter show` prints the parameters of a project).
@@ -106,11 +106,13 @@ geckopy installs the command-line tool `geckopy` with the subcommands `init` (ne
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-`GECKOInstaller.install` prints the installed GECKO version, and says when a newer one is available. After the installation of RAVEN, run the checks of RAVEN in MATLAB:
+`GECKOInstaller.install` stops with an error when RAVEN 3 is not on the MATLAB path. Run the checks of RAVEN before the installation of GECKO:
 
 ```matlab
 checkRaven;
 ```
+
+`GECKOInstaller.install` prints the version of a GECKO release. For a clone of the `develop` branch it prints `unknown version`, and `git log -1` shows the commit.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -133,7 +135,7 @@ Upgrading with any install method: run `GECKOInstaller.uninstall` first, regardl
 :sync: python
 
 ```bash
-pip install --upgrade --pre geckopy
+pip install --upgrade "geckopy>=4.0.0b1"
 ```
 :::
 ::::
@@ -149,6 +151,8 @@ A GECKO 3 project is converted to GECKO 4 with the steps of [Upgrade a GECKO 3 p
 ```matlab
 GECKOInstaller.uninstall
 ```
+
+The command removes the GECKO folders from the MATLAB path. Then delete the GECKO folder, or remove the Add-On in the Add-On Manager.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -161,18 +165,20 @@ pip uninstall geckopy raven-toolbox
 
 ## Solver
 
-| Solver | License | Good for |
+| Solver | Licence | Good for |
 |---|---|---|
 | Gurobi | Free academic | Genome-scale models and large ecModels (recommended) |
-| SCIP | Open source | In MATLAB, the open-source solver of RAVEN (`setRavenSolver('scip')`); RAVEN provides a precompiled MEX binary for Windows only, and other systems compile the interface |
-| HiGHS through the optlang scipy interface | Open source | In Python, the solver that needs no licence |
+| HiGHS | Open source | The default of both toolboxes when Gurobi does not work |
+| SCIP | Open source | In MATLAB, an alternative to HiGHS (`setRavenSolver('scip')`) |
 
-MATLAB reaches the solvers through RAVEN, Python through cobrapy.
+MATLAB reaches the solvers through RAVEN, Python through cobrapy. In MATLAB, `checkRaven` stores Gurobi as the solver when it works and HiGHS otherwise, unless another solver that works was stored before. `setRavenSolver('gurobi')` selects Gurobi. In Python, geckopy uses Gurobi when it is installed with a valid licence and HiGHS otherwise. The [RAVEN documentation](inv:raven:std:doc#installation/index) describes the solvers and their installation.
+
+The releases RAVEN 3.0.0b3 and geckopy 4.0.0b3 use GLPK when Gurobi does not work. In Python, `cobra.Configuration().solver = "scipy"` then selects HiGHS. RAVEN 3.0.0b3 does not support HiGHS, and it provides the SCIP interface for Windows only.
 
 :::{admonition} Avoid GLPK
 :class: tip
 
-GLPK, the default solver of RAVEN, is not recommended for GECKO: it solves a genome-scale ecModel many times slower than Gurobi, which lengthens the flux variability analysis and the *k*{sub}`cat` tuning. Configure Gurobi, or in MATLAB SCIP, before working with an ecModel of genome scale.
+GLPK can fail or give wrong results on a genome-scale ecModel. It is also many times slower than Gurobi, which lengthens the flux variability analysis and the *k*{sub}`cat` tuning. The functions for these two tasks give a warning when they run on GLPK.
 :::
 
 ## OpenKineticsPredictor
@@ -187,7 +193,7 @@ GLPK, the default solver of RAVEN, is not recommended for GECKO: it solves a gen
 
 ## Tutorial code
 
-The `full_ecModel` tutorial has the same steps in MATLAB and in Python, with an ecModel for *Saccharomyces cerevisiae*.
+The `full_ecModel` tutorial builds and analyses an ecModel of *Saccharomyces cerevisiae* in both languages. The *k*{sub}`cat` sources and the protein pool differ between the two. In MATLAB, the tutorial uses the default *k*{sub}`cat` preset, calculates $f$ from PAXdb data and fits $\sigma$. In Python, it uses BRENDA and DLKcat values, takes $f$ from `model_adapter.toml` and does not fit $\sigma$.
 
 :::{difference} the `light_ecModel` tutorials start from different models
 In MATLAB, the tutorial builds the light ecModel from Human-GEM. In Python, it builds the light ecModel from a demo model with 5 reactions.
@@ -205,7 +211,7 @@ In `GECKO/tutorials`:
 :::{tab-item} 🐍 Python
 :sync: python
 
-In `geckopy/tutorials`:
+The pip package does not contain the tutorials. They are in the folder `tutorials` of the [geckopy repository](https://github.com/CompMetEng/geckopy/tree/main/tutorials):
 
 - `full_ecModel/protocol.py` covers the full pipeline, from the reconstruction to the analysis of the tutorial ecModel.
 - `light_ecModel/protocol.py` builds a light ecModel from a small 5-reaction demo model (`geckopy/examples/ecTestGEM`) without external data.
