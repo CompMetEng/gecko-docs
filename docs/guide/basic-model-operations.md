@@ -10,7 +10,7 @@ Operations on bounds, the objective and flux distributions that the other guide 
 | `solveLP` | `Model.optimize` | runs FBA, or parsimonious FBA with the argument `1` in MATLAB |
 | `getPfbaEnzymes` | `pfba_enzymes` | minimises the total enzyme usage |
 | `printFluxes` | `Solution.fluxes` | prints the nonzero fluxes |
-| `exportToExcelFormat` | `Series.to_excel` | writes the fluxes to a spreadsheet |
+| `exportToExcelFormat` | `Series.to_excel` | MATLAB writes the model to a spreadsheet, and Python writes the fluxes |
 | `exportModel` | `cobra.io.write_sbml_model` | writes an SBML file |
 
 ## Setup
@@ -187,7 +187,7 @@ Inspect the nonzero fluxes, through the exchange reactions or through all reacti
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The flux of `prot_pool_exchange` is in mg per gDCW and hour:
+Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The flux of `prot_pool_exchange` is in mg/gDCW:
 
 ```matlab
 printFluxes(ecModel, sol.x)
@@ -275,7 +275,7 @@ Name: fluxes, dtype: float64
 
 ## Export results and models
 
-Export the results to a spreadsheet. The file does not contain content from the `ec` structure and helps to find reaction identifiers quickly:
+Export to a spreadsheet, for example to look up reaction identifiers:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -297,7 +297,7 @@ sol.fluxes.to_excel("filename.xlsx")
 ::::
 
 :::{difference} MATLAB writes the model and Python writes the fluxes
-`exportToExcelFormat` writes the reactions, metabolites, compartments and genes of the model, without a flux distribution. geckopy has no dedicated spreadsheet exporter, so the Python example writes the fluxes of the solution.
+`exportToExcelFormat` writes the reactions, metabolites, compartments and genes of the model, without a flux distribution. The sheets `ENZYMES` and `ENZRXNS` hold the enzymes and the enzyme-constrained reactions of `ecModel.ec`. geckopy has no dedicated spreadsheet exporter, so the Python example writes the fluxes of the solution.
 :::
 
 Export the ecModel to an SBML file for use in other constraint-based modelling software:

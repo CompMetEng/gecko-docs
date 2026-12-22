@@ -215,7 +215,7 @@ The tuned *k*{sub}`cat` of `r_0005_EXP_3` is 10 times the EC-tree estimate, whic
 
 ## Predict the *k*{sub}`cat` values of a few reactions with OKP
 
-The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: `true` for the first method of `[kcat_sources.okp] methods`, a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. `false` or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
+The option `okp` submits the enzyme-substrate pairs of the selected reactions to OKP: `true` for the method of `[kcat_sources.okp] method`, a method name or a list of names, or `'all'` for every method that `kcatsFromOKP` (Python `kcats_from_okp`) accepts. `false` or an empty value submits nothing. CatPred and TurNup are not among the methods, because they read whole reactions. The function waits for each job to finish, and submits a new job on every call. A method that fails is reported and the other methods continue; the methods without predictions are listed at the end.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
