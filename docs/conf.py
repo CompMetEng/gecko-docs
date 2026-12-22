@@ -9,6 +9,9 @@ from __future__ import annotations
 
 import sys
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "_ext"))
 
 project = "GECKO"
 copyright = "CompMetEng"
@@ -21,6 +24,7 @@ extensions = [
     # For a Python side that builds on cobrapy: scripts/autolink.py links
     # cobrapy names through this inventory.
     "sphinx.ext.intersphinx",
+    "site_style",  # _ext/site_style.py: tab labels, long names and code lines
     # The GECKO introduction has equations ($$ ... $$): dollarmath below parses
     # them into math nodes and this extension renders them with MathJax.
     "sphinx.ext.mathjax",
@@ -33,6 +37,8 @@ mermaid_height = "auto"
 # Scroll-wheel zoom and drag-to-pan in the page and in the full-screen view
 # (static/mermaid-zoom.js limits the wheel in the page to Ctrl or Cmd).
 mermaid_d3_zoom = True
+# Grey diagrams; custom.css sets the colours of the site.
+mermaid_light_theme = "neutral"
 
 intersphinx_mapping = {"cobra": ("https://cobrapy.readthedocs.io/en/latest/", None)}
 
@@ -130,26 +136,33 @@ html_theme_options = {
             "type": "fontawesome",
         },
     ],
-    "navbar_end": ["theme-switcher", "navbar-icon-links"],
+    "navbar_align": "left",
+    "header_links_before_dropdown": 6,
+    # repositories.html names the two repositories of icon_links in the header.
+    "navbar_end": ["theme-switcher", "repositories"],
+    # The header and both lists stay in view while the page scrolls.
+    "back_to_top_button": False,
     # One footer: the lab and the sibling site. The theme's copyright and
     # Sphinx version lines are left out.
     "footer_start": ["site-footer"],
     "footer_center": [],
     "footer_end": [],
     # The wordmark carries the project name, so there is no navbar logo text.
+    # custom.css shows both in white, because the header is dark in both modes.
     "logo": {
         "image_light": "_static/gecko-logo.png",
         "image_dark": "_static/gecko-logo-white.png",
     },
     "announcement": (
-        "This site documents GECKO <strong>4.0.0b3</strong> "
-        "(MATLAB and Python), a pre-release version. The API may still "
-        "change before the stable 4.0.0 release. The latest stable version is "
-        "GECKO <strong>3.2.5</strong>, installed as a MATLAB Add-On; "
-        '<a href="{upgrade}">upgrade a GECKO 3 project</a>. '
-        '<a href="{release_notes}">Release notes</a>.'
+        "Pre-release GECKO <strong>4.0.0b3</strong>: the API may change before 4.0.0. "
+        "Stable: GECKO <strong>3.2.5</strong>, a MATLAB Add-On. "
+        '<a href="{upgrade}">Upgrade a GECKO 3 project</a> '
+        '<a href="{release_notes}">Release notes</a>'
     ),
 }
+
+# The left column holds the list of pages only; the home page has none.
+html_sidebars = {"index": [], "**": ["sidebar-nav-bs.html"]}
 
 html_context = {
     "default_mode": "auto",
@@ -163,9 +176,6 @@ def setup(app):
     before Sphinx's own file discovery runs; scripts/autolink.py then links
     function names on the guide pages.
     """
-    from pathlib import Path
-    import sys
-
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     import autolink
     import gen_api_pages
