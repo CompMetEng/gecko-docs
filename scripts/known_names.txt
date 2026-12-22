@@ -406,3 +406,10 @@ parseRAVENargs
 fillCarbonNum
 evoData
 ecYeastGEM
+ec_stats
+tuned_kcats
+dry_run
+relaxed_uniprot
+growth_before
+growth_after
+final_growth

@@ -181,13 +181,13 @@ sol = pfba_enzymes(ec_model)
 
 ## Inspect fluxes
 
-Inspect the nonzero fluxes:
+Inspect the nonzero fluxes, through the exchange reactions or through all reactions. The output lists the exchange fluxes of the solution of `getPfbaEnzymes` (Python `pfba_enzymes`) for the ecModel of the `full_ecModel` tutorial, in mmol per gDCW and hour:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The output lists the exchange fluxes of the solution of `getPfbaEnzymes` for the ecModel of the `full_ecModel` tutorial, in mmol per gDCW and hour, and the flux of `prot_pool_exchange` in mg per gDCW and hour:
+Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The flux of `prot_pool_exchange` is in mg per gDCW and hour:
 
 ```matlab
 printFluxes(ecModel, sol.x)
@@ -235,7 +235,7 @@ printFluxes(ecModel, sol.x, false)
 print(sol.fluxes[sol.fluxes != 0])
 ```
 
-Restricted to exchange reactions. The output lists the nonzero exchange fluxes of the solution of `pfba_enzymes` for the ecModel of the `full_ecModel` tutorial, in mmol per gDCW and hour:
+Restricted to exchange reactions, whose output is shown:
 
 ```python
 exchange_ids = [r.id for r in ec_model.exchanges]
@@ -269,6 +269,10 @@ Name: fluxes, dtype: float64
 :::
 ::::
 
+:::{difference} MATLAB also lists `r_2111` (growth) and `prot_pool_exchange`
+`printFluxes` counts every reaction without substrates or without products as an exchange reaction. `ec_model.exchanges` holds the exchange reactions of the extracellular compartment, and the metabolites of `r_2111` and `prot_pool_exchange` are in the cytoplasm.
+:::
+
 ## Export results and models
 
 Export the results to a spreadsheet. The file does not contain content from the `ec` structure and helps to find reaction identifiers quickly:
@@ -284,13 +288,17 @@ exportToExcelFormat(ecModel, 'filename.xlsx');
 :::{tab-item} 🐍 Python
 :sync: python
 
-geckopy has no dedicated spreadsheet exporter; write the solution directly with pandas:
+Write the solution directly with pandas:
 
 ```python
 sol.fluxes.to_excel("filename.xlsx")
 ```
 :::
 ::::
+
+:::{difference} MATLAB writes the model and Python writes the fluxes
+`exportToExcelFormat` writes the reactions, metabolites, compartments and genes of the model, without a flux distribution. geckopy has no dedicated spreadsheet exporter, so the Python example writes the fluxes of the solution.
+:::
 
 Export the ecModel to an SBML file for use in other constraint-based modelling software:
 
@@ -310,19 +318,19 @@ import cobra
 
 cobra.io.write_sbml_model(ec_model, "filename.xml")
 ```
-
-As on [Build an ecModel](first-ecmodel.md#7-save-the-ecmodel), this plain-cobrapy SBML export does not retain the `ec_model.ec` fields, the same caveat as MATLAB's `exportModel`.
 :::
 ::::
+
+As on [Build an ecModel](first-ecmodel.md#7-save-the-ecmodel), the SBML file does not retain the fields of `ecModel.ec` (Python `ec_model.ec`).
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 |---|---|---|
-| Warning `Reactions not present in model, will be ignored` from `setParam` (Python: `KeyError` from `get_by_id`) | no reaction of the ecModel has this identifier; `makeEcModel` adds the suffixes `_REV` and `_EXP_<n>` to split reactions | use the identifier of the ecModel, for example `r_0003_REV` for the reverse direction |
+| Warning `Reactions not present in model, will be ignored` from `setParam` (Python: `KeyError` from `get_by_id`) | no reaction of the ecModel has this identifier; `makeEcModel` (Python: `make_ec_model`) adds the suffixes `_REV` and `_EXP_<n>` to split reactions | use the identifier of the ecModel, for example `r_0003_REV` for the reverse direction |
 | Error `Invalid set of bounds for reaction(s)` from `setParam` (Python: `ValueError` from the bound setter) | the new lower bound is above the upper bound, or the reverse | change the other bound first: to raise both bounds, set the upper bound before the lower bound, and to lower both, the lower bound first (Python: set both at once with `Reaction.bounds = (lb, ub)`) |
 | `sol.stat` is -1 and `sol.x` is empty (Python: `sol.status` is `infeasible`) | the bounds cannot be met together, for example a fixed growth rate above the growth that the protein pool allows | relax the fixed bounds one at a time to find the bound that makes the problem infeasible |
-| Error from `getPfbaEnzymes` that a full ecModel is required (Python: `NotImplementedError`) | the ecModel is light and has no `usage_prot_<id>` reactions | use `solveLP(ecModel, 1)` (Python: `pfba`), or build a full ecModel |
+| Error from `getPfbaEnzymes` that a full ecModel is required (Python: `NotImplementedError` from `pfba_enzymes`) | the ecModel is light and has no `usage_prot_<id>` reactions | use `solveLP(ecModel, 1)` (Python: `pfba`), or build a full ecModel |
 | An ecModel read from an SBML file has no `ec` structure | `exportModel` and `cobra.io.write_sbml_model` do not write the `ec` fields | save the ecModel with `saveEcModel` (Python: `save_ec_model`) as YAML for further GECKO work |
 
 ## See also

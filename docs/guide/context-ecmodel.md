@@ -2,7 +2,7 @@
 
 <!-- run-examples: skip-file -->
 
-A context-specific GEM describes the metabolism of one tissue, cell line or strain. It is made from a generic GEM with a method such as ftINIT (`ftINIT` in RAVEN, `ftinit` in raven-toolbox). `getSubsetEcModel` trims a generic ecModel to the reactions and genes of a context-specific GEM, and `setProtPoolSize` sets the protein pool of the context.
+A context-specific GEM describes the metabolism of one tissue, cell line or strain. It is made from a generic GEM with a method such as ftINIT (`ftINIT` in RAVEN, `ftinit` in raven-toolbox). `getSubsetEcModel` (Python `get_subset_ec_model`) trims a generic ecModel to the reactions and genes of a context-specific GEM, and `setProtPoolSize` (Python `set_prot_pool_size`) sets the protein pool of the context.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -96,7 +96,7 @@ There are two ways to get an ecModel of a context:
 | Order | What it needs | Result |
 | --- | --- | --- |
 | make the context-specific GEM, then build an ecModel from it | the full ecModel workflow per context | each context has its own *k*{sub}`cat` assignment |
-| build one generic ecModel, then trim it with `getSubsetEcModel` | the generic ecModel and the context-specific GEM | all contexts have the *k*{sub}`cat` values of the generic ecModel |
+| build one generic ecModel, then trim it with `getSubsetEcModel` / `get_subset_ec_model` | the generic ecModel and the context-specific GEM | all contexts have the *k*{sub}`cat` values of the generic ecModel |
 
 The second way builds the enzyme data once, which saves time when many contexts are made from one generic model, and gives all contexts the same *k*{sub}`cat` values. The first way fits when a context has its own data to tune the *k*{sub}`cat` values against.
 
@@ -110,7 +110,7 @@ On this way, the context-specific GEM is the GEM of a project, and every step of
 
 ## Trim the generic ecModel
 
-`getSubsetEcModel` removes the genes that the context-specific GEM does not have, with the enzymes and reactions that depend on them, and then the reactions whose identifier (without `_REV` and `_EXP_<n>`) is not in the context-specific GEM. The `usage_prot_*` reactions of the remaining enzymes and `prot_pool_exchange` are kept, with their bounds. Both models must come from the same GEM: a reaction of the context-specific GEM that the ecModel does not have raises an error. The function warns when a `usage_prot_*` reaction of the generic ecModel has an upper bound other than 1000, because enzyme concentrations of the generic model may not apply to the context.
+`getSubsetEcModel` (Python `get_subset_ec_model`) removes the genes that the context-specific GEM does not have, with the enzymes and reactions that depend on them, and then the reactions whose identifier (without `_REV` and `_EXP_<n>`) is not in the context-specific GEM. The `usage_prot_*` reactions of the remaining enzymes and `prot_pool_exchange` are kept, with their bounds. Both models must come from the same GEM: a reaction of the context-specific GEM that the ecModel does not have raises an error. The function warns when a `usage_prot_*` reaction of the generic ecModel has an upper bound other than 1000, because enzyme concentrations of the generic model may not apply to the context.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -135,13 +135,13 @@ set_prot_pool_size(ec_context, p_tot=p_tot_context)
 :::
 ::::
 
-The upper bound of `prot_pool_exchange` is copied from the generic ecModel. Call `setProtPoolSize` with the total protein content of the context when it is different ([Set the protein pool](protein-pool.md)). Without the values `f` and `sigma`, `setProtPoolSize` reads them from the model adapter.
+The upper bound of `prot_pool_exchange` is copied from the generic ecModel. Call `setProtPoolSize` (Python `set_prot_pool_size`) with the total protein content of the context when it is different ([Set the protein pool](protein-pool.md)). Without the values `f` and `sigma`, `setProtPoolSize` (Python `set_prot_pool_size`) reads them from the model adapter.
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| `getSubsetEcModel` raises an error that lists reactions | the context-specific GEM was made from another GEM or another version of it | Make the context-specific GEM from the GEM of the ecModel |
+| `getSubsetEcModel` (Python: `get_subset_ec_model`) raises an error that lists reactions | the context-specific GEM was made from another GEM or another version of it | Make the context-specific GEM from the GEM of the ecModel |
 | Warning that the ecModel is constrained by protein concentrations | the generic ecModel has measured enzyme concentrations as usage bounds | Trim an ecModel without proteomics constraints, and add the proteomics data of the context afterwards ([Constrain enzymes with proteomics](proteomics.md)) |
 
 ## See also

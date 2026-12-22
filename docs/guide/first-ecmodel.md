@@ -115,6 +115,8 @@ GECKO or geckopy must be installed (see [Installation](../installation/index.md)
 
 ## 1. Create a project
 
+The command creates the folder `ecMyModel` with the subfolders `data`, `models` and `output`, and the template `model_adapter.toml`:
+
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
@@ -123,7 +125,7 @@ GECKO or geckopy must be installed (see [Installation](../installation/index.md)
 createGECKOproject('name', 'ecMyModel', 'path', pwd);
 ```
 
-`createGECKOproject` creates the folder `ecMyModel` with the subfolders `code`, `data`, `models` and `output`, and the template `model_adapter.toml`. It then changes the current folder of MATLAB to `ecMyModel`.
+`createGECKOproject` also creates the subfolder `code`. It then changes the current folder of MATLAB to `ecMyModel`.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -132,7 +134,7 @@ createGECKOproject('name', 'ecMyModel', 'path', pwd);
 geckopy init ecMyModel
 ```
 
-`geckopy init` creates the folder `ecMyModel` with the subfolders `data`, `models` and `output`, the template `model_adapter.toml`, and `adapter.py` for organism-specific code. The current folder does not change.
+`geckopy init` also creates `adapter.py` for organism-specific code. The current folder does not change.
 :::
 ::::
 
@@ -193,7 +195,7 @@ ec_model = make_ec_model(model, adapter)
 :::
 ::::
 
-`makeEcModel` downloads the UniProt and KEGG data of the organism into `data/uniprot.tsv` and `data/kegg.tsv` when these files do not exist, with the settings of `[uniprot]` and `[kegg]`. With an empty `kegg.id`, it prints a warning and uses no KEGG data. `uniprot.id` has no default; without it and without `data/uniprot.tsv`, the build raises an error.
+`makeEcModel` (Python `make_ec_model`) downloads the UniProt and KEGG data of the organism into `data/uniprot.tsv` and `data/kegg.tsv` when these files do not exist, with the settings of `[uniprot]` and `[kegg]`. With an empty `kegg.id`, it prints a warning and uses no KEGG data. `uniprot.id` has no default; without it and without `data/uniprot.tsv`, the build raises an error.
 
 The ecModel is a full ecModel: it has one pseudometabolite and one usage reaction per enzyme, and no *k*{sub}`cat` values yet. [Choose the ecModel structure](ecmodel-structure.md) describes the light ecModel, the matching of genes to UniProt and KEGG, and the data of enzyme complexes.
 
@@ -201,7 +203,7 @@ The model adapter holds the values that `model_adapter.toml` had when it was rea
 
 ## 3. Assign *k*{sub}`cat` values
 
-The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first.
+The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first. The output is from the `full_ecModel` tutorial. Its source files in `data/kcats` are current, so `updateKcatSources` (Python `update_kcat_sources`) gathers nothing.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -219,7 +221,7 @@ updateKcatSources(ecModel);
 [ecModel, decisions] = assignKcats(ecModel);
 ```
 
-`updateKcatSources` prints the status of each source file and `assignKcats` the number of reactions that received a *k*{sub}`cat`. In the `full_ecModel` tutorial, the source files in `data/kcats` are current, so `updateKcatSources` gathers nothing:
+`updateKcatSources` prints the status of each source file and `assignKcats` the number of reactions that received a *k*{sub}`cat`:
 
 ```text
          source            status              note
@@ -256,7 +258,7 @@ print(update_kcat_sources(ec_model))
 decisions, report = assign_kcats(ec_model)
 ```
 
-`update_kcat_sources` returns the status of each source file, which the code prints. In the `full_ecModel` tutorial, the source files in `data/kcats` are current, so nothing is gathered:
+`update_kcat_sources` returns the status of each source file, which the code prints:
 
 ```text
           source   status             note
@@ -270,9 +272,9 @@ decisions, report = assign_kcats(ec_model)
 :::
 ::::
 
-The EC numbers come from the annotation of the GEM, and from UniProt and KEGG for the reactions that the GEM does not annotate. `updateKcatSources` makes the *k*{sub}`cat` source files in `data/kcats` that the preset needs and prints a table with the status of each source. The BRENDA files are downloaded the first time they are used. `assignKcats` selects one *k*{sub}`cat` per reaction from the source files, applies the *k*{sub}`cat` values to the model, and writes the decision for each reaction to `output/<model id>_kcatDecisions.tsv`.
+The EC numbers come from the annotation of the GEM, and from UniProt and KEGG for the reactions that the GEM does not annotate. `updateKcatSources` (Python `update_kcat_sources`) makes the *k*{sub}`cat` source files in `data/kcats` that the preset needs and gives a table with the status of each source. The BRENDA files are downloaded the first time they are used. `assignKcats` (Python `assign_kcats`) selects one *k*{sub}`cat` per reaction from the source files, applies the *k*{sub}`cat` values to the model, and writes the decision for each reaction to `output/<model id>_kcatDecisions.tsv`.
 
-The default preset takes *k*{sub}`cat` values from BRENDA measurements of the organism and from the measurements of the same EC number in other organisms. For the reactions that these leave without a *k*{sub}`cat`, it takes the predictions of the OpenKineticsPredictor (OKP) method KinForm-H. OKP is a web service that needs an API key, set as the environment variable `OKP_API_KEY` or in the file `data/okpApiKey.txt` (a key is generated at [predictor.openkinetics.org](https://predictor.openkinetics.org/)). The first call of `updateKcatSources` submits the OKP job and reports the source `okp_kinform_h` as `pending`; a later call fetches the result. Call `updateKcatSources` again until no source is `pending`, then run `assignKcats`. A source file that does not exist is skipped by `assignKcats`, and a reaction without a *k*{sub}`cat` from any source gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat` (`getStandardKcat`, Python: `assign_standard_kcat`).
+The default preset takes *k*{sub}`cat` values from BRENDA measurements of the organism and from the measurements of the same EC number in other organisms. For the reactions that these leave without a *k*{sub}`cat`, it takes the predictions of the OpenKineticsPredictor (OKP) method KinForm-H. OKP is a web service that needs an API key, set as the environment variable `OKP_API_KEY` or in the file `data/okpApiKey.txt` (a key is generated at [predictor.openkinetics.org](https://predictor.openkinetics.org/)). The first call of `updateKcatSources` (Python `update_kcat_sources`) submits the OKP job and reports the source `okp_kinform_h` as `pending`; a later call fetches the result. Call `updateKcatSources` (Python `update_kcat_sources`) again until no source is `pending`, then run `assignKcats` (Python `assign_kcats`). A source file that does not exist is skipped by `assignKcats` (Python `assign_kcats`), and a reaction without a *k*{sub}`cat` from any source gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat` (`getStandardKcat` / `assign_standard_kcat`).
 
 [Choose the *k*{sub}`cat` sources](kcat-sources.md) describes the presets and the treatment of reactions without a *k*{sub}`cat`, and [Set custom *k*{sub}`cat` values](custom-kcats.md) describes curated *k*{sub}`cat` values.
 
@@ -297,11 +299,11 @@ set_prot_pool_size(ec_model)
 :::
 ::::
 
-`setProtPoolSize` sets the upper bound of `prot_pool_exchange` to $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW, with the values of `p_tot`, `f` and `sigma` in `model_adapter.toml`. [Set the protein pool](protein-pool.md) describes how to choose the three values.
+`setProtPoolSize` (Python `set_prot_pool_size`) sets the upper bound of `prot_pool_exchange` to $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW, with the values of `p_tot`, `f` and `sigma` in `model_adapter.toml`. [Set the protein pool](protein-pool.md) describes how to choose the three values.
 
 ## 5. Check the growth rate
 
-The growth rate of the ecModel is compared with `gr_exp`, the growth rate of the organism without a limitation of the nutrient uptake. The uptake of the carbon source is therefore opened (the uptake is a negative flux of the exchange reaction), and the biomass reaction is the objective.
+The growth rate of the ecModel is compared with `gr_exp`, the growth rate of the organism without a limitation of the nutrient uptake. The uptake of the carbon source is therefore opened (the uptake is a negative flux of the exchange reaction), and the biomass reaction is the objective. The output is the growth rate (1/h) in the tutorial. It is below `gr_exp`, 0.41 1/h.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -313,8 +315,6 @@ ecModel = setParam(ecModel, 'obj', params.bioRxn, 1);
 sol = solveLP(ecModel);
 growth = sol.x(strcmp(ecModel.rxns, params.bioRxn))
 ```
-
-The growth rate (1/h) is below `gr_exp`, 0.41 1/h in the tutorial:
 
 ```text
 growth =
@@ -331,8 +331,6 @@ growth = ec_model.slim_optimize()
 print(growth)
 ```
 
-The growth rate (1/h) is below `gr_exp`, 0.41 1/h in the tutorial:
-
 ```text
 0.12263500085686539
 ```
@@ -343,7 +341,7 @@ The growth rate (1/h) is below `gr_exp`, 0.41 1/h in the tutorial:
 
 ## 6. Tune *k*{sub}`cat` values and fit sigma
 
-This step uses `sensitivityTuning`, which needs one growth rate, `gr_exp`. With measured growth rates of several conditions or measured exchange fluxes, use evotune in place of this step ([Tune *k*{sub}`cat` values with evotune](evotune.md)), without `sigmaFitter`. When the growth rate is lower than `gr_exp`, `sensitivityTuning` raises the *k*{sub}`cat` values that limit growth; when the model already reaches `gr_exp`, it changes no *k*{sub}`cat`. Each step multiplies a *k*{sub}`cat` by 10, so the growth rate after tuning is often above `gr_exp`. A *k*{sub}`cat` tuning only raises *k*{sub}`cat` values, so when the growth rate is above `gr_exp`, `sigmaFitter` lowers the saturation factor $\sigma$ until the growth rate matches `gr_exp`, and sets the protein pool with that value.
+This step uses `sensitivityTuning` (Python `sensitivity_tuning`), which needs one growth rate, `gr_exp`. With measured growth rates of several conditions or measured exchange fluxes, use evotune in place of this step ([Tune *k*{sub}`cat` values with evotune](evotune.md)), without `sigmaFitter` (Python `fit_sigma`). When the growth rate is lower than `gr_exp`, `sensitivityTuning` (Python `sensitivity_tuning`) raises the *k*{sub}`cat` values that limit growth; when the model already reaches `gr_exp`, it changes no *k*{sub}`cat`. Each step multiplies a *k*{sub}`cat` by 10, so the growth rate after tuning is often above `gr_exp`. A *k*{sub}`cat` tuning only raises *k*{sub}`cat` values, so when the growth rate is above `gr_exp`, `sigmaFitter` (Python `fit_sigma`) lowers the saturation factor $\sigma$ until the growth rate matches `gr_exp`, and sets the protein pool with that value.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -374,7 +372,7 @@ if ec_model.slim_optimize() > params.gr_exp:
 :::
 ::::
 
-`sensitivityTuning` selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
+`sensitivityTuning` (Python `sensitivity_tuning`) selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` (Python `tuned_kcats`) lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
 
 ## 7. Save the ecModel
 
@@ -405,8 +403,8 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md): select another preset and compare presets before they are applied.
 - [Set custom *k*{sub}`cat` values](custom-kcats.md): give reactions curated *k*{sub}`cat` values from the literature or from measurements.
 - [Set the protein pool](protein-pool.md): calculate $f$ from proteomics data and set the protein pool of a condition.
-- [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): choose between `sensitivityTuning` and evotune, and check the tuned *k*{sub}`cat` values.
-- [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md): the options of the tuning of step 6.
+- [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): choose between `sensitivityTuning` (Python `sensitivity_tuning`) and evotune, and check the tuned *k*{sub}`cat` values.
+- [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md): the options of the tuning of step 6.
 - [Tune *k*{sub}`cat` values with evotune](evotune.md): fit *k*{sub}`cat` values to growth rates and exchange fluxes of one or more conditions.
 - [Constrain enzymes with proteomics](proteomics.md): limit each measured enzyme to its measured concentration.
 - [Relax proteomics constraints](relaxing-proteomics.md): loosen the proteomics constraints that prevent the measured growth rate.
@@ -417,16 +415,16 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| `makeEcModel` stops with an error that names `params.enzyme_comp` | `enzyme_comp` names no compartment of the GEM | Set `enzyme_comp` to a compartment name of the GEM, for example `cytoplasm` |
-| `noUniprot` lists most genes of the GEM | the gene identifiers of the UniProt data do not match those of the GEM | Set `[uniprot]` as described in [Choose the ecModel structure](ecmodel-structure.md), delete `data/uniprot.tsv` and make the ecModel again |
-| `updateKcatSources` reports the source `okp_kinform_h` as `failed`, with "No OpenKineticsPredictor API key found" | no OKP API key is set | Set `OKP_API_KEY` or write the key in `data/okpApiKey.txt`, then call `updateKcatSources` again |
-| `updateKcatSources` reports a source as `pending` | the OKP job is still running | Call `updateKcatSources` again later |
-| The growth rate does not change when the lower bound of `c_source` is changed | `makeEcModel` reverses a reaction with a negative lower bound and an upper bound of 0, so uptake through that exchange reaction is a positive flux in the ecModel | Set the upper bound of the exchange reaction |
-| `sensitivityTuning` warns that the growth rate does not increase | the bound of an uptake reaction limits growth | Check the bounds of the uptake reactions |
+| `makeEcModel` (Python: `make_ec_model`) stops with an error that names `params.enzyme_comp` | `enzyme_comp` names no compartment of the GEM | Set `enzyme_comp` to a compartment name of the GEM, for example `cytoplasm` |
+| `noUniprot` lists most genes of the GEM (Python: the warning of `make_ec_model` counts most genes of the GEM) | the gene identifiers of the UniProt data do not match those of the GEM | Set `[uniprot]` as described in [Choose the ecModel structure](ecmodel-structure.md), delete `data/uniprot.tsv` and make the ecModel again |
+| `updateKcatSources` (Python: `update_kcat_sources`) reports the source `okp_kinform_h` as `failed`, with "No OpenKineticsPredictor API key found" | no OKP API key is set | Set `OKP_API_KEY` or write the key in `data/okpApiKey.txt`, then call `updateKcatSources` (Python: `update_kcat_sources`) again |
+| `updateKcatSources` (Python: `update_kcat_sources`) reports a source as `pending` | the OKP job is still running | Call `updateKcatSources` (Python: `update_kcat_sources`) again later |
+| The growth rate does not change when the lower bound of `c_source` is changed | `makeEcModel` (Python: `make_ec_model`) reverses a reaction with a negative lower bound and an upper bound of 0, so uptake through that exchange reaction is a positive flux in the ecModel | Set the upper bound of the exchange reaction |
+| `sensitivityTuning` (Python: `sensitivity_tuning`) warns that the growth rate does not increase | the bound of an uptake reaction limits growth | Check the bounds of the uptake reactions |
 
 ## See also
 
 - [Introduction to ecModels](introduction.md): the enzyme constraint and the protein pool.
 - [Files in the data folder](data-folder-files.md): the files that the steps write in `data`.
-- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, stages and presets of `assignKcats`.
+- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, stages and presets of `assignKcats` (Python `assign_kcats`).
 - [API reference](../api/index.md): the signatures of the functions in both toolboxes.

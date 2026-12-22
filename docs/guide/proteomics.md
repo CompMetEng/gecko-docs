@@ -100,19 +100,19 @@ flowchart TB
 
 ## Setup
 
-A full ecModel with *k*{sub}`cat` values and a protein pool (see [Build an ecModel](first-ecmodel.md)), in the variable `ecModel` (MATLAB) or `ec_model` (Python), and the files `data/proteomics.tsv` and `data/fluxData.tsv` of the project. In MATLAB, the model adapter of the project is the default adapter, and `params = ModelAdapterManager.getDefault().getParameters();` holds its parameters; in Python, `params = ec_model.adapter.params` holds them. The objective is the biomass reaction, maximised: `ecModel = setParam(ecModel, 'obj', params.bioRxn, 1);` in MATLAB, and `ec_model.objective = params.bio_rxn` with `ec_model.objective_direction = "max"` in Python (see [Basic model operations](basic-model-operations.md)). The examples use the `proteomics.tsv` of the tutorial, which has one condition of three replicates, and select the first condition in both files.
+A full ecModel with *k*{sub}`cat` values and a protein pool (see [Build an ecModel](first-ecmodel.md)), in the variable `ecModel` (Python `ec_model`), and the files `data/proteomics.tsv` and `data/fluxData.tsv` of the project. In MATLAB, the model adapter of the project is the default adapter, and `params = ModelAdapterManager.getDefault().getParameters();` holds its parameters; in Python, `params = ec_model.adapter.params` holds them. The objective is the biomass reaction, maximised: `ecModel = setParam(ecModel, 'obj', params.bioRxn, 1);` in MATLAB, and `ec_model.objective = params.bio_rxn` with `ec_model.objective_direction = "max"` in Python (see [Basic model operations](basic-model-operations.md)). The examples use the `proteomics.tsv` of the tutorial, which has one condition of three replicates, and select the first condition in both files.
 
 ## Choose the options
 
 | Choice | Options | Criteria |
 | --- | --- | --- |
-| Complexes | level with `levelComplexConcs`, or keep each subunit as measured | Level when the subunits of a complex are measured at different amounts. |
+| Complexes | level with `levelComplexConcs` / `level_complex_concs`, or keep each subunit as measured | Level when the subunits of a complex are measured at different amounts. |
 | Unmeasured isozymes | no bound (default), a bound at the detection limit, or a bound of 0 | A protein that is missing from the data can be absent or below the detection limit. |
-| f | the value in `model_adapter.toml`, or `calculateFfactor` on the proteomics of the condition | f from the same proteomics data describes the same proteome as the concentrations. |
+| f | the value in `model_adapter.toml`, or `calculateFfactor` / `calculate_f_factor` on the proteomics of the condition | f from the same proteomics data describes the same proteome as the concentrations. |
 | Exchange fluxes | `'loose'`, or a percentage around the measured value | A percentage forces a flux through each reaction. |
 | Growth rate | `'max'` or `'min'` | `'max'` suits growth as objective; `'min'` suits the minimal protein pool usage as objective. |
 
-A complex that is bounded subunit by subunit carries no more flux than its least abundant subunit allows. Levelling uses the subunit copies in `ec.rxnEnzMat`, which come from the complex data (`applyComplexData`); without complex data, every subunit counts as one copy.
+A complex that is bounded subunit by subunit carries no more flux than its least abundant subunit allows. Levelling uses the subunit copies in `ec.rxnEnzMat` (Python `ec.rxn_enz_mat`), which come from the complex data (`applyComplexData` / `apply_complex_data`); without complex data, every subunit counts as one copy.
 
 An unmeasured isozyme without a bound can carry the flux of a measured one. A bound of 0 treats the protein as absent; a bound at the detection limit treats it as present at a low amount.
 
@@ -120,11 +120,11 @@ The f in `model_adapter.toml` is often calculated from PaxDB data, or is the def
 
 `'loose'` bounds each exchange reaction between 0 and the measured value. With a percentage, an error in the fluxes or in the enzyme data can make the ecModel infeasible. `'max'` sets the measured growth rate as upper bound and `'min'` as lower bound (see [Analyse an ecModel](analysis.md) for the objectives).
 
-Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth, which `flexibilizeEnzConcs` and `relaxProteomicsGreedy` need (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
+Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) needs such a solution, and so does `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
 
 ## Prepare the data files
 
-`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
+`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
 
 `data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Experimental data](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 11 columns (the first six and the last one) of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
 
@@ -133,11 +133,11 @@ Condition	Ptot	grRate	glucose (r_1714)	CO2 (r_1672)	oxygen (r_1992)	ethanol (r_1
 Std	0.4228	0.1	-1.1	2.7	-2.5	1.00E-05
 ```
 
-The `proteomics.tsv` of the same tutorial has one condition with three replicates, so the examples below load it with `loadProtData(3)` (Python: `[3]`). Two conditions of three replicates each are loaded with `loadProtData([3, 3])` (Python: `[3, 3]`), which raises `loadProtData:replicateMismatch` on the file of the tutorial. See [Files in the data folder](data-folder-files.md) for the other files of the project.
+The `proteomics.tsv` of the same tutorial has one condition with three replicates, so the examples below load it with `loadProtData(3)` (Python `load_prot_data(..., [3])`). Two conditions of three replicates each are loaded with `loadProtData([3, 3])` (Python `load_prot_data(..., [3, 3])`), which raises `loadProtData:replicateMismatch` (Python: `ValueError`) on the file of the tutorial. See [Files in the data folder](data-folder-files.md) for the other files of the project.
 
 ## Load the proteomics data
 
-`loadProtData` takes the number of replicates of each condition, in the order of the columns. It returns one column per condition. With the default settings, it filters each condition in this order:
+`loadProtData` (Python `load_prot_data`) takes the number of replicates of each condition, in the order of the columns. It returns one column per condition. With the default settings, it filters each condition in this order:
 
 | MATLAB | Python | Default | Effect |
 | --- | --- | --- | --- |
@@ -149,9 +149,9 @@ The `proteomics.tsv` of the same tutorial has one condition with three replicate
 | `filterData` | `filter_data` | true | false skips the filters above and returns the mean of the replicates |
 | `zerosAsMeasured` | `zeros_as_measured` | false | whether a 0 is a measurement |
 
-A protein that is removed is NaN for that condition, and its enzyme draws from the protein pool without a bound of its own. By default a 0 is read as not measured, because proteomics reports a protein below the detection limit as 0 or as missing. With `zerosAsMeasured` true, a 0 counts as a measured replicate, and a protein measured as 0 in every replicate keeps the concentration 0. `constrainEnzConcs` then sets the usage bound of its enzyme to 0, which removes every flux through the enzyme. Set it to true when a 0 means that the protein is absent, for example in a deletion strain.
+A protein that is removed is NaN for that condition, and its enzyme draws from the protein pool without a bound of its own. By default a 0 is read as not measured, because proteomics reports a protein below the detection limit as 0 or as missing. With `zerosAsMeasured` (Python `zeros_as_measured`) true, a 0 counts as a measured replicate, and a protein measured as 0 in every replicate keeps the concentration 0. `constrainEnzConcs` (Python `constrain_enz_concs`) then sets the usage bound of its enzyme to 0, which removes every flux through the enzyme. Set it to true when a 0 means that the protein is absent, for example in a deletion strain.
 
-`fillEnzConcs` writes the concentrations of one condition to `ec.concs` and sets every other enzyme to NaN. The condition index starts at 1 in MATLAB and at 0 in Python.
+`fillEnzConcs` (Python `fill_enz_concs`) writes the concentrations of one condition to `ec.concs` and sets every other enzyme to NaN. The condition index starts at 1 in MATLAB and at 0 in Python.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -179,7 +179,7 @@ fill_enz_concs(ec_model, prot_data, data_col=0)
 
 ## Level the concentrations of complexes
 
-`levelComplexConcs` runs after `fillEnzConcs` and before `constrainEnzConcs`. It groups the enzymes of the reactions with several subunits into complexes (`getComplexFamilies`), converts the concentrations to molar amounts with `ec.mw`, and writes the median over the measured subunits, per copy, back to every subunit of the complex, multiplied by its copies. The option `statistic` selects `'median'` or `'mean'`. Two enzyme sets are one complex when they share at least `minShared` (default 2) subunits and at least the fraction `minOverlap` (default 0.5) of the subunits of the larger set; isozyme variants of a complex and the same complex on several reactions are then one complex. One shared protein, such as cytochrome c, thioredoxin or the E3 subunit of the 2-oxo-acid dehydrogenases, does not join two complexes. The option `families` takes the output of `getComplexFamilies` (Python: `complex_families`), for a grouping with other values of `minShared` and `minOverlap` (Python: `min_shared`, `min_overlap`). With `fillMissing` true (default), an unmeasured subunit of a complex receives the concentration of the complex. A subunit in two complexes belongs to the complex whose enzyme sets catalyse more reactions. A subunit in three or more complexes, in two complexes of equal weight, or that also catalyses a reaction alone keeps its measured value, and a subunit measured as 0 stays 0.
+`levelComplexConcs` (Python `level_complex_concs`) runs after `fillEnzConcs` (Python `fill_enz_concs`) and before `constrainEnzConcs` (Python `constrain_enz_concs`). It groups the enzymes of the reactions with several subunits into complexes (`getComplexFamilies` / `complex_families`), converts the concentrations to molar amounts with `ec.mw`, and writes the median over the measured subunits, per copy, back to every subunit of the complex, multiplied by its copies. The option `statistic` selects `'median'` or `'mean'`. Two enzyme sets are one complex when they share at least `minShared` (Python `min_shared`), by default 2, subunits and at least the fraction `minOverlap` (Python `min_overlap`), by default 0.5, of the subunits of the larger set; isozyme variants of a complex and the same complex on several reactions are then one complex. One shared protein, such as cytochrome c, thioredoxin or the E3 subunit of the 2-oxo-acid dehydrogenases, does not join two complexes. The option `families` takes the output of `getComplexFamilies` (Python: `complex_families`), for a grouping with other values of these two limits. With `fillMissing` (Python `fill_missing`) true (default), an unmeasured subunit of a complex receives the concentration of the complex. A subunit in two complexes belongs to the complex whose enzyme sets catalyse more reactions. A subunit in three or more complexes, in two complexes of equal weight, or that also catalyses a reaction alone keeps its measured value, and a subunit measured as 0 stays 0.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -189,8 +189,6 @@ fill_enz_concs(ec_model, prot_data, data_col=0)
 [ecModel, levelResult] = levelComplexConcs(ecModel);
 levelResult
 ```
-
-The number of subunits in each field of `levelResult` in the `full_ecModel` tutorial:
 
 ```text
 levelResult =
@@ -202,7 +200,7 @@ levelResult =
      skipped: {51x1 cell}
 ```
 
-`levelResult` has the fields `adjusted` (measured subunits that received the concentration of the complex), `added` (unmeasured subunits that received it), `shared` (subunits kept as measured) and `skipped` (complexes without a measured subunit).
+`levelResult` is a structure with one field for each list.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -215,21 +213,21 @@ print(len(level_result.adjusted), len(level_result.added),
       len(level_result.shared), len(level_result.skipped))
 ```
 
-The number of subunits in `adjusted`, `added`, `shared` and `skipped`, in this order, in the `full_ecModel` tutorial:
-
 ```text
 65 49 25 51
 ```
 
-`level_complex_concs` changes `ec_model.ec.concs` and returns a `LevelComplexResult` with the attributes `adjusted`, `added`, `shared` and `skipped`.
+`level_complex_concs` changes `ec_model.ec.concs` and returns a `LevelComplexResult` with one attribute for each list.
 :::
 ::::
+
+The output is from the `full_ecModel` tutorial. It gives the number of entries in each list of the result: `adjusted` (measured subunits that received the concentration of the complex), `added` (unmeasured subunits that received it), `shared` (subunits kept as measured) and `skipped` (complexes without a measured subunit), in this order.
 
 An ecModel with levelled complexes is relaxed per complex (see [Relax proteomics constraints](relaxing-proteomics.md)).
 
 ## Apply the concentrations as bounds
 
-`constrainEnzConcs` sets the upper bound of the `usage_prot_<id>` reaction of each enzyme with a concentration to that concentration, and the upper bound of each enzyme with NaN to 1000. Every usage reaction draws from the protein pool, also when it has a measured bound.
+`constrainEnzConcs` (Python `constrain_enz_concs`) sets the upper bound of the `usage_prot_<id>` reaction of each enzyme with a concentration to that concentration, and the upper bound of each enzyme with NaN to 1000. Every usage reaction draws from the protein pool, also when it has a measured bound.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -254,7 +252,7 @@ The option `removeConstraints` (Python: `remove_constraints`) resets all usage b
 
 ## Limit unmeasured isozymes
 
-A reaction can have a measured isozyme and an unmeasured one. The unmeasured isozyme then draws from the protein pool without a bound, and the ecModel can use it in place of the measured one. `getIsozymeCoverage` lists these reactions and does not change the ecModel. `zeroUnmeasuredIsozymes` runs after `constrainEnzConcs`, calls `getIsozymeCoverage`, and lowers the usage bound of the enzymes of the unmeasured isozymes. The method `'zero'` (default) sets the bound to 0; `'detectionLimit'` (Python: `"detection_limit"`) sets it to `limit` in mg/gDCW, by default the smallest concentration above 0 in `ec.concs`. An enzyme that also catalyses a reaction without a measured isozyme is not changed. `ec.concs` is not changed, and no other GECKO function calls `zeroUnmeasuredIsozymes`.
+A reaction can have a measured isozyme and an unmeasured one. The unmeasured isozyme then draws from the protein pool without a bound, and the ecModel can use it in place of the measured one. `getIsozymeCoverage` (Python `get_isozyme_coverage`) lists these reactions and does not change the ecModel. `zeroUnmeasuredIsozymes` (Python `zero_unmeasured_isozymes`) runs after `constrainEnzConcs` (Python `constrain_enz_concs`), calls `getIsozymeCoverage` (Python `get_isozyme_coverage`), and lowers the usage bound of the enzymes of the unmeasured isozymes. The method `'zero'` (default) sets the bound to 0; `'detectionLimit'` (Python: `"detection_limit"`) sets it to `limit` in mg/gDCW, by default the smallest concentration above 0 in `ec.concs`. An enzyme that also catalyses a reaction without a measured isozyme is not changed. `ec.concs` is not changed, and no other GECKO function calls `zeroUnmeasuredIsozymes` (Python `zero_unmeasured_isozymes`). The examples print the first five rows of `coverage` and of `changed` in the `full_ecModel` tutorial:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -266,8 +264,6 @@ A reaction can have a measured isozyme and an unmeasured one. The unmeasured iso
 head(coverage, 5)
 head(changed, 5)
 ```
-
-The first five rows of `coverage` and of `changed` in the `full_ecModel` tutorial:
 
 ```text
          rxn          nEntries    nMeasured    nUnmeasured    measuredEnzymes    unmeasuredEnzymes    sharedEnzymes
@@ -298,8 +294,6 @@ print(coverage.head())
 print(changed.head())
 ```
 
-The first five rows of `coverage` and of `changed` in the `full_ecModel` tutorial:
-
 ```text
           rxn  n_entries  n_measured  n_unmeasured  measured_enzymes unmeasured_enzymes shared_enzymes
 0      r_0018          3           2             1  [P53090, P47039]           [P10356]             []
@@ -321,7 +315,7 @@ The first five rows of `coverage` and of `changed` in the `full_ecModel` tutoria
 
 ## Set the protein pool for the condition
 
-The upper bound of the protein pool exchange is $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW (see [Set the protein pool](protein-pool.md)). Use the Ptot of the condition from `fluxData.tsv`. `calculateFfactor` divides the summed concentrations of the enzymes of the ecModel by the summed concentrations of all proteins in the data. It uses the proteins that `loadProtData` kept, so the filters change f. To calculate f over all measured proteins of one condition, load the data without filters and select the column of the condition. With several columns, `calculateFfactor` averages each protein over the columns in which it is measured. Sigma is read from `model_adapter.toml` when it is not given.
+The upper bound of the protein pool exchange is $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW (see [Set the protein pool](protein-pool.md)). Use the Ptot of the condition from `fluxData.tsv`. `calculateFfactor` (Python `calculate_f_factor`) divides the summed concentrations of the enzymes of the ecModel by the summed concentrations of all proteins in the data. It uses the proteins that `loadProtData` (Python `load_prot_data`) kept, so the filters change f. To calculate f over all measured proteins of one condition, load the data without filters and select the column of the condition. With several columns, each protein is averaged over the columns in which it is measured. Sigma is read from `model_adapter.toml` when it is not given. The examples print the *f* of the first condition in the `full_ecModel` tutorial:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -334,8 +328,6 @@ protAll.abundances = protAll.abundances(:, 1);
 f = calculateFfactor(ecModel, 'protData', protAll)
 ecModel = setProtPoolSize(ecModel, 'Ptot', fluxData.Ptot(1), 'f', f);
 ```
-
-The *f* of the first condition in the `full_ecModel` tutorial:
 
 ```text
 f =
@@ -362,7 +354,7 @@ print(f)
 set_prot_pool_size(ec_model, p_tot=float(flux_data.p_tot[0]), f=f)
 ```
 
-The *f* of the first condition in the `full_ecModel` tutorial, and the upper bound of `prot_pool_exchange` (mg/gDCW) that `set_prot_pool_size` returns:
+The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set_prot_pool_size` returns:
 
 ```text
 0.5331538851120664
@@ -373,7 +365,7 @@ The *f* of the first condition in the `full_ecModel` tutorial, and the upper bou
 
 ## Constrain the exchange fluxes and the growth rate
 
-`constrainFluxData` sets the bounds of the carbon source uptake reaction of `model_adapter.toml` (`c_source`) to 0, then sets the growth rate and the exchange fluxes of the condition. The condition is an index (from 1 in MATLAB, from 0 in Python) or a name from the first column of `fluxData.tsv`. The proteomics column and the flux condition are selected separately; select the same experiment in both.
+`constrainFluxData` (Python `apply_flux_data_constraints`) sets the bounds of the carbon source uptake reaction of `model_adapter.toml` (`c_source`) to 0, then sets the growth rate and the exchange fluxes of the condition. The condition is an index (from 1 in MATLAB, from 0 in Python) or a name from the first column of `fluxData.tsv`. The proteomics column and the flux condition are selected separately; select the same experiment in both.
 
 - With `'loose'`, a negative flux becomes the lower bound with an upper bound of 0, and a positive flux becomes the upper bound with a lower bound of 0. A flux of 0 blocks the reaction.
 - With a percentage `p`, the bounds are the measured value × (1 ± p/200); 10 gives 95 % and 105 % of the measured value.
@@ -391,8 +383,6 @@ ecModel = constrainFluxData(ecModel, 'fluxData', fluxData, 'condition', 1, ...
 sol = solveLP(ecModel);
 fprintf('Growth rate: %g /h, measured: %g /h\n', sol.f, fluxData.grRate(1))
 ```
-
-In the `full_ecModel` tutorial, the enzyme concentrations limit growth far below the measured growth rate:
 
 ```text
 Growth rate: 0.000546413 /h, measured: 0.1 /h
@@ -412,13 +402,13 @@ growth = ec_model.slim_optimize()
 print(f"Growth rate: {growth:g} /h, measured: {flux_data.gr_rate[0]:g} /h")
 ```
 
-In the `full_ecModel` tutorial, the enzyme concentrations limit growth far below the measured growth rate:
-
 ```text
 Growth rate: 0.000546413 /h, measured: 0.1 /h
 ```
 :::
 ::::
+
+In the `full_ecModel` tutorial, the enzyme concentrations limit growth far below the measured growth rate.
 
 With `'max'`, the growth rate cannot exceed the measured one. A growth rate below it means that the enzyme concentrations, the *k*{sub}`cat` values, the protein pool or the exchange fluxes limit growth. [Relax proteomics constraints](relaxing-proteomics.md) raises the limiting enzyme bounds and shows how to find which of these limits growth.
 
@@ -428,14 +418,14 @@ With `'max'`, the growth rate cannot exceed the measured one. A growth rate belo
 | --- | --- | --- |
 | `loadProtData:replicateMismatch` (Python: `ValueError` from `load_prot_data`) | the replicate numbers do not add up to the number of replicate columns of `proteomics.tsv` | Correct `replPerCond` (Python: `repl_per_cond`) or the header of the file |
 | `fillEnzConcs:negativeAbundance` (Python: `ValueError` from `fill_enz_concs`) | an enzyme of the ecModel has a negative concentration in the selected condition | Correct `proteomics.tsv` |
-| `IndexError` from `fill_enz_concs` | `data_col` is outside the conditions of `prot_data`; it counts from 0 | Use a column index from 0 to the number of conditions minus 1 |
-| `calculateFfactor` returns 0 (Python: with a warning) | the identifiers in `proteomics.tsv` do not match `ec.enzymes` | Use UniProt identifiers in `proteomics.tsv`, as in `ec.enzymes` |
+| Python: `IndexError` from `fill_enz_concs` | `data_col` is outside the conditions of `prot_data`; it counts from 0 | Use a column index from 0 to the number of conditions minus 1 |
+| `calculateFfactor` (Python: `calculate_f_factor`) returns 0, in Python with a warning | the identifiers in `proteomics.tsv` do not match `ec.enzymes` | Use UniProt identifiers in `proteomics.tsv`, as in `ec.enzymes` |
 | A protein with a replicate of 0 is missing or has a higher mean than expected | a 0 is read as not measured | Set `zerosAsMeasured` (Python: `zeros_as_measured`) to true if the 0 is a measurement |
-| The ecModel is infeasible or grows much slower after `constrainEnzConcs` or `zeroUnmeasuredIsozymes` | enzymes with a bound of 0: measured zeros, or isozymes set to 0 | Load with `zerosAsMeasured` false, use `'detectionLimit'`, or relax with `relaxProteomicsGreedy` |
-| A complex is still limited by one subunit after levelling | the subunit is in three or more complexes, in two complexes of equal weight, or catalyses a reaction alone, and keeps its measured value | Check the field `shared` of the result of `levelComplexConcs` |
+| The ecModel is infeasible or grows much slower after `constrainEnzConcs` (Python: `constrain_enz_concs`) or `zeroUnmeasuredIsozymes` (Python: `zero_unmeasured_isozymes`) | enzymes with a bound of 0: measured zeros, or isozymes set to 0 | Load with `zerosAsMeasured` (Python: `zeros_as_measured`) false, use `'detectionLimit'` (Python: `"detection_limit"`), or relax with `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) |
+| A complex is still limited by one subunit after levelling | the subunit is in three or more complexes, in two complexes of equal weight, or catalyses a reaction alone, and keeps its measured value | Check the list `shared` of the result of `levelComplexConcs` (Python: `level_complex_concs`) |
 | `constrainFluxData:missingReaction` (Python: `ValueError`) | a reaction identifier in the header of `fluxData.tsv` is not in the ecModel | Correct the header to `<metabolite> (<reaction id>)` |
-| `ValueError` from `constrain_enz_concs` | the ecModel is a light ecModel, or `ec.concs` has a negative value | Use a full ecModel; correct the proteomics data |
-| `updateProtPool` raises an error | `updateProtPool` is deprecated and does not accept an ecModel in which measured enzymes draw from the protein pool | Use `setProtPoolSize` with the Ptot and f of the condition |
+| Python: `ValueError` from `constrain_enz_concs` | the ecModel is a light ecModel, or `ec.concs` has a negative value | Use a full ecModel; correct the proteomics data |
+| MATLAB: `updateProtPool` raises an error | `updateProtPool` is deprecated and does not accept an ecModel in which measured enzymes draw from the protein pool | Use `setProtPoolSize` with the Ptot and f of the condition |
 
 ## See also
 

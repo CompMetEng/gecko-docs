@@ -1,6 +1,6 @@
 # Find engineering targets
 
-Flux scanning with enforced objective function (FSEOF) finds the reactions whose flux changes with the production of a compound. `ecFSEOF` returns reaction and gene targets for the production of a compound by an ecModel, each with a suggested action: over-express, knock down or knock out.
+Flux scanning with enforced objective function (FSEOF) finds the reactions whose flux changes with the production of a compound. `ecFSEOF` (Python `ec_fseof`) returns reaction and gene targets for the production of a compound by an ecModel, each with a suggested action: over-express, knock down or knock out.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -103,7 +103,7 @@ cs_rxn = "r_1714"
 
 ## Target selection
 
-`ecFSEOF` first finds the production at maximum growth and the maximum production. It then fixes the production reaction at `nSteps` (Python: `n_steps`, default 16) evenly spaced values from the first to 90 % of the second. At each value it maximises growth and then minimises the total flux. A reaction is a target when the absolute Pearson correlation between its absolute flux and the enforced production is at least `corrThreshold` (Python: `correlation_threshold`, default 0.9). The scan covers the reactions with a gene rule, except those that use the standard enzyme ([Choose the *k*{sub}`cat` sources](kcat-sources.md)). The `usage_prot_*` reactions take part in the scan and are left out of the result.
+`ecFSEOF` (Python `ec_fseof`) first finds the production at maximum growth and the maximum production. It then fixes the production reaction at `nSteps` (Python `n_steps`) evenly spaced values (default 16) from the first to 90 % of the second. At each value it maximises growth and then minimises the total flux. A reaction is a target when the absolute Pearson correlation between its absolute flux and the enforced production is at least `corrThreshold` (Python `correlation_threshold`), by default 0.9. The scan covers the reactions with a gene rule, except those that use the standard enzyme ([Choose the *k*{sub}`cat` sources](kcat-sources.md)). The `usage_prot_*` reactions take part in the scan and are left out of the result.
 
 Each target reaction gets an action from the slope of its absolute flux:
 
@@ -145,7 +145,7 @@ ans =
     {'YDR454C'}    {'GUK1' }    {[0.6004]}    {'OE'}    {'essential'}
 ```
 
-`rxnTargets` and `transportTargets` list the target reactions with identifier, name, slope, gene rule and equation, ordered by the product of slope and correlation; they have no action column. `geneTargets` has one row per gene of the target reactions: gene, short name, mean slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project. The function warns when the lower bound of `csRxn` is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
+`rxnTargets` and `transportTargets` list the target reactions with identifier, name, slope, gene rule and equation; they have no action column. The columns of `geneTargets` are gene, short name, mean slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -169,9 +169,11 @@ result.gene_targets.head(8)
 7  YDR454C   GUK1  0.600435     OE    essential        r_0330
 ```
 
-`result.targets` is one DataFrame with the reaction targets first and the transport targets after them (column `transport`), each group ordered by `score`, the product of the absolute slope and the absolute correlation. The column `target_type` holds the action of each reaction. `result.gene_targets` has one row per gene of the target reactions, with the columns `gene`, `name`, `slope` (mean absolute slope), `action`, `essentiality` and `reactions`, ordered by slope. `result.scan` holds the fluxes at each step. `ec_fseof` writes no files; `result.targets.to_csv(...)` writes the table. The biomass reaction is read from `ec_model.adapter`, or from the argument `bio_rxn`. When `cs_rxn` is given, the function logs a warning when the lower bound of `cs_rxn` is below the uptake at maximum growth.
+`result.targets` is one DataFrame with the reaction targets first and the transport targets after them (column `transport`), each group ordered by the column `score`. The column `target_type` holds the action of each reaction. `result.gene_targets` has the columns `gene`, `name`, `slope` (mean absolute slope), `action`, `essentiality` and `reactions`. `result.scan` holds the fluxes at each step. `ec_fseof` writes no files; `result.targets.to_csv(...)` writes the table. The biomass reaction is read from `ec_model.adapter`, or from the argument `bio_rxn`. The argument `cs_rxn` can be left out; the check of the uptake is then not made.
 :::
 ::::
+
+The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
 
 ## Troubleshooting
 
