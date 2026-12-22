@@ -331,7 +331,7 @@ mapped_samples = map_rxns_to_conv(ec_model, model, samples).mapped_flux
 
 The method first computes the flux range of every reaction, which takes two linear problems per reaction. The sampler then stops when the estimated number of independent samples reaches the requested number, or after `maxTime` (Python `max_time`) seconds, by default 3600. In the second case it returns the samples drawn so far, with a warning.
 
-Check the convergence before the samples are used. `'crhmc'` runs four chains and returns the largest split R-hat over the reactions in `info.rhatMax`, where `info` is the third output of `randomSampling` (Python `result.info.rhat_max`). For the other methods, run several chains with different seeds and compare them, for example with the R-hat statistic. [Random sampling](inv:raven:std:doc#guide/sampling) describes the methods, their options and the check.
+Check the convergence before the samples are used. `'crhmc'` runs four chains and returns the largest split R-hat over the reactions in `info.rhatMax` (Python `result.info.rhat_max`). In MATLAB, `info` is the third output of `randomSampling`. For the other methods, run several chains with different seeds and compare them, for example with the R-hat statistic. [Random sampling](inv:raven:std:doc#guide/sampling) describes the methods, their options and the check.
 
 ## Map fluxes to the conventional GEM
 
