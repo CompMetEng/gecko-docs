@@ -264,5 +264,5 @@ geckopy repairs an entry `enzymes: !!omap` without items and a value in double q
 
 - [Constrain enzymes with proteomics](proteomics.md), where the values of `concs` come from.
 - [Choose the ecModel structure](ecmodel-structure.md) and [Choose the *k*{sub}`cat` sources](kcat-sources.md), where `ec-rxns` and `ec-enzymes` are populated.
-- [Project format 4](../gecko4-project-format.md), for the ecModel format and the project folder.
+- [Project folder and data files](data-folder-files.md), for the project folder.
 - [API reference](../api/index.md), for the read and write functions.

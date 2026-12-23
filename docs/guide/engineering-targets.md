@@ -119,7 +119,7 @@ When the production at maximum growth is not below 90 % of the maximum productio
 
 ## Run the scan
 
-The output is the first eight gene targets. The order of genes with the same slope, such as `ENO1` and `GPM1`, depends on the solver, and the Python output shows these two rows as `...`:
+The output is the first eight gene targets. The MATLAB output is from one run with Gurobi and is [not checked automatically](index.md#executed-examples). The order of genes with the same slope, such as `ENO1` and `GPM1`, depends on the solver, and the Python output shows these two rows as `...`:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

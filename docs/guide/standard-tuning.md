@@ -90,7 +90,7 @@ The examples need an ecModel with assigned *k*{sub}`cat` values (`assignKcats`, 
 
 ## Run sensitivityTuning
 
-`sensitivityTuning` reads the target growth rate and the biomass reaction from the model adapter, and sets growth as the objective. The protein pool must already be set (`setProtPoolSize`, see [Set the protein pool](protein-pool.md)), and the uptake of the carbon source unconstrained.
+`sensitivityTuning` reads the target growth rate and the biomass reaction from the model adapter, and sets growth as the objective. The protein pool must already be set (`setProtPoolSize`, see [Set the protein pool](protein-pool.md)), and the uptake of the carbon source unconstrained. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

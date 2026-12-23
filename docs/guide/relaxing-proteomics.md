@@ -90,7 +90,7 @@ flowchart TB
 
 An ecModel with concentrations applied as bounds and the exchange fluxes of the same condition, as made in [Constrain enzymes with proteomics](proteomics.md), in the variable `ecModel` (Python `ec_model`), with `fluxData` (Python `flux_data`) and `params` of that page. `relaxEnzConcs` (Python `relax_enz_concs`) also accepts an ecModel without a solution. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) start from a solution of the ecModel, so for these two the ecModel must be feasible: apply the growth rate with `'max'`, and use `relaxEnzConcs` (Python `relax_enz_concs`) when the ecModel is still infeasible.
 
-The output is from the `full_ecModel` tutorial of GECKO with yeast-GEM 9.2.0 and Gurobi. The ecModel has the concentrations of the first condition, with levelled complexes and with the detection limit as bound of the unmeasured isozymes.
+The output is from the `full_ecModel` tutorial of GECKO with yeast-GEM 9.2.0 and Gurobi, and is [not checked automatically](index.md#executed-examples). The ecModel has the concentrations of the first condition, with levelled complexes and with the detection limit as bound of the unmeasured isozymes.
 
 ## Find a target that the metabolic network reaches
 

@@ -96,7 +96,7 @@ The project folder has a `model_adapter.toml` (see [Build an ecModel](first-ecmo
 - `kegg.id`, `kegg.gene_id`: the KEGG organism and field that give `data/kegg.tsv`.
 - `complex.taxonomic_id`: the taxonomy identifier for the Complex Portal.
 
-The data files are described in [Files in the data folder](data-folder-files.md).
+The data files are described in [Project folder and data files](data-folder-files.md).
 
 ## Full or light ecModel
 
@@ -128,7 +128,7 @@ The tutorial script `tutorials/full_ecModel/code/plotlightVSfull.m` of GECKO bui
 
 ## Build the ecModel
 
-The example builds a full and a light ecModel. The output is the number of reactions of the full and of the light ecModel of the `full_ecModel` tutorial:
+The example builds a full and a light ecModel. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples). It is the number of reactions of the full and of the light ecModel of the `full_ecModel` tutorial:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

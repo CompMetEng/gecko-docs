@@ -90,7 +90,7 @@ flowchart TB
 
 ## Setup
 
-The examples use the model adapter parameters `params`, the ecModel, the conventional GEM that the ecModel was made from, and for some sections the flux data of `data/fluxData.tsv` ([Files in the data folder](data-folder-files.md)):
+The examples use the model adapter parameters `params`, the ecModel, the conventional GEM that the ecModel was made from, and for some sections the flux data of `data/fluxData.tsv` ([Project folder and data files](data-folder-files.md)):
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -224,7 +224,7 @@ If `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux, the
 
 `ecFVA` (Python `ec_fva`) groups the reactions of the ecModel by identifier without the suffixes `_REV` and `_EXP_<n>`: the isozyme copies and the reverse copy of a reaction form one group. For each group it minimises and maximises the combined flux, which takes two linear problems per group, the enzyme usage reactions and `prot_pool_exchange` included. The result has the reaction order of the conventional GEM and leaves out the enzyme usage reactions; for those, run a plain FVA on the ecModel (`getAllowedBounds` in RAVEN, `cobra.flux_analysis.flux_variability_analysis` in Python). The objective of the model is not used: each reaction varies within the bounds of the model, so set the bounds that define the condition (growth rate, uptake rates) on all models first. A conventional GEM that does not match the ecModel raises an error after all problems are solved.
 
-The example gives the conventional GEM and the ecModel the same exchange constraints from `fluxData` (Python `flux_data`), the output of `loadFluxData` (Python `load_flux_data`), and compares the ranges. The output is the median range of the fluxes (in mmol per gDCW and hour) of the conventional GEM and of the ecModel for the first condition of the `full_ecModel` tutorial:
+The example gives the conventional GEM and the ecModel the same exchange constraints from `fluxData` (Python `flux_data`), the output of `loadFluxData` (Python `load_flux_data`), and compares the ranges. The output is the median range of the fluxes (in mmol per gDCW and hour) of the conventional GEM and of the ecModel for the first condition of the `full_ecModel` tutorial. It is from one run with Gurobi and is [not checked automatically](index.md#executed-examples):
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -278,7 +278,7 @@ GEM        0.842736
 dtype: float64
 ```
 
-`ec_fva` returns a DataFrame indexed by the reaction identifiers of the conventional GEM, with the columns `min_flux` and `max_flux`. The option `n_proc` sets the number of worker processes (default `cobra.Configuration().processes`). With the solver GLPK, `ec_fva` is slow on a genome-scale ecModel; a commercial solver (`ec_model.solver = "gurobi"`, with a licence) or more worker processes shorten the run.
+`ec_fva` returns a DataFrame indexed by the reaction identifiers of the conventional GEM, with the columns `min_flux` and `max_flux`. The option `n_proc` sets the number of worker processes (default `cobra.Configuration().processes`). With the solver GLPK, `ec_fva` is slow on a genome-scale ecModel: the examples of this page without the sampling take about 21 minutes. A commercial solver (`ec_model.solver = "gurobi"`, with a licence) or more worker processes shorten the run.
 :::
 ::::
 
@@ -370,6 +370,7 @@ mapped.mapped_flux, mapped.enz_usage_flux, mapped.usage_enz
 | `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux | the model has these reactions in the reverse direction and was not loaded with `loadEcModel` (Python: `load_ec_model`) | Run `upgradeEcModel` (Python: `upgrade_ec_model`) |
 | `mapRxnsToConv` (Python `map_rxns_to_conv`) or `ecFVA` (Python `ec_fva`) raises an error that reactions of the conventional GEM are missing from the ecModel | the conventional GEM differs from the GEM that the ecModel was made from | Pass the GEM that `makeEcModel` (Python `make_ec_model`) started from |
 | The `ecFVA` (Python: `ec_fva`) ranges of the ecModel reach 1000 for many reactions | the bounds of the condition are missing, so the default bounds limit the fluxes | Set the growth rate and the uptake rates before `ecFVA` (Python: `ec_fva`) |
+| In MATLAB, `ecFVA` returns `NaN` for part of the reactions of the ecModel | the solver is GLPK, which does not solve every linear problem of the ecModel | Select Gurobi with `setRavenSolver('gurobi')` |
 | Independent sampling chains give different flux distributions | the chains have not converged | With `'crhmc'`, raise `maxTime` (Python: `max_time`) or combine runs with different seeds. With `'achr'` or `'chrr'`, use `'crhmc'` |
 
 ## See also

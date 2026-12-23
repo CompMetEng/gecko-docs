@@ -140,7 +140,7 @@ $P_{tot}$ and $f$ are measured properties of the cell; set them from data when d
 
 ## Set the pool from the adapter
 
-Each of $P_{tot}$, $f$ and $\sigma$ that is not given is read from the model adapter. The examples print the upper bound of `prot_pool_exchange` (mg/gDCW) after each of two calls. The first call uses the adapter values of the `full_ecModel` tutorial, and the second uses the given values for $P_{tot}$ and $f$.
+Each of $P_{tot}$, $f$ and $\sigma$ that is not given is read from the model adapter. The examples print the upper bound of `prot_pool_exchange` (mg/gDCW) after each of two calls. The first call uses the adapter values of the `full_ecModel` tutorial, and the second uses the given values for $P_{tot}$ and $f$. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -261,7 +261,7 @@ The function returns 0 when no measured protein is an enzyme of the ecModel, in 
 
 ## Use the protein content of a condition
 
-`data/fluxData.tsv` has one row per condition, with the total protein content in the column `Ptot` (g/gDCW), the growth rate and the exchange fluxes. The file is described in [Experimental data](experimental-data.md) and [Files in the data folder](data-folder-files.md). To set the pool for one condition, give its $P_{tot}$. The examples use the first condition of the tutorial and print the upper bound of `prot_pool_exchange` (mg/gDCW):
+`data/fluxData.tsv` has one row per condition, with the total protein content in the column `Ptot` (g/gDCW), the growth rate and the exchange fluxes. [Project folder and data files](data-folder-files.md#columns-of-the-flux-files) describes its columns. To set the pool for one condition, give its $P_{tot}$. The examples use the first condition of the tutorial and print the upper bound of `prot_pool_exchange` (mg/gDCW):
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

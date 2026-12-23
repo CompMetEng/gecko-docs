@@ -20,15 +20,18 @@ gecko-docs/
 ├── scripts/
 │   ├── project.yml          # names, paths and categories of this site, read by the scripts
 │   ├── curated_pairs.yml    # hand-curated name pairs the generator can't match automatically
+│   ├── former_names.yml     # names of GECKO 3 that changed
 │   ├── known_names.txt      # names the name checker accepts that are not functions
 │   └── *.py                 # copies of docs-site/scripts: API generator, linker, name and site checks
 └── docs/
     ├── conf.py              # Sphinx configuration
     ├── index.md             # Landing page
-    ├── migrate.md, gecko3-to-gecko4.md, gecko-to-geckopy.md
+    ├── migrate.md, gecko3-to-gecko4.md, gecko3-upgrade-project.md, gecko-to-geckopy.md
+    ├── gecko4-kcat-assignment.md  # sources, stages, presets and ec.source
     ├── references.md        # Citations
     ├── installation/index.md
-    ├── guide/               # Introduction, Getting started, and the task pages
+    ├── guide/               # the task pages, the project files and the parameters
+    ├── data/                # the project that the executed examples load
     ├── _static/             # stylesheet, logos, favicon
     └── api/                 # index.md is hand-written; matlab/ and python/ are generated (not checked in)
 ```

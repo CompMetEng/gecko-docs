@@ -15,7 +15,7 @@
 
 ## Setup
 
-The printed output comes from the ecModel of the `full_ecModel` tutorial project of GECKO (yeast-GEM), built once in MATLAB and once in Python. The examples need an ecModel with assigned *k*{sub}`cat` values and source files in `data/kcats` (see [Choose the *k*{sub}`cat` sources](kcat-sources.md)), in the variable `ecModel` (Python `ec_model`). The sources are read as they are: a source file that is outdated is not gathered again. The OKP predictions need an API key (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)) and use the daily prediction quota of the key.
+The printed output comes from the ecModel of the `full_ecModel` tutorial project of GECKO (yeast-GEM), built once in MATLAB and once in Python, and is [not checked automatically](index.md#executed-examples). The examples need an ecModel with assigned *k*{sub}`cat` values and source files in `data/kcats` (see [Choose the *k*{sub}`cat` sources](kcat-sources.md)), in the variable `ecModel` (Python `ec_model`). The sources are read as they are: a source file that is outdated is not gathered again. The OKP predictions need an API key (see [Choose the *k*{sub}`cat` sources](kcat-sources.md#prepare-the-inputs)) and use the daily prediction quota of the key.
 
 ## Select the reactions
 
