@@ -1,4 +1,4 @@
-# Analyse an ecModel
+# Objectives, flux ranges and sampling
 
 An ecModel has the structure of a conventional GEM, so functions for a conventional GEM accept it. GECKO adds functions that take the enzyme constraints into account and map the results to the reactions of the conventional GEM. The analyses below set an objective, compute flux ranges or samples, and map the results to the conventional GEM for comparison.
 
@@ -378,7 +378,7 @@ mapped.mapped_flux, mapped.enz_usage_flux, mapped.usage_enz
 - [Enzyme usage and bottlenecks](enzyme-usage.md): the enzymes that a solution uses and the enzymes that limit the objective.
 - [Find engineering targets](engineering-targets.md): flux scanning with `ecFSEOF` (Python `ec_fseof`) for the production of a compound.
 - [Make a context-specific ecModel](context-ecmodel.md): trim a generic ecModel to a tissue, cell line or strain.
-- [Basic model operations](basic-model-operations.md): bounds, objectives and flux inspection.
+- [Load and simulate an ecModel](basic-model-operations.md): bounds, objectives and flux inspection.
 - [Constrain enzymes with proteomics](proteomics.md): the flux data file and the proteomics-constrained ecModel.
 - [Set the protein pool](protein-pool.md): the upper bound of `prot_pool_exchange`.
 - [API reference](../api/index.md): the signature of each function in the table.

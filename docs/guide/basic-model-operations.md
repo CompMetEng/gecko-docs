@@ -1,6 +1,6 @@
-# Basic model operations
+# Load and simulate an ecModel
 
-Operations on bounds, the objective and flux distributions that the other guide pages assume. They work on conventional GEMs and ecModels in both languages: RAVEN toolbox functions in MATLAB, cobrapy idioms in Python. At the end of the page a bound is changed, a flux distribution is computed and inspected, and the ecModel is exported.
+Load an ecModel, also one that somebody else built, change its bounds and its objective, compute and inspect a flux distribution, and export the ecModel. The other pages of the guide assume these operations. They work on conventional GEMs and ecModels in both languages, with functions of RAVEN in MATLAB and of cobrapy in Python.
 
 ## Functions
 
@@ -15,7 +15,7 @@ Operations on bounds, the objective and flux distributions that the other guide 
 
 ## Setup
 
-The examples use the ecModel of the `full_ecModel` tutorial (`ecModel` in MATLAB, `ec_model` in Python) and, for the objective, the model adapter parameters `params`. The project folder is `ecMyModel`:
+The examples use the ecModel of the `full_ecModel` tutorial (`ecModel` in MATLAB, `ec_model` in Python) and, for the objective, the model adapter parameters `params`. The project folder is `ecMyModel`. An ecModel in another project folder is loaded in the same way: the tutorial project [`tutorials/full_ecModel`](https://github.com/CompMetEng/GECKO/tree/main/tutorials/full_ecModel) of the GECKO repository has the ecModel in `models/ecYeastGEM.yml`, and `loadEcModel('ecYeastGEM.yml')` (Python `load_ec_model("ecYeastGEM.yml", adapter)`) loads it.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -338,5 +338,5 @@ As on [Build an ecModel](first-ecmodel.md#7-save-the-ecmodel), the SBML file doe
 ## See also
 
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md)
-- [Analyse an ecModel](analysis.md)
+- [Objectives, flux ranges and sampling](analysis.md)
 - [Enzyme usage and bottlenecks](enzyme-usage.md)

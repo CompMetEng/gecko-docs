@@ -1,4 +1,4 @@
-# Introduction to ecModels
+# What is an ecModel?
 
 <!-- docs-site: concept-page -->
 
@@ -84,6 +84,6 @@ Most measured *k*{sub}`cat` values are in vitro values, and predicted *k*{sub}`c
 
 ## See also
 
-- [Build an ecModel](first-ecmodel.md): the steps from a conventional GEM to an ecModel with the default settings.
-- [Installation](../installation/index.md): install GECKO or geckopy.
+- [Build an ecModel with the default settings](first-ecmodel.md): the steps from a conventional GEM to an ecModel with the default settings.
+- [Install and upgrade](../installation/index.md): install GECKO or geckopy.
 - [Citations](../references.md): the publications of GECKO and of the methods it uses.

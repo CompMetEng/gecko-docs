@@ -1,4 +1,4 @@
-# Installation
+# Install and upgrade
 
 GECKO is available as a MATLAB toolbox and as the Python package geckopy. Both implement the same procedure and reconstruct, simulate and analyse the same ecModels (see [GECKO and geckopy](../gecko-to-geckopy.md)). GECKO 4 and geckopy 4 are pre-releases.
 
@@ -215,3 +215,10 @@ The pip package does not contain the tutorials. They are in the folder `tutorial
 ::::
 
 The ecModels that the tutorials generate are for use within the tutorials; they may need additional curation before other use.
+
+```{toctree}
+:hidden:
+
+../gecko3-to-gecko4
+../gecko3-upgrade-project
+```

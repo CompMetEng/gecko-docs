@@ -384,7 +384,7 @@ The usage reactions must have a lower bound of 0. MATLAB raises an error when a 
 
 ## See also
 
-- [Analyse an ecModel](analysis.md): objectives, flux variability and the other analyses of the flux distribution.
+- [Objectives, flux ranges and sampling](analysis.md): objectives, flux variability and the other analyses of the flux distribution.
 - [Constrain enzymes with proteomics](proteomics.md): the measured concentrations that give the enzymes their own bounds.
 - [Relax proteomics constraints](relaxing-proteomics.md): the functions that raise the bounds of the enzymes that limit growth.
 - [API reference](../api/index.md): the signature of each function in the table.

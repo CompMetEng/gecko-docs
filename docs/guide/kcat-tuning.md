@@ -93,7 +93,7 @@ The examples need an ecModel with assigned *k*{sub}`cat` values (`assignKcats`, 
 
 ## Signs that the model needs a *k*{sub}`cat` tuning
 
-Maximise growth with flux balance analysis (FBA), with the uptake of the carbon source unconstrained (see [Basic model operations](basic-model-operations.md)). If the growth rate is far below the maximum growth rate of the organism (`gR_exp` in the model adapter, Python `gr_exp`), the enzyme constraints are too tight. Before *k*{sub}`cat` values are changed, check the two other causes of a low growth rate:
+Maximise growth with flux balance analysis (FBA), with the uptake of the carbon source unconstrained (see [Load and simulate an ecModel](basic-model-operations.md)). If the growth rate is far below the maximum growth rate of the organism (`gR_exp` in the model adapter, Python `gr_exp`), the enzyme constraints are too tight. Before *k*{sub}`cat` values are changed, check the two other causes of a low growth rate:
 
 - The conventional GEM, with the same exchange bounds, reaches the maximum growth rate. If it does not, the stoichiometry or the bounds of the GEM limit growth, and the GEM is corrected first.
 - Ptot, f and sigma of the protein pool are realistic for the organism (see [Set the protein pool](protein-pool.md)).
@@ -248,5 +248,5 @@ r_0079	P38972	5.3357625	custom	specific activity 2.15 umol/min/mg, MW 148905 g/m
 - [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) and [Tune *k*{sub}`cat` values with evotune](evotune.md), the two tunings.
 - [Set the protein pool](protein-pool.md), Ptot, f, sigma and `sigmaFitter`.
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md) and [Set custom *k*{sub}`cat` values](custom-kcats.md), where the *k*{sub}`cat` values before tuning come from.
-- [Basic model operations](basic-model-operations.md), bounds, objectives and FBA.
+- [Load and simulate an ecModel](basic-model-operations.md), bounds, objectives and FBA.
 - [API reference](../api/index.md), every function in both toolboxes.

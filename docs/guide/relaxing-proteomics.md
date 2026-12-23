@@ -405,7 +405,7 @@ With the measured growth rate of 0.1 per hour as target, no method reaches the t
 
 ## Check the *k*{sub}`cat` values of the relaxed enzymes
 
-A *k*{sub}`cat` that is too low makes an enzyme limit growth, and the relaxation then raises the bound of that enzyme. `kcatEvidence` (Python `kcat_evidence`) lists, for the reactions of the relaxed enzymes, the *k*{sub}`cat` of the ecModel next to the *k*{sub}`cat` of every source file (see [Compare *k*{sub}`cat` sources](kcat-evidence.md)):
+A *k*{sub}`cat` that is too low makes an enzyme limit growth, and the relaxation then raises the bound of that enzyme. `kcatEvidence` (Python `kcat_evidence`) lists, for the reactions of the relaxed enzymes, the *k*{sub}`cat` of the ecModel next to the *k*{sub}`cat` of every source file (see [Look up the *k*{sub}`cat` of a reaction](kcat-evidence.md)):
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -477,4 +477,4 @@ A *k*{sub}`cat` that is lower than the values of the other sources can be replac
 - [Constrain enzymes with proteomics](proteomics.md), where the bounds come from.
 - [Enzyme usage and bottlenecks](enzyme-usage.md), to find the enzymes that limit growth without changing the bounds.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md), for an enzyme whose *k*{sub}`cat` is too low.
-- [Compare *k*{sub}`cat` sources](kcat-evidence.md), the *k*{sub}`cat` values of every source for the reactions of the relaxed enzymes.
+- [Look up the *k*{sub}`cat` of a reaction](kcat-evidence.md), the *k*{sub}`cat` values of every source for the reactions of the relaxed enzymes.

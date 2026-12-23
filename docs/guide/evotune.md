@@ -89,7 +89,7 @@ flowchart TB
 
 | MATLAB | Python | Note |
 | --- | --- | --- |
-| `loadEvotuneData` | `load_experiment_data` | reads the three data files (see [Experimental data](experimental-data.md)); the tuning functions call it when no data are given |
+| `loadEvotuneData` | `load_experiment_data` | reads the three data files (see [Compare an ecModel with measured conditions](experimental-data.md)); the tuning functions call it when no data are given |
 | `screenKcatLeverage` | `screen_kcat_leverage` | ranks the *k*{sub}`cat` values by their effect on the fit, without tuning |
 | `selectTunableMask` | `select_tunable_mask` | selects the top *k*{sub}`cat` values of the screen for the search |
 | `reviewKcatAssignment` | `review_assignment` | flags *k*{sub}`cat` assignments that may be wrong, independent of the data |
@@ -105,7 +105,7 @@ flowchart TB
 
 ## Prepare the data files
 
-`loadEvotuneData` (Python `load_experiment_data`) reads three tab-separated files from `<project>/data/`. A missing file is skipped. [Experimental data](experimental-data.md) describes the files and their scoring in full.
+`loadEvotuneData` (Python `load_experiment_data`) reads three tab-separated files from `<project>/data/`. A missing file is skipped. [Compare an ecModel with measured conditions](experimental-data.md) describes the files and their scoring in full.
 
 | File | Contents |
 | --- | --- |

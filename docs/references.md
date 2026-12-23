@@ -1,3 +1,7 @@
+---
+orphan: true
+---
+
 # Citations
 
 ## Citing the software

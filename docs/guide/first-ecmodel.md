@@ -1,4 +1,4 @@
-# Build an ecModel
+# Build an ecModel with the default settings
 
 <!-- run-examples: skip-file -->
 
@@ -111,7 +111,7 @@ flowchart TB
 
 ## Setup
 
-GECKO or geckopy must be installed (see [Installation](../installation/index.md)). The steps need an internet connection: the UniProt data of the organism, the BRENDA files and the SMILES of the metabolites are downloaded the first time they are used. The starting GEM is a curated model in SBML or YAML format.
+GECKO or geckopy must be installed (see [Install and upgrade](../installation/index.md)). The steps need an internet connection: the UniProt data of the organism, the BRENDA files and the SMILES of the metabolites are downloaded the first time they are used. The starting GEM is a curated model in SBML or YAML format.
 
 The default *k*{sub}`cat` preset takes predictions from the OpenKineticsPredictor (OKP), a web service that needs an API key. Generate a key at [predictor.openkinetics.org](https://predictor.openkinetics.org/), and set it as the environment variable `OKP_API_KEY` or write it in the file `data/okpApiKey.txt` of the project. Without a key, step 3 reports the source `okp_kinform_h` as `failed` and the later steps still run; a reaction for which the BRENDA data give no *k*{sub}`cat` then gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat`.
 
@@ -166,7 +166,7 @@ id = "sce"
 gene_id = "kegg"
 ```
 
-`[uniprot]` selects the UniProt data whose gene identifiers match those of the GEM, and `enzyme_comp` is the name of a compartment of the GEM. [Model adapter parameters](model-adapter-parameters.md) describes each parameter, and [Find the UniProt and KEGG parameters](ecmodel-structure.md#find-the-uniprot-and-kegg-parameters) describes how to find the values of an organism.
+`[uniprot]` selects the UniProt data whose gene identifiers match those of the GEM, and `enzyme_comp` is the name of a compartment of the GEM. [Parameters of model_adapter.toml](model-adapter-parameters.md) describes each parameter, and [Find the UniProt and KEGG parameters](ecmodel-structure.md#find-the-uniprot-and-kegg-parameters) describes how to find the values of an organism.
 
 ## 2. Make the ecModel
 
@@ -341,7 +341,7 @@ print(growth)
 :::
 ::::
 
-[Basic model operations](basic-model-operations.md) describes bounds, objectives and the inspection of a solution.
+[Load and simulate an ecModel](basic-model-operations.md) describes bounds, objectives and the inspection of a solution.
 
 ## 6. Tune *k*{sub}`cat` values and fit sigma
 
@@ -376,7 +376,7 @@ if ec_model.slim_optimize() > params.gr_exp:
 :::
 ::::
 
-`sensitivityTuning` (Python `sensitivity_tuning`) selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` (Python `tuned_kcats`) lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
+`sensitivityTuning` (Python `sensitivity_tuning`) selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` (Python `tuned_kcats`) lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
 
 `sigmaFitter` (Python `fit_sigma`) sets the protein pool of the ecModel and does not write the fitted $\sigma$ to `model_adapter.toml`. A later call of `setProtPoolSize` (Python `set_prot_pool_size`) without `sigma` sets the pool with the value of the file again. Give the fitted $\sigma$ in such a call.
 
@@ -412,11 +412,11 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 - [Set custom *k*{sub}`cat` values](custom-kcats.md): give reactions curated *k*{sub}`cat` values from the literature or from measurements.
 - [Set the protein pool](protein-pool.md): calculate $f$ from proteomics data and set the protein pool of a condition.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): choose between `sensitivityTuning` (Python `sensitivity_tuning`) and evotune, and check the tuned *k*{sub}`cat` values.
-- [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md): the options of the tuning of step 6.
+- [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md): the options of the tuning of step 6.
 - [Tune *k*{sub}`cat` values with evotune](evotune.md): fit *k*{sub}`cat` values to growth rates and exchange fluxes of one or more conditions.
 - [Constrain enzymes with proteomics](proteomics.md): limit each measured enzyme to its measured concentration.
 - [Relax proteomics constraints](relaxing-proteomics.md): loosen the proteomics constraints that prevent the measured growth rate.
-- [Analyse an ecModel](analysis.md): simulate with other objectives, calculate flux ranges and sample solutions.
+- [Objectives, flux ranges and sampling](analysis.md): simulate with other objectives, calculate flux ranges and sample solutions.
 - [Enzyme usage and bottlenecks](enzyme-usage.md): report which enzymes a solution uses and which limit the objective.
 
 ## Troubleshooting
@@ -432,7 +432,7 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 
 ## See also
 
-- [Introduction to ecModels](introduction.md): the enzyme constraint and the protein pool.
+- [What is an ecModel?](introduction.md): the enzyme constraint and the protein pool.
 - [Project folder and data files](data-folder-files.md): the files that the steps write in `data`.
-- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, stages and presets of `assignKcats` (Python `assign_kcats`).
+- [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md): the sources, stages and presets of `assignKcats` (Python `assign_kcats`).
 - [API reference](../api/index.md): the signatures of the functions in both toolboxes.

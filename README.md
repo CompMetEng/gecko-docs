@@ -26,7 +26,8 @@ gecko-docs/
 └── docs/
     ├── conf.py              # Sphinx configuration
     ├── index.md             # Landing page
-    ├── migrate.md, gecko3-to-gecko4.md, gecko3-upgrade-project.md, gecko-to-geckopy.md
+    ├── gecko3-to-gecko4.md, gecko3-upgrade-project.md, gecko-to-geckopy.md
+    ├── release-notes/       # the changelogs of both toolboxes, linked in the footer
     ├── gecko4-kcat-assignment.md  # sources, stages, presets and ec.source
     ├── references.md        # Citations
     ├── installation/index.md
