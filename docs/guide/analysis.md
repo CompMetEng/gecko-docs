@@ -380,4 +380,4 @@ mapped.mapped_flux, mapped.enz_usage_flux, mapped.usage_enz
 - [Basic model operations](basic-model-operations.md): bounds, objectives and flux inspection.
 - [Constrain enzymes with proteomics](proteomics.md): the flux data file and the proteomics-constrained ecModel.
 - [Set the protein pool](protein-pool.md): the upper bound of `prot_pool_exchange`.
-- [API reference](../api/index.md) and [MATLAB vs Python](../matlab-vs-python.md): the signature of each function in the table.
+- [API reference](../api/index.md): the signature of each function in the table.

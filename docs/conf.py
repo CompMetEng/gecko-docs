@@ -26,12 +26,18 @@ extensions = [
     "sphinx.ext.intersphinx",
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
     "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
+    "redirects",  # _ext/redirects.py: the former address of a page that was moved
     # The GECKO introduction has equations ($$ ... $$): dollarmath below parses
     # them into math nodes and this extension renders them with MathJax.
     "sphinx.ext.mathjax",
     # The workflow diagrams of the guide are Mermaid flowcharts.
     "sphinxcontrib.mermaid",
 ]
+
+# Former page: the page that has its content now.
+redirects = {
+    "matlab-vs-python": "find-a-function",
+}
 
 # Diagram height follows the content (the default of 500 px would shrink a tall flowchart).
 mermaid_height = "auto"
@@ -86,6 +92,9 @@ exclude_patterns = [
 
 # External links that reject crawlers go here, each with the reason.
 linkcheck_ignore: list[str] = [
+    # The API pages link every function to its source file. The generator takes the
+    # files from the submodules, so the weekly check does not request them.
+    r"https://github\.com/CompMetEng/[\w-]+/blob/",
     # These sites answer the link checker with 403 but open in a browser.
     r"https://doi\.org/10\.1128/spectrum\.01705-23",  # ASM journals
     r"https://doi\.org/10\.3390/biom12010065",  # MDPI
@@ -202,5 +211,11 @@ def setup(app):
                 announcement = announcement.replace(key, context["pathto"](target))
             context["theme_announcement"] = announcement
 
+    def add_filter(app, pagename, templatename, context, doctree):
+        """Load the filter of the tables on the page Find a function."""
+        if pagename == "find-a-function":
+            app.add_js_file("find-a-function.js")
+
     app.connect("html-page-context", link_announcement)
+    app.connect("html-page-context", add_filter)
     return autolink.setup(app)

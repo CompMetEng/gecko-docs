@@ -4,7 +4,7 @@
 
 GECKO (MATLAB) and geckopy (Python) build and analyse enzyme-constrained models with the same algorithms, read the same project folder and exchange ecModels in the same YAML format. The two implementations correspond in objects and algorithms. They differ in some names, in some functions and in some behaviour.
 
-[MATLAB and Python](matlab-vs-python.md) pairs every function that exists on both sides and links each to its API entry.
+[Find a function](find-a-function.md) pairs every function that exists on both sides, lists the functions of one side and links each to its API entry.
 
 ## Implementations
 
@@ -35,7 +35,7 @@ GECKO (MATLAB) and geckopy (Python) build and analyse enzyme-constrained models 
 
 ## Names that differ in more than case
 
-The table is a selection; [MATLAB and Python](matlab-vs-python.md) lists all pairs.
+The table is a selection; [Find a function](find-a-function.md) lists all pairs.
 
 | MATLAB | geckopy |
 |---|---|
@@ -89,6 +89,6 @@ The scenarios of the [raven-gecko-parity](https://github.com/CompMetEng/raven-ge
 
 ## See also
 
-- [MATLAB and Python](matlab-vs-python.md), the full function pairing.
+- [Find a function](find-a-function.md), the full function pairing.
 - [GECKO 3 to GECKO 4](gecko3-to-gecko4.md), the changes between the two major versions.
 - [Installation](installation/index.md)

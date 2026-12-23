@@ -150,4 +150,4 @@ The reaction bounds are also those of the generic ecModel. The bounds of the con
 
 - [Analyse an ecModel](analysis.md): the analyses to run on the context-specific ecModel, and the shared setup.
 - [Set the protein pool](protein-pool.md): `Ptot`, `f` and `sigma` of the protein pool.
-- [API reference](../api/index.md) and [MATLAB vs Python](../matlab-vs-python.md): the signature of each function in the table.
+- [API reference](../api/index.md): the signature of each function in the table.

@@ -13,7 +13,7 @@
 # Three kinds of entry:
 #   aliases    -- a genuine counterpart under a different name
 #   cobrapy    -- no geckopy function because cobrapy already covers it
-#   not_ported -- deliberately absent from Python, with the reason
+#   not_ported -- what Python has instead, or the reason why it has nothing
 
 aliases:
   applyECcodes: copy_ec_to_gem
@@ -25,10 +25,12 @@ aliases:
   getECfromDatabase: fill_eccodes_from_database
   getECfromGEM: fill_eccodes_from_gem
   getEnzymeUsage: enzyme_usage
+  getLightIsozymes: light_isozymes
   getPfbaEnzymes: pfba_enzymes
   getStandardKcat: assign_standard_kcat
   reviewKcatAssignment: review_assignment
   sigmaFitter: fit_sigma
+  splitEcGenes: split_genes
   upgradeGECKOproject: upgrade_project
 
 # GECKO's own MATLAB functions all have a geckopy counterpart, curated or
@@ -38,22 +40,47 @@ aliases:
 cobrapy: {}
 
 not_ported:
-  plotEcFVA: >-
-    Plots an ecFVA flux range directly from the result; geckopy returns the
-    ec_fva DataFrame and leaves plotting to matplotlib or seaborn directly.
+  buildGECKOdoc: >-
+    Not needed. The documentation of geckopy is its docstrings.
+  calculateMW: >-
+    `geckopy.calculate_mw`, a function of raven-toolbox.
   convertAdapterToToml: >-
-    geckopy reads the adapter from model_adapter.toml, so there is no adapter
-    class to convert.
+    Not needed. geckopy reads the adapter from `model_adapter.toml`, so there is
+    no adapter class to convert.
   createGECKOproject: >-
-    The command geckopy init makes the project folder.
+    The command `geckopy init` makes the project folder.
+  ecTreeEstimate: >-
+    The method `estimate` of the class `ECTree`.
+  evotuneScore: >-
+    `simulate_conditions` and `experiment_distance` of `raven_toolbox.experiments`.
+    `screen_kcat_leverage` and `cmaes_kcat_tuning` use both.
   findGECKOroot: >-
-    geckopy finds its own files through the installed package and needs no
-    toolbox folder.
+    Not needed. geckopy finds its files through the installed package.
   getECstring: >-
-    find_ec_in_db reads the EC numbers of a UniProt or KEGG entry itself.
+    `find_ec_in_db` reads the EC numbers of a UniProt or KEGG entry itself.
+  gprToDnf: >-
+    `gpr_to_dnf` of raven-toolbox.
+  loadAdapterParams: >-
+    `ModelAdapter.from_folder` reads and checks the parameters.
   loadDatabases: >-
-    load_uniprot_tsv and load_kegg_tsv read data/uniprot.tsv and
-    data/kegg.tsv; make_ec_model downloads a missing file.
+    `load_uniprot_tsv` and `load_kegg_tsv` read `data/uniprot.tsv` and
+    `data/kegg.tsv`; `make_ec_model` downloads a missing file.
+  loadEvotuneData: >-
+    `load_experiment_data` of `raven_toolbox.experiments`.
   ModelAdapterManager: >-
-    geckopy has no default adapter. A function takes the argument adapter or
-    reads model.adapter.
+    geckopy has no default adapter. A function takes the argument `adapter` or
+    reads `model.adapter`.
+  plotEcFVA: >-
+    `ec_fva` returns a DataFrame, which matplotlib or seaborn can plot.
+  readAdapterToml: >-
+    `tomllib` of the Python standard library.
+  resolveKcatAggregation: >-
+    `brenda_aggregation` gives the setting of the adapter.
+  resolveOkpApiKey: >-
+    `kcats_from_okp` finds the key in the same places.
+  resolveTunableContext: >-
+    `classify_kcat_sources`, `build_sigma0_log` and `isozyme_tie_map`.
+  TomlAdapter: >-
+    `ModelAdapter.from_folder` reads `model_adapter.toml`.
+  writeAdapterToml: >-
+    The command `geckopy init` writes the file.

@@ -164,11 +164,11 @@ One page per choice, from the ecModel structure to the analysis, with examples i
 The functions of GECKO and geckopy, generated from their sources.
 :::
 
-:::{grid-item-card} MATLAB and Python
-:link: matlab-vs-python
+:::{grid-item-card} Find a function
+:link: find-a-function
 :link-type: doc
 
-The name of each function in GECKO and in geckopy.
+The name of each function in GECKO, in geckopy and in GECKO 3.
 :::
 
 :::{grid-item-card} Migration

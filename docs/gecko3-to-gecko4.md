@@ -152,7 +152,7 @@ The old name of each function in the table calls the new function and prints a d
 | `pfbaEnzymes` | `getPfbaEnzymes` | |
 | `mergeDLKcatAndFuzzyKcats` | `mergeKcats` | merges *k*{sub}`cat` lists of any number of sources |
 
-geckopy names a counterpart in `snake_case`; the prefix `get` is dropped for some (`enzyme_usage` for `getEnzymeUsage`, `pfba_enzymes` for `getPfbaEnzymes`) and kept by others (`merge_kcats` for `mergeKcats`). The counterpart of `createGECKOproject` is the command `geckopy init`, and the counterpart of `upgradeGECKOproject` is `geckopy upgrade`. [MATLAB and Python](matlab-vs-python.md) lists the full mapping.
+geckopy names a counterpart in `snake_case`; the prefix `get` is dropped for some (`enzyme_usage` for `getEnzymeUsage`, `pfba_enzymes` for `getPfbaEnzymes`) and kept by others (`merge_kcats` for `mergeKcats`). The counterpart of `createGECKOproject` is the command `geckopy init`, and the counterpart of `upgradeGECKOproject` is `geckopy upgrade`. [Find a function](find-a-function.md) lists the full mapping, and every name of GECKO 3 that changed.
 
 ## Staying on GECKO 3
 

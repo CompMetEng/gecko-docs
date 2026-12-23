@@ -171,7 +171,7 @@ venv.bak/
 # never checked in.
 docs/api/matlab/*.md
 docs/api/python/*.md
-docs/matlab-vs-python.md
+docs/find-a-function.md
 
 # mypy
 .mypy_cache/

@@ -1,9 +1,12 @@
 # Settings of this documentation site that the scripts in this folder read.
 # Nothing else in scripts/ names the project.
 cobrapy: true
+# The folders in which gen_api_pages.py looks for the pages that use a function.
+guide_folders: [guide, installation]
 matlab:
   name: GECKO
-  path: GECKO/src
+  path: GECKO
+  src_subdir: src
   categories:
   - folder: change_model
     title: Build & edit ecModel

@@ -196,4 +196,4 @@ The transport reactions are listed apart from the other target reactions, and ea
 
 - [Analyse an ecModel](analysis.md): the other analyses of an ecModel and the shared setup.
 - [Enzyme usage and bottlenecks](enzyme-usage.md): the enzymes that a flux distribution uses and the enzymes that limit the objective.
-- [API reference](../api/index.md) and [MATLAB vs Python](../matlab-vs-python.md): the signature of each function in the table.
+- [API reference](../api/index.md): the signature of each function in the table.
