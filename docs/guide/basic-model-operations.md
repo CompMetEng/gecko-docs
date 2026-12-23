@@ -114,7 +114,7 @@ sol.f
 
 ```text
 ans =
-    0.4081
+    0.4110
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -126,7 +126,7 @@ sol.objective_value
 ```
 
 ```text
-0.408084294...
+0.4109957...
 ```
 :::
 ::::
@@ -195,29 +195,30 @@ printFluxes(ecModel, sol.x)
 
 ```text
 EXCHANGE FLUXES:
-r_1654	(ammonium exchange):	-2.6862
-r_1672	(carbon dioxide exchange):	42.5781
-r_1714	(D-glucose exchange):	-27.8831
-r_1761	(ethanol exchange):	43.4316
-r_1810	(L-glycine exchange):	0.033007
-r_1814	(glycolaldehyde exchange):	2.6362e-05
-r_1832	(H+ exchange):	11.2236
-r_1861	(iron(2+) exchange):	-1.2814e-05
-r_1992	(oxygen exchange):	-0.25758
-r_2005	(phosphate exchange):	-0.11391
-r_2020	(potassium exchange):	-0.0014813
-r_2049	(sodium exchange):	-0.0016201
-r_2056	(succinate exchange):	5.2536
-r_2060	(sulphate exchange):	-0.056825
-r_2100	(water exchange):	10.447
-r_2111	(growth):	0.40808
-r_4593	(chloride exchange):	-0.00052643
-r_4594	(Cu2(+) exchange):	-0.00026893
-r_4595	(Mn(2+) exchange):	-0.0011141
-r_4596	(Zn(2+) exchange):	-0.00030525
-r_4597	(Mg(2+) exchange):	-0.00050706
-r_4600	(Ca(2+) exchange):	-8.8554e-05
-prot_pool_exchange	(prot_pool_exchange):	122.4999
+r_1654	(ammonium exchange):	-2.7054
+r_1672	(carbon dioxide exchange):	43.9075
+r_1714	(D-glucose exchange):	-28.8003
+r_1761	(ethanol exchange):	45.3836
+r_1810	(L-glycine exchange):	0.033244
+r_1814	(glycolaldehyde exchange):	2.6057e-05
+r_1832	(H+ exchange):	12.9508
+r_1861	(iron(2+) exchange):	-1.2905e-05
+r_1992	(oxygen exchange):	-0.25942
+r_2005	(phosphate exchange):	-0.11473
+r_2020	(potassium exchange):	-0.0014919
+r_2049	(sodium exchange):	-0.0016317
+r_2056	(succinate exchange):	5.2911
+r_2060	(sulphate exchange):	-0.057231
+r_2100	(water exchange):	11.138
+r_2111	(growth):	0.411
+r_4593	(chloride exchange):	-0.00053018
+r_4594	(Cu2(+) exchange):	-0.00027085
+r_4595	(Mn(2+) exchange):	-0.001122
+r_4596	(Zn(2+) exchange):	-0.00030742
+r_4597	(Mg(2+) exchange):	-0.00051068
+r_4600	(Ca(2+) exchange):	-8.9186e-05
+r_4788	((2S)-2-amino-5-hydroxy-4-oxopentanoate sink):	4.9319e-07
+prot_pool_exchange	(prot_pool_exchange):	111.9488
 ```
 
 Through all reactions:
@@ -243,26 +244,26 @@ print(sol.fluxes[exchange_ids][sol.fluxes[exchange_ids] != 0])
 ```
 
 ```text
-r_1654    -2.686192
-r_1672    42.578070
-r_1714   -27.883064
-r_1761    43.431601
-r_1810     0.033007
+r_1654    -2.705358
+r_1672    43.907509
+r_1714   -28.800315
+r_1761    45.383617
+r_1810     0.033244
 r_1814     0.000026
-r_1832    11.223602
+r_1832    12.950825
 r_1861    -0.000013
-r_1992    -0.257581
-r_2005    -0.113915
-r_2020    -0.001481
-r_2049    -0.001620
-r_2056     5.253614
-r_2060    -0.056825
-r_2100    10.446978
-r_4593    -0.000526
-r_4594    -0.000269
-r_4595    -0.001114
-r_4596    -0.000305
-r_4597    -0.000507
+r_1992    -0.259418
+r_2005    -0.114728
+r_2020    -0.001492
+r_2049    -0.001632
+r_2056     5.291082
+r_2060    -0.057231
+r_2100    11.137998
+r_4593    -0.000530
+r_4594    -0.000271
+r_4595    -0.001122
+r_4596    -0.000307
+r_4597    -0.000511
 r_4600    -0.000089
 Name: fluxes, dtype: float64
 ```
