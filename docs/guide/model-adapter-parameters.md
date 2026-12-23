@@ -150,7 +150,7 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 | `spontaneous.name_contains` | `spontaneous.name_contains` | none | Reactions whose name contains this text are spontaneous |
 | `spontaneous.file` | `spontaneous.file` | none | TSV of spontaneous reactions, relative to the project folder: a header row, reaction identifiers in the first column and, optionally, a second column in which `1` or `true` marks the spontaneous reactions |
 
-A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives a spontaneous reaction without a gene association no standard *k*{sub}`cat`.
+A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives a spontaneous reaction without an enzyme no standard *k*{sub}`cat`.
 
 ## *K*{sub}`cat` assignment
 
