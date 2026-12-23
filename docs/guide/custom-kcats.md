@@ -126,7 +126,7 @@ report.sources.custom.partial
 ```
 
 ```text
-Kcats decided for 4834 of 4834 reactions.
+Kcats decided for 4998 of 4998 reactions.
 ans =
   0x4 empty table
     line    rxn    enzymes    kcat

@@ -224,13 +224,13 @@ updateKcatSources(ecModel);
 `updateKcatSources` prints the status of each source file and `assignKcats` the number of reactions that received a *k*{sub}`cat`:
 
 ```text
-         source            status              note
-    _________________    ___________    ___________________
-    {'custom'       }    {'skipped'}    {'curated by hand'}
-    {'brenda'       }    {'current'}    {0x0 char         }
-    {'ec_tree'      }    {'current'}    {0x0 char         }
-    {'okp_kinform_h'}    {'current'}    {0x0 char         }
-Kcats decided for 4834 of 4834 reactions.
+         source            status                                    note
+    _________________    ___________    _______________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
+    {'brenda'       }    {'current'}    {0x0 char                                                     }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
+Kcats decided for 4998 of 4998 reactions.
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -261,11 +261,11 @@ decisions, report = assign_kcats(ec_model)
 `update_kcat_sources` returns the status of each source file, which the code prints:
 
 ```text
-          source   status             note
-0         custom  skipped  curated by hand
+          source   status                                               note
+0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current
+3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
 ```
 
 `assign_kcats` changes `ec_model` in place.
@@ -318,7 +318,7 @@ growth = sol.x(strcmp(ecModel.rxns, params.bioRxn))
 
 ```text
 growth =
-    0.1226
+    0.1156
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -332,7 +332,7 @@ print(growth)
 ```
 
 ```text
-0.12263500085686539
+0.11560376857203938
 ```
 :::
 ::::

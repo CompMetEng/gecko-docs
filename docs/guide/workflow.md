@@ -43,7 +43,7 @@ flowchart TB
   CX -.->|or build an ecModel from the context-specific GEM| P
   RL{"Growth reaches the measured growth rate?"}
   PR --> RL
-  RX["<b>Relax proteomics constraints</b><br/>flexibilizeEnzConcs (recommended),<br/>relaxProteomicsGreedy when enzymes at 0 limit,<br/>relaxEnzConcs to compare"]
+  RX["<b>Relax proteomics constraints</b><br/>relaxEnzConcs (recommended),<br/>flexibilizeEnzConcs to compare,<br/>relaxProteomicsGreedy when unmeasured<br/>enzymes with a lowered bound limit"]
   RL -->|no| RX
   RD["ecModel for simulation and analysis"]
   RL -->|yes| RD
@@ -111,7 +111,7 @@ flowchart TB
   CX -.->|or build an ecModel from the context-specific GEM| P
   RL{"Growth reaches the measured growth rate?"}
   PR --> RL
-  RX["<b>Relax proteomics constraints</b><br/>flexibilize_enz_concs (recommended),<br/>relax_proteomics_greedy when enzymes at 0 limit,<br/>relax_enz_concs to compare"]
+  RX["<b>Relax proteomics constraints</b><br/>relax_enz_concs (recommended),<br/>flexibilize_enz_concs to compare,<br/>relax_proteomics_greedy when unmeasured<br/>enzymes with a lowered bound limit"]
   RL -->|no| RX
   RD["ecModel for simulation and analysis"]
   RL -->|yes| RD
@@ -167,7 +167,7 @@ Each row is a guide page with the page it runs after and what it leaves behind. 
 - **Quick path:** [Build an ecModel](first-ecmodel.md) runs the boxes with a thick outline in one go, without the functions marked optional and with the default of each decision page. A decision page is needed only to change a default.
 - ***K*{sub}`cat` values:** `updateKcatSources` (Python: `update_kcat_sources`) makes the source files that the preset of `model_adapter.toml` reads, and `assignKcats` (Python: `assign_kcats`) selects one *k*{sub}`cat` per reaction from them, with the custom *k*{sub}`cat` values first.
 - **Tuning:** [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings. `sensitivityTuning` (Python: `sensitivity_tuning`) raises *k*{sub}`cat` values one at a time until one target growth rate is reached, and `sigmaFitter` (Python: `fit_sigma`) then lowers $\sigma$ when the growth rate ended above it, because this tuning only raises *k*{sub}`cat` values. Evotune (`cmaesKcatTuning` / `cmaes_kcat_tuning`) fits many *k*{sub}`cat` values to measured growth rates, exchange fluxes or both, of one or more conditions, with $\sigma$ as set before the tuning.
-- **Relaxation:** `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) is the method to start with; `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) raises enzymes with a bound of 0, and `relaxEnzConcs` (Python: `relax_enz_concs`) gives a result that does not depend on the order in which enzymes become limiting, to compare with ([Relax proteomics constraints](relaxing-proteomics.md)).
+- **Relaxation:** `relaxEnzConcs` (Python: `relax_enz_concs`) is the method to start with, because its result does not depend on the order in which enzymes become limiting. `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) raises the bounds in steps, to compare with. `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) also raises unmeasured enzymes with a lowered bound ([Relax proteomics constraints](relaxing-proteomics.md)).
 - **Analysis:** the analysis pages do not depend on each other. Enzyme usage and proteomics need a full ecModel. A context-specific ecModel is trimmed from an ecModel without proteomics constraints, and the proteomics of the context are added afterwards; the other way builds an ecModel from the context-specific GEM with the steps of Build an ecModel.
 
 ## See also

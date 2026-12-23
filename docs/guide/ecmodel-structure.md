@@ -149,9 +149,9 @@ numel(ecModel.rxns)
 
 ```text
 ans =
-        8000
+        8206
 ans =
-        5643
+        5737
 ```
 
 `makeEcModel` needs a model in RAVEN format. It raises an error for a model with the field `rules` or `modelID`, which a model loaded with the COBRA Toolbox has; convert such a model with `ravenCobraWrapper`.
@@ -175,8 +175,8 @@ print(len(ec_model.reactions))
 ```
 
 ```text
-8000
-5643
+8206
+5737
 ```
 
 `make_ec_model` returns a new `EcModel` and leaves `model` unchanged. It raises a `ValueError` when it is called on an ecModel whose `ec` is already filled.

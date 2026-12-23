@@ -120,7 +120,7 @@ The f in `model_adapter.toml` is often calculated from PaxDB data, or is the def
 
 `'loose'` bounds each exchange reaction between 0 and the measured value. With a percentage, an error in the fluxes or in the enzyme data can make the ecModel infeasible. `'max'` sets the measured growth rate as upper bound and `'min'` as lower bound (see [Analyse an ecModel](analysis.md) for the objectives).
 
-Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) needs such a solution, and so does `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
+Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth, unless the measured enzymes limit the energy metabolism below a fixed maintenance requirement. This happens in the `full_ecModel` tutorial when the concentrations of the complexes are not levelled. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) need a solution, and `relaxEnzConcs` (Python `relax_enz_concs`) does not (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
 
 ## Prepare the data files
 
@@ -410,7 +410,7 @@ Growth rate: 0.000546413 /h, measured: 0.1 /h
 
 In the `full_ecModel` tutorial, the enzyme concentrations limit growth far below the measured growth rate.
 
-With `'max'`, the growth rate cannot exceed the measured one. A growth rate below it means that the enzyme concentrations, the *k*{sub}`cat` values, the protein pool or the exchange fluxes limit growth. [Relax proteomics constraints](relaxing-proteomics.md) raises the limiting enzyme bounds and shows how to find which of these limits growth.
+With `'max'`, the growth rate cannot exceed the measured one. A growth rate below it means that the enzyme concentrations, the *k*{sub}`cat` values, the protein pool or the exchange fluxes limit growth. [Relax proteomics constraints](relaxing-proteomics.md) raises the limiting enzyme bounds and shows how to find which of these limits growth. It starts with the growth rate of the conventional GEM at the same exchange fluxes, which can also be below the measured one.
 
 ## Troubleshooting
 

@@ -221,18 +221,18 @@ report = updateKcatSources(ecModel);
 ```
 
 ```text
-         source            status              note
-    _________________    ___________    ___________________
-    {'custom'       }    {'skipped'}    {'curated by hand'}
-    {'brenda'       }    {'current'}    {0x0 char         }
-    {'ec_tree'      }    {'current'}    {0x0 char         }
-    {'okp_kinform_h'}    {'current'}    {0x0 char         }
-         source            status              note
-    _________________    ___________    ___________________
-    {'custom'       }    {'skipped'}    {'curated by hand'}
-    {'brenda'       }    {'current'}    {0x0 char         }
-    {'ec_tree'      }    {'current'}    {0x0 char         }
-    {'okp_kinform_h'}    {'current'}    {0x0 char         }
+         source            status                                    note
+    _________________    ___________    _______________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
+    {'brenda'       }    {'current'}    {0x0 char                                                     }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
+         source            status                                    note
+    _________________    ___________    _______________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
+    {'brenda'       }    {'current'}    {0x0 char                                                     }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -248,16 +248,16 @@ print(report)
 ```
 
 ```text
-          source   status             note
-0         custom  skipped  curated by hand
+          source   status                                               note
+0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current
-          source   status             note
-0         custom  skipped  curated by hand
+3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
+          source   status                                               note
+0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current
+3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
 ```
 :::
 ::::
@@ -320,32 +320,32 @@ groupcounts(b, 'stage')
 The two tables follow the messages of `updateKcatSources` and `collectKcats`:
 
 ```text
-Homolog kcats for 352 reactions written to /tmp/ecMyModel/data/kcats/homologs.tsv
-         source             status              note
-    _________________    ____________    ___________________
-    {'custom'       }    {'skipped' }    {'curated by hand'}
-    {'brenda'       }    {'current' }    {0x0 char         }
-    {'ec_tree'      }    {'current' }    {0x0 char         }
-    {'homologs'     }    {'gathered'}    {0x0 char         }
-    {'okp_kinform_h'}    {'current' }    {0x0 char         }
-Kcats decided for 4834 of 4834 reactions.
-Kcats decided for 4834 of 4834 reactions.
+Homolog kcats for 341 reactions written to /tmp/ecMyModel/data/kcats/homologs.tsv
+         source             status                                    note
+    _________________    ____________    _______________________________________________________________
+    {'custom'       }    {'skipped' }    {'curated by hand'                                            }
+    {'brenda'       }    {'current' }    {0x0 char                                                     }
+    {'ec_tree'      }    {'current' }    {0x0 char                                                     }
+    {'homologs'     }    {'gathered'}    {0x0 char                                                     }
+    {'okp_kinform_h'}    {'current' }    {'no record of its inputs; delete the file to gather it again'}
+Kcats decided for 4998 of 4998 reactions.
+Kcats decided for 4998 of 4998 reactions.
 ans =
   4x3 table
        stage        GroupCount    Percent
-    ____________    __________    _______
-    {'1'       }       4003        82.809
-    {'2'       }        577        11.936
-    {'isozymes'}          3       0.06206
-    {'standard'}        251        5.1924
+    ____________    __________    ________
+    {'1'       }       4018         80.392
+    {'2'       }        708         14.166
+    {'isozymes'}          3       0.060024
+    {'standard'}        269         5.3822
 ans =
   4x3 table
        stage        GroupCount    Percent
-    ____________    __________    _______
-    {'1'       }        431         8.916
-    {'2'       }       4149         85.83
-    {'isozymes'}          3       0.06206
-    {'standard'}        251        5.1924
+    ____________    __________    ________
+    {'1'       }        431         8.6234
+    {'2'       }       4295         85.934
+    {'isozymes'}          3       0.060024
+    {'standard'}        269         5.3822
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -367,22 +367,22 @@ print(b["stage"].value_counts())
 
 ```text
 stage
-1           4003
-2            577
-standard     251
+1           4018
+2            708
+standard     269
 isozymes       3
 Name: count, dtype: int64
 stage
-2           4149
+2           4295
 1            431
-standard     251
+standard     269
 isozymes       3
 Name: count, dtype: int64
 ```
 :::
 ::::
 
-The same stage number stands for different sources in the two presets. Stage 1 of the default preset gave 3572 values of the EC tree, 220 custom values and 211 BRENDA values. Stage 1 of `ec_tree_okp` has the custom and the BRENDA values only (431), and its stage 2 combines the EC tree, the homologs and the OKP predictions.
+The same stage number stands for different sources in the two presets. Stage 1 of the default preset gave 3587 values of the EC tree, 220 custom values and 211 BRENDA values. Stage 1 of `ec_tree_okp` has the custom and the BRENDA values only (431), and its stage 2 combines the EC tree, the homologs and the OKP predictions.
 
 In MATLAB, the adapter is a value object, so `other` is a copy and the default adapter keeps its preset. In Python, the preset is changed on the adapter of the model and set back afterwards. To keep the other preset, write it in `model_adapter.toml`.
 

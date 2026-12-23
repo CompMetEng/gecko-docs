@@ -234,7 +234,7 @@ The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set
 
 ```text
 0.44779338837830057
-111.94834709457514
+111.94888841756605
 ```
 
 The project is the one of `ec_model.adapter`.
@@ -314,7 +314,7 @@ sigma
 
 ```text
 sigma =
-    0.4900
+    0.5000
 ```
 
 The options are `growthRate`, `Ptot`, `f`, `makePlot` (default `true`, a plot of the error against $\sigma$) and `modelAdapter`, as name-value pairs or by position in this order.
@@ -330,7 +330,7 @@ print(fit.sigma)
 ```
 
 ```text
-0.49
+0.5
 ```
 
 `fit_sigma` changes `ec_model` in place and returns a `SigmaFitterResult` with `sigma`, and the arrays `sigma_grid`, `growth_grid` and `error_grid` (the error in percent) for a plot. The keywords `growth_rate`, `p_tot` and `f` replace the adapter values. The keyword `method` selects the search:
@@ -342,7 +342,7 @@ print(fit.sigma)
 
 The examples use the adapter values of $P_{tot}$ and $f$. Give a calculated $f$ in the call: `sigmaFitter(ecModel, 'f', f)` (Python `fit_sigma(ec_model, f=f)`).
 
-With steps of 0.01 for $\sigma$, the growth rate after the fit can be slightly below or above the target. In the tutorial, it is 0.4081 1/h for the target of 0.41 1/h. The ecModel is then infeasible when its growth rate is fixed at the target, so fix the growth rate at or below the maximum growth rate of the ecModel.
+With steps of 0.01 for $\sigma$, the growth rate after the fit can be slightly below or above the target. In the tutorial, it is 0.4120 1/h for the target of 0.41 1/h. An ecModel that ends below the target is infeasible when its growth rate is fixed at the target, so fix the growth rate at or below the maximum growth rate of the ecModel.
 
 :::{difference} the scan has a tolerance for rounding differences of the solver in MATLAB, and none in Python
 When the target is above the growth rate at $\sigma$ = 1 and the growth rate is constant from some $\sigma$ on, the growth rates on this plateau can differ by rounding errors of the solver. In MATLAB, `sigmaFitter` selects the smallest $\sigma$ whose error is at most the smallest error plus $10^{-9} \times 100 \times \mu_{best} / \mu_{target}$, where $\mu_{best}$ is the growth rate at the $\sigma$ with the smallest error. This tolerance allows a difference in growth rate of a relative $10^{-9}$ of $\mu_{best}$, so the result is the first $\sigma$ of the plateau with every solver. In Python, `fit_sigma` with `method="grid"` has no tolerance, and the result can be a later $\sigma$ of the plateau.

@@ -31,7 +31,7 @@ A conventional reaction name selects every `ec.rxns` row of the reaction, that i
 
 ## Show the *k*{sub}`cat` values after a tuning
 
-The tuning of the tutorial ecModel of yeast tuned 23 reactions in 25 steps. The examples print the first six rows of `summary`, which has one row per tuned reaction, without the columns `enzymes` and `eccodes`. They then print the first five rows of `evidence`, which has one row per *k*{sub}`cat` of a source.
+The tuning of the tutorial ecModel of yeast raised the *k*{sub}`cat` of 22 reactions in 25 iterations. The examples print the first six rows of `summary`, which has one row per tuned reaction, without the columns `enzymes` and `eccodes`. They then print the first five rows of `evidence`, which has one row per *k*{sub}`cat` of a source.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -48,7 +48,7 @@ summary(1:6, [1:6 9:end])
     ________________    _______    _____    ____    ________    ___________    __________    __________    ___________    _________________
 
     {'r_0005_EXP_3'}     33.451    true      10       3.3451    {'ec_tree'}      1.3782         NaN           3.3451           2.6606
-    {'r_0109'      }     55.125    true     100      0.55125    {'ec_tree'}       0.294         NaN          0.55125           2.6506
+    {'r_0109'      }     55.125    true     100      0.55125    {'ec_tree'}       0.294         NaN          0.55125           2.9798
     {'r_0157'      }     5.4102    true      10      0.54102    {'ec_tree'}        8.95         NaN          0.54102           2.9454
     {'r_0209'      }     3.9054    true      10      0.39054    {'ec_tree'}         3.8         NaN          0.39054           3.3459
     {'r_0220'      }      2.657    true      10       0.2657    {'ec_tree'}         6.3         NaN           0.2657           18.417
@@ -91,7 +91,7 @@ result.summary.drop(columns=["enzymes", "eccodes"]).head(6)
 ```text
          ec_rxn       kcat  tuned       fold     prior   origin  src_brenda  src_custom  src_ec_tree  src_okp_kinform_h
 0  r_0005_EXP_3  33.450611   True  10.000003  3.345060  ec_tree      1.3782         NaN     3.345061           2.660570
-1        r_0109  55.124986   True  99.999974  0.551250  ec_tree      0.2940         NaN     0.551250           2.650591
+1        r_0109  55.124986   True  99.999974  0.551250  ec_tree      0.2940         NaN     0.551250           2.979785
 2        r_0157   5.410244   True  10.000008  0.541024  ec_tree      8.9500         NaN     0.541024           2.945429
 3        r_0209   3.905418   True   9.999994  0.390542  ec_tree      3.8000         NaN     0.390542           3.345931
 4        r_0220   2.657027   True   9.999988  0.265703  ec_tree      6.3000         NaN     0.265703          18.417250
