@@ -1,7 +1,6 @@
 # Compare an ecModel with measured conditions
 
 <!-- docs-site: concept-page -->
-<!-- run-examples: skip-file -->
 
 Measured growth rates and exchange fluxes of growth conditions constrain an ecModel and test it. A project keeps them in three files of the `data` folder: `fluxData.tsv` with the flux conditions, `maxGrowth.tsv` with the maximum-growth conditions and `zeroFlux.tsv` with the reactions that carry no flux. In a **flux condition** the uptake of the carbon source is limited to its measured rate, and the growth rate and the measured exchange fluxes of the model are compared with the measurements. In a **maximum-growth condition** the uptake of the carbon source is unlimited, and only the maximal growth rate of the model is compared. GECKO (MATLAB) and geckopy (Python) read the same files. The functions that read the files, set the conditions in a model and score a model against the measurements need no enzymes, so they are part of RAVEN (MATLAB, folder `src/experiments`) and raven-toolbox (Python, package `raven_toolbox.experiments`).
 
@@ -28,6 +27,119 @@ The files are read from `<project>/data/`. Each file is optional, and a missing 
 | `fluxData.tsv` | the constraints of [Constrain enzymes with proteomics](proteomics.md), and the *k*{sub}`cat` tuning |
 | `maxGrowth.tsv`, `zeroFlux.tsv` | the *k*{sub}`cat` tuning |
 
+## Growth at the measured uptake rate
+
+An ecModel that reaches one measured growth rate can be wrong in other conditions. The example limits the glucose uptake to the measured rate of ten glucose-limited chemostats of yeast ([van Hoek et al. 1998](https://doi.org/10.1128/AEM.64.11.4226-4233.1998), rows of `fluxData.tsv` in the project folder of the [guide examples](index.md#executed-examples)) and maximises growth, in the conventional GEM and in the ecModel. The uptake is in mmol/gDCW/h and the growth rates are in 1/h:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+adapter  = ModelAdapterManager.setDefault('ecMyModel');
+params   = adapter.getParameters();
+model    = loadConventionalGEM();
+ecModel  = loadEcModel();        % models/ecModel.yml
+fluxData = loadFluxData(fullfile(params.path, 'data', 'fluxData.tsv'));
+
+glucose  = strcmp(fluxData.exchRxnIDs, params.c_source);
+rows     = find(endsWith(fluxData.source, 'AEM.64.11.4226-4233.1998'))';
+models   = {setParam(model, 'obj', params.bioRxn, 1), setParam(ecModel, 'obj', params.bioRxn, 1)};
+errors   = zeros(numel(rows), 2);
+fprintf('uptake  measured  GEM    ecModel\n');
+for i = 1:numel(rows)
+    uptake   = fluxData.exchFluxes(rows(i), glucose);
+    measured = fluxData.grRate(rows(i));
+    growth   = zeros(1, 2);
+    for j = 1:2
+        sol       = solveLP(setParam(models{j}, 'lb', params.c_source, uptake));
+        growth(j) = sol.f;
+    end
+    errors(i, :) = abs(growth - measured) / measured;
+    fprintf('%6.1f %8.3f %7.3f %7.3f\n', -uptake, measured, growth);
+end
+fprintf('mean error: GEM %.1f %%, ecModel %.1f %%\n', 100 * mean(errors));
+```
+
+```text
+uptake  measured  GEM    ecModel
+   0.3    0.025   0.023   0.023
+   0.6    0.050   0.048   0.048
+   1.1    0.100   0.091   0.091
+   1.7    0.150   0.143   0.109
+   2.3    0.200   0.195   0.120
+   2.8    0.250   0.238   0.129
+   3.4    0.280   0.289   0.139
+   4.5    0.300   0.384   0.158
+   8.6    0.350   0.736   0.226
+  11.1    0.400   0.951   0.262
+mean error: GEM 31.3 %, ecModel 30.5 %
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from geckopy import ModelAdapter, load_conventional_gem, load_ec_model, load_flux_data
+
+adapter = ModelAdapter.from_folder("ecMyModel")
+params = adapter.params
+model = load_conventional_gem(adapter)
+ec_model = load_ec_model("ecModel.yml", adapter=adapter)
+flux_data = load_flux_data(params.path / "data" / "fluxData.tsv")
+
+glucose = list(flux_data.exch_rxn_ids).index(params.c_source)
+rows = [i for i, s in enumerate(flux_data.source) if s.endswith("AEM.64.11.4226-4233.1998")]
+errors = []
+print("uptake  measured  GEM    ecModel")
+for i in rows:
+    uptake = flux_data.exch_fluxes[i, glucose]
+    growth = []
+    for m in (model, ec_model):
+        m.objective = params.bio_rxn
+        m.reactions.get_by_id(params.c_source).lower_bound = uptake
+        growth.append(m.slim_optimize())
+    measured = flux_data.gr_rate[i]
+    errors.append([abs(g - measured) / measured for g in growth])
+    print(f"{-uptake:6.1f} {measured:8.3f} {growth[0]:7.3f} {growth[1]:7.3f}")
+mean_error = [100 * sum(e) / len(e) for e in zip(*errors)]
+print(f"mean error: GEM {mean_error[0]:.1f} %, ecModel {mean_error[1]:.1f} %")
+```
+
+```text
+uptake  measured  GEM    ecModel
+   0.3    0.025   0.023   0.023
+   0.6    0.050   0.048   0.048
+   1.1    0.100   0.091   0.091
+   1.7    0.150   0.143   0.109
+   2.3    0.200   0.195   0.120
+   2.8    0.250   0.238   0.129
+   3.4    0.280   0.289   0.139
+   4.5    0.300   0.384   0.158
+   8.6    0.350   0.736   0.226
+  11.1    0.400   0.951   0.262
+mean error: GEM 31.3 %, ecModel 30.5 %
+```
+:::
+::::
+
+The conventional GEM has no limit on its enzymes, so its growth rate rises with the uptake to more than twice the measured value. This ecModel was tuned with `sensitivityTuning` (Python `sensitivity_tuning`) to one maximum growth rate, 0.41 1/h with unlimited glucose. It follows the measurements up to an uptake of 1.1. From 1.7 on, its protein pool limits growth and it grows more slowly than measured; the GEM is closer up to an uptake of 4.5 and the ecModel above it.
+
+The same comparison with two ecModels of yeast shows what tuning on more conditions changes. [ecYeastGEM](https://github.com/CompMetEng/ecModels/tree/main/ecYeastGEM) was tuned with evotune on flux conditions that include these chemostats and on eight maximum growth rates, so its values show the quality of a fit and are no independent test:
+
+| | Conventional GEM | Example ecModel | ecYeastGEM |
+| --- | --- | --- | --- |
+| Mean error of the growth rate in the ten chemostats | 31.3 % | 30.5 % | 6.4 % |
+| Lowest growth rate with ethanol excretion, at the lowest glucose uptake (measured: 0.28 1/h) | none up to 0.40 1/h | 0.14 1/h | 0.32 1/h |
+| Maximum growth rate with fructose, galactose, mannose or maltose | not simulated | 39 to 59 % too low | within 1 % |
+| Maximum growth rate with sucrose | not simulated | 5 % too high | 5 % too high |
+| Maximum growth rate with ethanol | not simulated | 54 % too low | 30 % too high |
+| Maximum growth rate with acetate | not simulated | 93 % too low | 70 % too low |
+
+The growth rates were simulated in steps of 0.01 1/h. The two ecModels also differ in the version of yeast-GEM and in the sources of their *k*{sub}`cat` values. The table is from one run with Gurobi, with the same values in MATLAB and Python, and is [not checked automatically](index.md#executed-examples).
+
+Conditions that were not used for the tuning give a test of an ecModel. When such conditions fail and the maximum growth rate is right, measured growth rates and exchange fluxes of several conditions can be used in the tuning ([Tune *k*{sub}`cat` values with evotune](evotune.md)).
+
 ## Constraining a model with one condition
 
 `constrainFluxData` (Python `apply_flux_data_constraints`) sets the growth rate and the exchange fluxes of one condition, chosen by its index or its name, as bounds. The loose setting keeps one bound at zero, and a percentage sets both bounds around the measured value. [Constrain enzymes with proteomics](proteomics.md#constrain-the-exchange-fluxes-and-the-growth-rate) shows the call and the choice of settings. The preferred carbon source of the model adapter is blocked before the data are applied, so that the data alone determine the carbon source.
@@ -45,13 +157,15 @@ Two steps depend on the organism and are passed as functions: an anaerobic switc
 
 Each condition is solved by maximising the growth. The scoring of the tuning sets the biomass reaction `bioRxn` (Python `bio_rxn`) of the model adapter as the objective for the simulations, whatever objective the model has, and leaves the objective of the model as it was. The growth rate is the flux of `bioRxn` (Python `bio_rxn`) in that solution. When the experiment functions of RAVEN or raven-toolbox are called directly, the objective of the model is used as it is: a warning (`simulateConditions:objectiveNotGrowth` in MATLAB, a `UserWarning` in Python) is issued once per call when it is not the maximisation of the biomass reaction alone, and a maximum-growth condition then compares a flux that is not the maximal growth rate with the measurement.
 
-## Examples
+## Load the three files
 
-The tutorial `full_ecModel` has the three files in its `data` folder. The examples load them and print the number of conditions and reactions in each file.
+The tutorial `full_ecModel` has the three files in its `data` folder. The examples load them and print the number of conditions and reactions in each file. The output is from one run and is [not checked automatically](index.md#executed-examples).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
+
+<!-- run-examples: skip -->
 
 ```matlab
 experimentData = loadExperimentData(fullfile('tutorials', 'full_ecModel', 'data'));
@@ -68,6 +182,8 @@ fprintf('%d flux conditions, %d max-growth conditions, %d zero-flux reactions\n'
 :::
 :::{tab-item} 🐍 Python
 :sync: python
+
+<!-- run-examples: skip -->
 
 ```python
 from raven_toolbox.experiments import load_experiment_data

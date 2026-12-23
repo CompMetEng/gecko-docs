@@ -173,6 +173,24 @@ GECKO 3 defines both reactions in the reverse direction, with negative flux (see
 
 A file with a `gecko_format` above 4 is an error (`loadEcModel:format` in MATLAB, a `ValueError` in geckopy) that asks for an update of the toolbox. `upgradeEcModel` (Python `upgrade_ec_model`) sets `gecko_format` to 4 when the key is missing or lower, for a model that has `prot_pool`.
 
+## Fields of `ec` in the loaded model
+
+The sections `ec-rxns` and `ec-enzymes` become the field `ec` of the model (MATLAB: `ecModel.ec`, Python: `ec_model.ec`):
+
+| Field | Content | One entry per |
+| --- | --- | --- |
+| `rxns` | reaction identifiers that correspond to the reactions of the model | reaction (each isozyme has its own entry) |
+| `kcat` | *k*{sub}`cat` in 1/s; 0 marks a reaction without a *k*{sub}`cat` | reaction |
+| `source` | the source of the *k*{sub}`cat`, and after a tuning also the tuning method and the *k*{sub}`cat` before tuning | reaction |
+| `notes` | free text, empty by default | reaction |
+| `eccodes` | EC numbers | reaction |
+| `genes` | the genes that code for the enzymes; several genes of one enzyme are joined by `;` | enzyme |
+| `enzymes` | UniProt identifiers of the enzymes | enzyme |
+| `mw` | molecular weights in g/mol | enzyme |
+| `sequence` | amino acid sequences | enzyme |
+| `concs` | measured enzyme concentrations, NaN when not measured | enzyme |
+| `rxnEnzMat` (Python: `rxn_enz_mat`) | matrix that maps reactions to enzymes, with the number of copies of each subunit | reaction and enzyme |
+
 ## `ec-rxns`: enzyme data per reaction
 
 `ec-rxns` has one entry for every row of `ec.rxns`.

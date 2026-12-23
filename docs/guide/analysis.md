@@ -72,6 +72,26 @@ flux_data = load_flux_data(params.path / "data" / "fluxData.tsv")
 
 For flux ranges, use `ecFVA` (Python `ec_fva`). Sampling an ecModel of yeast takes hours. In a comparison with a time limit of 4 hours per run, only the default method `'crhmc'` came close to convergence (see [Sample the solution space](#sample-the-solution-space)).
 
+## Bounds and objective for a question
+
+The bounds describe the condition, and the objective selects one flux distribution within them. Many flux distributions can have the same optimum, so the second objective selects among them: the first result is fixed as a bound, and the second objective is solved.
+
+| Question | Bounds | Objective, then second objective | Holds when | What the result does not show |
+| --- | --- | --- | --- | --- |
+| Maximum growth in a batch culture | protein pool; uptake of the nutrients open | maximum growth, then minimum protein pool usage | no nutrient limits growth | a prediction, when this growth rate was the target of the tuning |
+| Fluxes in a chemostat | growth rate equal to the dilution rate | minimum uptake of the carbon source, then minimum protein pool usage with 1 % slack on the uptake | the carbon source limits growth | the distribution with the least protein, when the slack is left out |
+| Do the measured enzymes suffice for the measured growth? | measured uptake rates and enzyme concentrations; growth free | maximum growth | the enzyme concentrations are absolute | a match of the growth rate, when the measured growth rate is an upper bound |
+| Highest yield of a product | measured uptake of the carbon source; a minimum growth rate | maximum product, then minimum protein pool usage | the uptake of the carbon source is bounded | a yield, when the uptake is open |
+| Cells that do not grow | all measured exchange fluxes and the maintenance requirement | none: flux ranges with `ecFVA` (Python `ec_fva`) | the main exchange fluxes were measured | the metabolism, when the protein pool usage is minimised with open uptake |
+| Least protein for measured rates | the measured growth rate and exchange fluxes | minimum protein pool usage | the ecModel reaches all rates together | the protein in the cell, which can be higher |
+
+Two rows depend on a bound on the uptake. The values are from the example ecModel with Gurobi, the same in MATLAB and Python, and are [not checked automatically](index.md#executed-examples):
+
+- With a growth rate of at least 0.1 1/h, the maximum ethanol production is 18.3 mmol/gDCW/h at a glucose uptake of at most 10, and 227 with open uptake.
+- Without growth and with open uptake, the minimum protein pool usage is reached by fermentation alone: 0.35 mmol/gDCW/h glucose gives 0.70 ethanol, without oxygen uptake.
+
+`constrainFluxData` (Python `apply_flux_data_constraints`) sets the measured growth rate as an upper bound by default. For the third row, set the upper bound of the biomass reaction to 1000 after the call. [Compare an ecModel with measured conditions](experimental-data.md) shows how far an ecModel that reaches one growth rate differs from measurements in other conditions.
+
 ## Set the objective
 
 ### Maximise growth
@@ -154,6 +174,58 @@ print(pool_usage)
 For a measured growth rate, call `constrainFluxData` (Python `apply_flux_data_constraints`) with the option `maxMinGrowth` (Python `max_min_growth`) set to `min`: the measured growth rate becomes the lower bound of the biomass reaction. [Constrain enzymes with proteomics](proteomics.md) describes the flux data file.
 
 If `prot_pool_exchange` or the `usage_prot_*` reactions carry negative flux, the model has these reactions in the reverse direction. `upgradeEcModel` (Python: `upgrade_ec_model`) turns them forward, and `loadEcModel` (Python: `load_ec_model`) does this with a warning when it loads such a model ([GECKO 3 to GECKO 4](../gecko3-to-gecko4.md)).
+
+### Simulate a chemostat
+
+In a chemostat, the growth rate equals the dilution rate and the carbon source limits growth. The first problem finds the lowest uptake of the carbon source at that growth rate, and the second problem the lowest protein pool usage at 1 % above this uptake. The uptake is a negative flux, so the lowest uptake is the maximum of the flux. The output is the glucose uptake (mmol/gDCW/h) and the protein pool usage (mg/gDCW) at a dilution rate of 0.1 1/h. The examples work on a copy of the ecModel:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+chemostat = setParam(ecModel, 'eq', params.bioRxn, 0.1);
+chemostat = setParam(chemostat, 'lb', params.c_source, -1000);
+chemostat = setParam(chemostat, 'obj', params.c_source, 1);
+sol = solveLP(chemostat);
+
+chemostat = setParam(chemostat, 'lb', params.c_source, 1.01 * sol.f);
+chemostat = setParam(chemostat, 'obj', 'prot_pool_exchange', -1);
+sol = solveLP(chemostat);
+fprintf('glucose uptake: %.3f\nprotein pool usage: %.1f\n', ...
+    -sol.x(strcmp(chemostat.rxns, params.c_source)), -sol.f)
+```
+
+```text
+glucose uptake: 1.245
+protein pool usage: 111.6
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+chemostat = ec_model.copy()
+glucose = chemostat.reactions.get_by_id(params.c_source)
+chemostat.reactions.get_by_id(params.bio_rxn).bounds = (0.1, 0.1)
+glucose.lower_bound = -1000
+chemostat.objective = glucose
+chemostat.objective_direction = "max"
+
+glucose.lower_bound = 1.01 * chemostat.slim_optimize()
+chemostat.objective = "prot_pool_exchange"
+chemostat.objective_direction = "min"
+sol = chemostat.optimize()
+print(f"glucose uptake: {-sol.fluxes[params.c_source]:.3f}")
+print(f"protein pool usage: {sol.objective_value:.1f}")
+```
+
+```text
+glucose uptake: 1.245
+protein pool usage: 111.6
+```
+:::
+::::
 
 ## Compare the solution space with the conventional GEM
 
