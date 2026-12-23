@@ -155,7 +155,7 @@ maxGrowth = sol.f
 
 ```text
 maxGrowth =
-    0.4081
+    0.4110
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -169,7 +169,7 @@ print(max_growth)
 ```
 
 ```text
-0.408084294...
+0.4109957...
 ```
 :::
 ::::
@@ -195,7 +195,7 @@ poolUsage = -sol.f   % mg/gDCW
 
 ```text
 poolUsage =
-  121.2773
+  110.8311
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -211,7 +211,7 @@ print(pool_usage)
 ```
 
 ```text
-121.277341050...
+110.83113...
 ```
 :::
 ::::
@@ -244,7 +244,7 @@ median(maxFlux - minFlux)
 
 ```text
 ans =
-    0.7183    0.4907
+    0.8427    0.6275
 ```
 
 The first value is the median range of the conventional GEM and the second value that of the ecModel.
@@ -273,8 +273,8 @@ print(ranges.median())
 ```
 
 ```text
-ecModel    0.490656
-GEM        0.718276
+ecModel    0.627495
+GEM        0.842736
 dtype: float64
 ```
 

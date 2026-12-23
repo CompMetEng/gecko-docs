@@ -119,11 +119,13 @@ When the production at maximum growth is not below 90 % of the maximum productio
 
 ## Run the scan
 
-The output is the first eight gene targets:
+The output is the first eight gene targets. The order of genes with the same slope, such as `ENO1` and `GPM1`, depends on the solver, and the Python output shows these two rows as `...`:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
+
+<!-- run-examples: skip -->
 
 ```matlab
 fseof = ecFSEOF(ecModel, prodTargetRxn, csRxn, 'nSteps', 16, 'outputFile', true);
@@ -132,17 +134,19 @@ fseof.geneTargets(1:8, :)
 
 ```text
 WARNING: Carbon source lower bound was set to -1000, but the uptake rate after
-model optimization is -27.8831.
+model optimization is -28.8003.
 ecFSEOF results stored at:
 ...ecMyModel/output
 ans =
   8x5 cell array
-    {'YOL086C'}    {'ADH1' }    {[1.0066]}    {'OE'}    {0x0 double }
-    {'YLR044C'}    {'PDC1' }    {[0.9967]}    {'OE'}    {'essential'}
-    {'YAL038W'}    {'CDC19'}    {[0.9599]}    {'OE'}    {0x0 double }
-    ...
-    ...
-    {'YDR454C'}    {'GUK1' }    {[0.6004]}    {'OE'}    {'essential'}
+    {'YOL086C'}    {'ADH1' }    {[1.0059]}    {'OE'}    {0x0 double }
+    {'YLR044C'}    {'PDC1' }    {[0.9970]}    {'OE'}    {'essential'}
+    {'YAL038W'}    {'CDC19'}    {[0.9642]}    {'OE'}    {'essential'}
+    {'YGR254W'}    {'ENO1' }    {[0.9631]}    {'OE'}    {'essential'}
+    {'YKL152C'}    {'GPM1' }    {[0.9631]}    {'OE'}    {'essential'}
+    {'YCR012W'}    {'PGK1' }    {[0.9616]}    {'OE'}    {'essential'}
+    {'YJL052W'}    {'TDH1' }    {[0.9616]}    {'OE'}    {'essential'}
+    {'YDR454C'}    {'GUK1' }    {[0.5930]}    {'OE'}    {'essential'}
 ```
 
 `rxnTargets` and `transportTargets` list the target reactions with identifier, name, absolute slope, gene rule, equation and action. `fseof.v_matrix` holds the flux of each target reaction at each step. The columns of `geneTargets` are gene, short name, mean absolute slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
@@ -159,14 +163,14 @@ result.gene_targets.head(8)
 
 ```text
       gene   name     slope action essentiality     reactions
-0  YOL086C   ADH1  1.006611     OE               r_2115_EXP_2
-1  YLR044C   PDC1  0.996674     OE    essential  r_0959_EXP_2
-2  YAL038W  CDC19  0.959863     OE               r_0962_EXP_1
-3  YGR254W   ENO1  0.958580     OE    essential  r_0366_EXP_2
-4  YKL152C   GPM1  0.958580     OE    essential  r_0893_EXP_2
-5  YCR012W   PGK1  0.956892     OE    essential        r_0892
-6  YJL052W   TDH1  0.956892     OE    essential  r_0486_EXP_2
-7  YDR454C   GUK1  0.600435     OE    essential        r_0330
+0  YOL086C   ADH1  1.005894     OE               r_2115_EXP_2
+1  YLR044C   PDC1  0.997035     OE    essential  r_0959_EXP_2
+2  YAL038W  CDC19  0.964212     OE    essential  r_0962_EXP_1
+...
+...
+5  YCR012W   PGK1  0.961563     OE    essential        r_0892
+6  YJL052W   TDH1  0.961563     OE    essential  r_0486_EXP_2
+7  YDR454C   GUK1  0.592978     OE    essential        r_0330
 ```
 
 `result.targets` is one DataFrame with the reaction targets first and the transport targets after them (column `transport`), each group ordered by the column `score`. The column `target_type` holds the action of each reaction. `result.gene_targets` has the columns `gene`, `name`, `slope` (mean absolute slope), `action`, `essentiality` and `reactions`. `result.scan` holds the fluxes at each step. `ec_fseof` writes no files; `result.targets.to_csv(...)` writes the table. The biomass reaction is read from `ec_model.adapter`, or from the argument `bio_rxn`. The argument `cs_rxn` can be left out; the check of the uptake is then not made.
@@ -181,6 +185,7 @@ The transport reactions are listed apart from the other target reactions, and ea
 | --- | --- | --- |
 | `ecFSEOF` (Python `ec_fseof`) returns no targets | no reaction reaches `corrThreshold` (Python: `correlation_threshold`) | Lower the threshold, or check the bounds of the production and carbon source reactions |
 | Error `ecFSEOF:noRange` (Python `ValueError`): there is no range to scan | the production at maximum growth is not below 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
+| In MATLAB, `ecFSEOF` does not finish with the solver GLPK | GLPK does not end the linear problem of a gene knock-out with which the ecModel does not grow | Select Gurobi with `setRavenSolver('gurobi')` |
 | Warning about the lower bound of the carbon source | the uptake at maximum growth does not reach the lower bound of the carbon source reaction | Set the lower bound to the uptake rate of the condition |
 
 ## See also
