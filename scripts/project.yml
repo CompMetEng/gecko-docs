@@ -47,7 +47,7 @@ python:
     databases: Databases
     _toplevel: Top-level
 examples:
-  solver: glpk
+  solver: highs
   matlab_preferences:
     group: RAVEN
     keys:

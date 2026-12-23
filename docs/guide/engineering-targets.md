@@ -286,7 +286,7 @@ Over-expression, the third action of the scan, has no agreed representation in a
 | --- | --- | --- |
 | `ecFSEOF` (Python `ec_fseof`) returns no targets | no reaction reaches `corrThreshold` (Python: `correlation_threshold`) | Lower the threshold, or check the bounds of the production and carbon source reactions |
 | Error `ecFSEOF:noRange` (Python `ValueError`): there is no range to scan | the production at maximum growth is not below 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
-| In MATLAB, `ecFSEOF` does not finish with the solver GLPK | GLPK does not end the linear problem of a gene knock-out with which the ecModel does not grow | Select Gurobi with `setRavenSolver('gurobi')` |
+| In MATLAB, `ecFSEOF` does not finish with the solver GLPK | GLPK does not end the linear problem of a gene knock-out with which the ecModel does not grow | Select Gurobi with `setRavenSolver('gurobi')`, or HiGHS with `setRavenSolver('highs')`, which took 23 minutes on the tuned ecModel of the `full_ecModel` tutorial |
 | Warning about the lower bound of the carbon source | the uptake at maximum growth does not reach the lower bound of the carbon source reaction | Set the lower bound to the uptake rate of the condition |
 
 ## See also

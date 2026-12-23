@@ -612,7 +612,9 @@ def _pin_solver(solver: str) -> None:
 
     raven_toolbox sets the default solver of cobra when it is imported, which can
     be in the first example of a page. ``RAVEN_PYTHON_SOLVER`` names the solver
-    that it sets.
+    that it sets. A toolbox can register an interface of its own under that name,
+    as raven_toolbox does for HiGHS, so a name that cobra does not know yet is
+    passed on and not an error here.
     """
     os.environ["RAVEN_PYTHON_SOLVER"] = solver
     try:
@@ -622,7 +624,11 @@ def _pin_solver(solver: str) -> None:
     try:
         cobra.Configuration().solver = solver
     except Exception as exc:  # noqa: BLE001 -- report, do not abort the run
-        print(f"warning: could not select solver {solver!r}: {exc}", file=sys.stderr)
+        print(
+            f"note: cobra does not know the solver {solver!r} ({exc}); "
+            "the toolbox selects it when it is imported",
+            file=sys.stderr,
+        )
 
 
 # --------------------------------------------------------------------------
