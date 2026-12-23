@@ -10,9 +10,10 @@
 # that is not defined in the package, fails the build, so this file cannot
 # rot quietly.
 #
-# Three kinds of entry:
+# Four kinds of entry:
 #   aliases    -- a genuine counterpart under a different name
 #   cobrapy    -- no geckopy function because cobrapy already covers it
+#   notes      -- how a paired function differs, shown in its row
 #   not_ported -- what Python has instead, or the reason why it has nothing
 
 aliases:
@@ -38,6 +39,20 @@ aliases:
 # such as setParam/solveLP that geckopy delegates to cobrapy are RAVEN's, not
 # GECKO's own, so they belong in raven-docs' table, not this one).
 cobrapy: {}
+
+# How the result or the call of a paired function differs, shown in its row.
+notes:
+  cmaesKcatTuning: >-
+    The two languages have different CMA-ES implementations, so the same `seed`
+    gives different kcat values.
+  constrainFluxData: >-
+    The first condition has the number 1 in MATLAB and 0 in Python.
+  getECfromDatabase: >-
+    MATLAB also reads the KEGG data of the project. Python reads it only when
+    `kegg_db` is given.
+  sigmaFitter: >-
+    When several values of sigma give the same growth rate, MATLAB returns the
+    smallest one, and Python can return a later one.
 
 not_ported:
   buildGECKOdoc: >-
