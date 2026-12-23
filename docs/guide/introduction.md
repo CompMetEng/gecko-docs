@@ -46,25 +46,21 @@ The factor 1000 converts g/gDCW to mg/gDCW. `calculateFfactor` (Python: `calcula
 
 A measured concentration adds a second limit to an enzyme: `constrainEnzConcs` (Python: `constrain_enz_concs`) sets the upper bound of its usage reaction to the measured value. The usage reaction still takes its mass from the pool, so the measured enzymes count toward the protein pool as well (see [Constrain enzymes with proteomics](proteomics.md)).
 
+## What the enzyme constraint adds
+
+An ecModel can reproduce how growth levels off at a high uptake rate and how a cell changes to a pathway that needs less protein, such as fermentation, when its *k*{sub}`cat` values are calibrated on measurements. The values are for yeast. The GEM is the one of the guide examples, and the ecModel is [ecYeastGEM](https://github.com/CompMetEng/ecModels/tree/main/ecYeastGEM), which was tuned on data that include these measurements, so they show a fit and no prediction:
+
+| Question | Conventional GEM | ecModel | Measured |
+| --- | --- | --- | --- |
+| Growth rate at a low glucose uptake (1.1 mmol/gDCW/h) | 0.091 1/h | 0.090 1/h | 0.10 1/h |
+| Growth rate at a high glucose uptake (11.1 mmol/gDCW/h) | 0.951 1/h | 0.360 1/h | 0.40 1/h |
+| Lowest growth rate with ethanol excretion | none up to 0.40 1/h | 0.32 1/h | 0.28 1/h |
+
+At the low uptake the two models grow at nearly the same rate, because the nutrient limits growth. [Compare an ecModel with measured conditions](experimental-data.md#growth-at-the-measured-uptake-rate) has the whole series, also for an ecModel that was tuned to one growth rate only and is much further from the measurements.
+
 ## Enzyme data in the model
 
-The enzyme data of an ecModel are in the field `ec` of the model (MATLAB: `ecModel.ec`, Python: `ec_model.ec`).
-
-| Field | Content | One entry per |
-| --- | --- | --- |
-| `rxns` | reaction identifiers that correspond to the reactions of the model | reaction (each isozyme has its own entry) |
-| `kcat` | *k*{sub}`cat` in 1/s; 0 marks a reaction without a *k*{sub}`cat` | reaction |
-| `source` | the source of the *k*{sub}`cat`, and after a tuning also the tuning method and the *k*{sub}`cat` before tuning | reaction |
-| `notes` | free text, empty by default | reaction |
-| `eccodes` | EC numbers | reaction |
-| `genes` | the genes that code for the enzymes; several genes of one enzyme are joined by `;` | enzyme |
-| `enzymes` | UniProt identifiers of the enzymes | enzyme |
-| `mw` | molecular weights in g/mol | enzyme |
-| `sequence` | amino acid sequences | enzyme |
-| `concs` | measured enzyme concentrations, NaN when not measured | enzyme |
-| `rxnEnzMat` (Python: `rxn_enz_mat`) | matrix that maps reactions to enzymes, with the number of copies of each subunit | reaction and enzyme |
-
-`makeEcModel` (Python: `make_ec_model`) creates the structure with the enzyme data from UniProt (and KEGG, for genes that UniProt does not match), and `assignKcats` (Python: `assign_kcats`) fills `kcat` and `source`. [ecModel YAML format](yaml-format.md) describes how a file stores the structure.
+The enzyme data of an ecModel are in the field `ec` of the model (MATLAB: `ecModel.ec`, Python: `ec_model.ec`): the *k*{sub}`cat` of each reaction with its source, and the genes, UniProt identifiers, molecular weights, sequences and measured concentrations of the enzymes. `makeEcModel` (Python: `make_ec_model`) creates the structure with the enzyme data from UniProt (and KEGG, for genes that UniProt does not match), and `assignKcats` (Python: `assign_kcats`) fills `kcat` and `source`. [ecModel YAML format](yaml-format.md) lists the fields and describes how a file stores them.
 
 ## Full and light ecModels
 

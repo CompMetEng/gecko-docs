@@ -2,7 +2,7 @@
 
 <!-- run-examples: skip-file -->
 
-These steps build an enzyme-constrained model (ecModel) from a conventional genome-scale metabolic model (GEM) with the default settings of GECKO and geckopy. At the end, the project folder holds an ecModel with *k*{sub}`cat` values and a protein pool, which reaches the growth rate of the organism, saved as a YAML file. Each step links to the page that describes the other options of that step.
+These steps build an enzyme-constrained model (ecModel) from a conventional genome-scale metabolic model (GEM) with the default settings of GECKO and geckopy. At the end, the project folder holds an ecModel with *k*{sub}`cat` values and a protein pool, which reaches the measured maximum growth rate of the organism, saved as a YAML file. Each step links to the page that describes the other options of that step.
 
 :::{div} page-place
 
@@ -301,6 +301,14 @@ if ec_model.slim_optimize() > params.gr_exp:
 :::
 ::::
 
+The growth rates in the `full_ecModel` tutorial are from one run with Gurobi, the same in MATLAB and Python, and are [not checked automatically](index.md#executed-examples). `sensitivityTuning` (Python `sensitivity_tuning`) changed 22 reactions in 25 iterations, and `sigmaFitter` (Python `fit_sigma`) kept $\sigma$ at 0.5:
+
+| | Growth rate (1/h) |
+| --- | --- |
+| Before the tuning (step 5) | 0.1156 |
+| After the tuning | 0.4120 |
+| Target, `gr_exp` | 0.41 |
+
 `sensitivityTuning` (Python `sensitivity_tuning`) selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` (Python `tuned_kcats`) lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
 
 `sigmaFitter` (Python `fit_sigma`) sets the protein pool of the ecModel and does not write the fitted $\sigma$ to `model_adapter.toml`. A later call of `setProtPoolSize` (Python `set_prot_pool_size`) without `sigma` sets the pool with the value of the file again. Give the fitted $\sigma$ in such a call.
@@ -332,17 +340,17 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 
 ## Next
 
-- [Choose the ecModel structure](ecmodel-structure.md): build a light ecModel, match the genes of the GEM to UniProt and KEGG, and add the subunit composition of enzyme complexes.
-- [Choose the *k*{sub}`cat` sources](kcat-sources.md): select another preset and compare presets before they are applied.
-- [Set custom *k*{sub}`cat` values](custom-kcats.md): give reactions curated *k*{sub}`cat` values from the literature or from measurements.
-- [Set the protein pool](protein-pool.md): calculate $f$ from proteomics data and set the protein pool of a condition.
-- [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): choose between `sensitivityTuning` (Python `sensitivity_tuning`) and evotune, and check the tuned *k*{sub}`cat` values.
-- [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md): the options of the tuning of step 6.
-- [Tune *k*{sub}`cat` values with evotune](evotune.md): fit *k*{sub}`cat` values to growth rates and exchange fluxes of one or more conditions.
-- [Constrain enzymes with proteomics](proteomics.md): limit each measured enzyme to its measured concentration.
-- [Relax proteomics constraints](relaxing-proteomics.md): loosen the proteomics constraints that prevent the measured growth rate.
-- [Objectives, flux ranges and sampling](analysis.md): simulate with other objectives, calculate flux ranges and sample solutions.
-- [Enzyme usage and bottlenecks](enzyme-usage.md): report which enzymes a solution uses and which limit the objective.
+The ecModel reaches the growth rate that it was tuned to. This does not show that it is right in another condition.
+
+| Goal | Page |
+| --- | --- |
+| Compare the ecModel with measured growth rates and exchange fluxes | [Compare an ecModel with measured conditions](experimental-data.md) |
+| Find the enzymes that limit growth | [Enzyme usage and bottlenecks](enzyme-usage.md) |
+| Find genes to change for a product | [Find engineering targets](engineering-targets.md) |
+| Limit the enzymes to measured concentrations | [Constrain enzymes with proteomics](proteomics.md) |
+| Make an ecModel of a tissue, cell line or strain | [Make a context-specific ecModel](context-ecmodel.md) |
+
+The pages of the group *Build an ecModel, step by step* in the [guide](index.md) describe the choices of each step.
 
 ## Troubleshooting
 
