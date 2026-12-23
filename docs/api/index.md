@@ -36,11 +36,13 @@ references.
 ## How the two compare
 
 GECKO and geckopy build the same models with the same algorithms, and the two
-implementations are developed together: most functions exist on both sides,
-and the few that exist on only one are tracked on the
-[MATLAB vs Python](../matlab-vs-python.md) page in both directions, not just
-as gaps in geckopy. The differences between the two implementations are in
-calling convention, not in what the functions compute:
+implementations are developed together. Most GECKO functions have a counterpart
+in geckopy. The [MATLAB vs Python](../matlab-vs-python.md) page lists the
+counterpart, the reason why there is none, or the function as not yet mapped.
+It does not list the functions that only geckopy has; those are in the Python
+API pages. A few pairs differ in what they return, as
+described in [Differences in behaviour](../gecko-to-geckopy.md#differences-in-behaviour).
+The two implementations also differ in calling convention:
 
 | | GECKO (MATLAB) | geckopy (Python) |
 |---|---|---|
@@ -48,13 +50,6 @@ calling convention, not in what the functions compute:
 | Returns | multiple outputs `[a,b] = f(...)` | one return value; the model is often mutated in place |
 | Indexing | 1-based | 0-based |
 | Missing data | often a silent default | usually raises |
-
-:::{note} A note on the two docstring styles
-geckopy's docstrings are NumPy-style, so they render as structured
-parameter/return tables. GECKO's MATLAB help blocks use the toolbox's own
-`Input:` / `Output:` convention, so they render as faithful help text rather
-than typed tables. The content is the same; only the formatting differs.
-:::
 
 Use the navigation to browse either tree, or start from the
 [MATLAB vs Python](../matlab-vs-python.md) table.

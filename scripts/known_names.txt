@@ -259,6 +259,7 @@ wildcard_limit
 writeReport
 write_report
 write_to
+xref_geneid
 zeroFlux
 zero_flux
 max_min_growth

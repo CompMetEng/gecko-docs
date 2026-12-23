@@ -127,7 +127,7 @@ print(f"Growth rate: {sol.objective_value:.4f} h-1")
 ```
 
 ```text
-Growth rate: 0.4121 h-1
+Growth rate: 0.4110 h-1
 ```
 :::
 ::::
