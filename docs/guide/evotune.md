@@ -4,86 +4,18 @@
 
 Evotune is the *k*{sub}`cat` tuning of GECKO that fits many *k*{sub}`cat` values at once to maximum growth rates and exchange fluxes, measured in one or more conditions, by minimising the root-mean-square error (RMSE) between simulated and measured values. It searches with CMA-ES (covariance matrix adaptation evolution strategy), and the trust in the source of each *k*{sub}`cat` limits how far the *k*{sub}`cat` moves. The steps are: prepare the data files, configure the tuning, rank the *k*{sub}`cat` values by their effect on the fit, review the assignment of the top *k*{sub}`cat` values, and tune. The result is an ecModel whose selected *k*{sub}`cat` values fit the data, and a list of the changed *k*{sub}`cat` values. The functions and settings carry the name: `loadEvotuneData`, `[evotune]` in `model_adapter.toml`, and in Python the module `geckopy.kcat_tuning.evotune`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares evotune with `sensitivityTuning`, which reaches one growth rate.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel with a protein pool ([Set the protein pool](protein-pool.md)) and a $\sigma$ that was not fitted, and measured growth rates or exchange fluxes.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: the `[evotune]` settings of `model_adapter.toml`.
 
-```{mermaid}
-:align: left
+Next
+: [Check a tuned *k*{sub}`cat` against its source](kcat-tuning.md#check-a-tuned-kcat-against-its-source), then [Constrain enzymes with proteomics](proteomics.md) or [Objectives, flux ranges and sampling](analysis.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose a kcat tuning<br/>(protein pool set, sigma not fitted)"]):::ctx
-  DF["prepare the data files<br/>(read by loadEvotuneData, which the tuning calls)"]
-  CG["[evotune] in model_adapter.toml"]
-  SC["screenKcatLeverage"]
-  RV["reviewKcatAssignment<br/>ecStatsFromBrenda"]:::opt
-  TP["tunePriorPenaltyWeight<br/>seeds and reproducibility"]:::opt
-  CM["cmaesKcatTuning<br/>selectTunableMask on the screen"]
-  PV --> DF --> CG --> SC --> CM
-  SC -.-> RV -.-> CM
-  SC -.-> TP -.-> CM
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  CK(["Choose a kcat tuning:<br/>check a tuned kcat"]):::ctx
-  CM -.-> CK
-  CM --> NP
-  CM --> NA
-  click PV href "kcat-tuning.html"
-  click CK href "kcat-tuning.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose a kcat tuning<br/>(protein pool set, sigma not fitted)"]):::ctx
-  DF["prepare the data files<br/>(read by load_experiment_data, which the tuning calls)"]
-  CG["[evotune] in model_adapter.toml"]
-  SC["screen_kcat_leverage"]
-  RV["review_assignment<br/>ec_stats_from_brenda"]:::opt
-  TP["tune_prior_penalty_weight<br/>seeds and reproducibility"]:::opt
-  CM["cmaes_kcat_tuning<br/>select_tunable_mask on the screen"]
-  PV --> DF --> CG --> SC --> CM
-  SC -.-> RV -.-> CM
-  SC -.-> TP -.-> CM
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  CK(["Choose a kcat tuning:<br/>check a tuned kcat"]):::ctx
-  CM -.-> CK
-  CM --> NP
-  CM --> NA
-  click PV href "kcat-tuning.html"
-  click CK href "kcat-tuning.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 
@@ -311,7 +243,7 @@ Do not run `sigmaFitter` (Python `fit_sigma`) after evotune. It changes the prot
 
 `seed` makes a run reproducible. MATLAB and Python have different CMA-ES implementations, so the same seed gives different results in the two toolboxes. In Python, a run with `n_proc` above 1 gives the same result as a run with `n_proc=1` and the same seed. `nProc` has the default 1 in MATLAB; `n_proc` has the default `cobra.Configuration().processes` in Python.
 
-Different *k*{sub}`cat` vectors can fit the data equally well, so two seeds can move a *k*{sub}`cat` in different directions. Run the tuning with a second seed and compare the large changes (above two-fold): they should be in the same direction and of similar size. If they are not, increase `prior_penalty_weight`. `tunePriorPenaltyWeight` (Python `tune_prior_penalty_weight`) runs the tuning for each value of `candidates` (default 0, 0.01, 0.03 and 0.1) and each of `seeds` (default 0 and 1), on the same set of *k*{sub}`cat` values, and reports per value the fit, the number of changed *k*{sub}`cat` values and the agreement between seeds. It costs one tuning run per value and seed, and the model is not changed.
+Different *k*{sub}`cat` vectors can fit the data equally well, so two seeds can move a *k*{sub}`cat` in different directions. Run the tuning with a second seed and compare the large changes (above two-fold): they should be in the same direction and of similar size. If they are not, increase `prior_penalty_weight`. An optional step between the screen and the tuning helps to choose this weight: `tunePriorPenaltyWeight` (Python `tune_prior_penalty_weight`) runs the tuning for each value of `candidates` (default 0, 0.01, 0.03 and 0.1) and each of `seeds` (default 0 and 1), on the same set of *k*{sub}`cat` values, and reports per value the fit, the number of changed *k*{sub}`cat` values and the agreement between seeds. It costs one tuning run per value and seed, and the model is not changed.
 
 ## Read the result
 
@@ -441,8 +373,6 @@ save_ec_model(ec_model, "ecYeastGEM_evotune.yml", adapter=adapter)
 The anaerobic rows of `fluxData.tsv` need `make_anaerobic` from `code/anaerobic.py` of the tutorial; without it, these rows are simulated with oxygen. The function is defined at module level, so the parallel processes of the screen and the tuning can import it.
 :::
 ::::
-
-<!-- Run times and RMSE of these scripts on the tutorial: to be added from a measured run. -->
 
 ### Run time and the solver
 

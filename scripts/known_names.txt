@@ -266,6 +266,9 @@ max_min_growth
 maxTime
 max_time
 sabio_rk
+maxFlux
+flagFold
+flag_fold
 
 # -- functions and methods of RAVEN, raven-toolbox, cobrapy, the tutorials and the earlier geckopy package --
 Path

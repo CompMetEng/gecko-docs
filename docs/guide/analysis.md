@@ -2,80 +2,15 @@
 
 An ecModel has the structure of a conventional GEM, so functions for a conventional GEM accept it. GECKO adds functions that take the enzyme constraints into account and map the results to the reactions of the conventional GEM. The analyses below set an objective, compute flux ranges or samples, and map the results to the conventional GEM for comparison.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel that reaches the growth rate of the condition, and its conventional GEM for the comparisons.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Next
+: [Enzyme usage and bottlenecks](enzyme-usage.md) or [Find engineering targets](engineering-targets.md).
 
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a functional or relaxed ecModel"]):::ctx
-  OB["set the objective<br/>setParam, solveLP"]
-  FV["ecFVA, plotEcFVA"]
-  RS["randomSampling (RAVEN)"]
-  MP["mapRxnsToConv"]
-  PV --> OB
-  OB --> FV
-  OB --> RS
-  OB --> MP
-  RS --> MP
-  NE(["Find engineering targets"]):::ctx
-  NU(["Enzyme usage and bottlenecks"]):::ctx
-  PV -.-> NE
-  PV -.-> NU
-  click PV href "first-ecmodel.html"
-  click NE href "engineering-targets.html"
-  click NU href "enzyme-usage.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a functional or relaxed ecModel"]):::ctx
-  OB["set the objective<br/>model.objective, model.optimize"]
-  FV["ec_fva"]
-  RS["random_sampling (raven-toolbox)"]
-  MP["map_rxns_to_conv"]
-  PV --> OB
-  OB --> FV
-  OB --> RS
-  OB --> MP
-  RS --> MP
-  NE(["Find engineering targets"]):::ctx
-  NU(["Enzyme usage and bottlenecks"]):::ctx
-  PV -.-> NE
-  PV -.-> NU
-  click PV href "first-ecmodel.html"
-  click NE href "engineering-targets.html"
-  click NU href "enzyme-usage.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

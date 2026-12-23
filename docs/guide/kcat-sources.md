@@ -4,84 +4,18 @@
 
 GECKO selects one *k*{sub}`cat` per enzymatic reaction from the *k*{sub}`cat` source files in `data/kcats`, in the order that `[kcat_assignment]` of `model_adapter.toml` defines. The result is a project with a preset (or its own stages) and the source files that the preset reads, and an ecModel with the assigned *k*{sub}`cat` values applied as enzyme constraints.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel without *k*{sub}`cat` values ([Choose the ecModel structure](ecmodel-structure.md)).
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: the preset `brenda_ec_tree`.
 
-```{mermaid}
-:align: left
+Next
+: [Set the protein pool](protein-pool.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the ecModel structure"]):::ctx
-  PR["preset or stages<br/>[kcat_assignment] in model_adapter.toml"]
-  EC["EC numbers<br/>getECfromGEM, then getECfromDatabase"]
-  SM["metabolite SMILES<br/>findMetSmiles"]
-  US["updateKcatSources<br/>one file per source in data/kcats"]
-  CO["collectKcats<br/>compare presets"]:::opt
-  AS["assignKcats"]
-  CU(["Set custom kcats"]):::ctx
-  PV --> PR
-  PR --> EC --> US
-  PR --> SM --> US
-  US --> CO --> AS
-  US --> AS
-  CU -.-> AS
-  NX(["Next: Set the protein pool"]):::ctx
-  AS --> NX
-  click PV href "ecmodel-structure.html"
-  click CU href "custom-kcats.html"
-  click NX href "protein-pool.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the ecModel structure"]):::ctx
-  PR["preset or stages<br/>[kcat_assignment] in model_adapter.toml"]
-  EC["EC numbers<br/>fill_eccodes_from_gem, then fill_eccodes_from_database"]
-  SM["metabolite SMILES<br/>find_met_smiles"]
-  US["update_kcat_sources<br/>one file per source in data/kcats"]
-  CO["collect_kcats<br/>compare presets"]:::opt
-  AS["assign_kcats"]
-  CU(["Set custom kcats"]):::ctx
-  PV --> PR
-  PR --> EC --> US
-  PR --> SM --> US
-  US --> CO --> AS
-  US --> AS
-  CU -.-> AS
-  NX(["Next: Set the protein pool"]):::ctx
-  AS --> NX
-  click PV href "ecmodel-structure.html"
-  click CU href "custom-kcats.html"
-  click NX href "protein-pool.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

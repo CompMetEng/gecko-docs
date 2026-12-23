@@ -4,78 +4,18 @@
 
 After the *k*{sub}`cat` values are assigned and the protein pool is set, an ecModel can grow more slowly than the organism. A *k*{sub}`cat` tuning changes the *k*{sub}`cat` values that limit growth so that the ecModel fits measured data. GECKO has two tunings: `sensitivityTuning` (Python `sensitivity_tuning`) reaches one maximum growth rate, and evotune (`cmaesKcatTuning`, Python `cmaes_kcat_tuning`) fits measured growth rates and exchange fluxes of one or more conditions. This page compares the two, and describes the checks that apply to the result of both: a tuned *k*{sub}`cat` against its source, and a curated value kept in `custom.tsv`. Each tuning has its own page: [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md) and [Tune *k*{sub}`cat` values with evotune](evotune.md).
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel with a protein pool that grows more slowly than the organism ([Set the protein pool](protein-pool.md)).
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: `sensitivityTuning` (Python `sensitivity_tuning`), which needs the maximum growth rate only.
 
-```{mermaid}
-:align: left
+Next
+: [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md), or [Tune *k*{sub}`cat` values with evotune](evotune.md) with measured fluxes or several growth rates.
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Set the protein pool"]):::ctx
-  DA{"Measured data"}
-  ST(["Tune kcats with sensitivityTuning"]):::ctx
-  AT(["Tune kcats with evotune"]):::ctx
-  CK["check tuned kcats against their source<br/>loadKcatSource<br/>setKcatForReactions, applyKcatConstraints"]:::opt
-  KC(["Set custom kcats<br/>to keep a curated kcat"]):::ctx
-  PV --> DA
-  DA -->|one maximum growth rate| ST
-  DA -->|measured fluxes or several growth rates| AT
-  ST -.-> CK
-  AT -.-> CK
-  CK -.-> KC
-  click PV href "protein-pool.html"
-  click ST href "standard-tuning.html"
-  click AT href "evotune.html"
-  click KC href "custom-kcats.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Set the protein pool"]):::ctx
-  DA{"Measured data"}
-  ST(["Tune kcats with sensitivity_tuning"]):::ctx
-  AT(["Tune kcats with evotune"]):::ctx
-  CK["check tuned kcats against their source<br/>load_kcat_source<br/>set_kcat_for_reactions, apply_kcat_constraints"]:::opt
-  KC(["Set custom kcats<br/>to keep a curated kcat"]):::ctx
-  PV --> DA
-  DA -->|one maximum growth rate| ST
-  DA -->|measured fluxes or several growth rates| AT
-  ST -.-> CK
-  AT -.-> CK
-  CK -.-> KC
-  click PV href "protein-pool.html"
-  click ST href "standard-tuning.html"
-  click AT href "evotune.html"
-  click KC href "custom-kcats.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 
@@ -113,7 +53,7 @@ If both hold, some *k*{sub}`cat` values are too low for the enzymes that carry m
 | Settings | the options of the function | the `[evotune]` table of `model_adapter.toml`, plus `targetImpactShare`, `popsize`, `seed` and `nProc` |
 | Protein pool afterwards | `sigmaFitter` lowers $\sigma$ when the growth rate ends above the target | $\sigma$ stays as set before the tuning; the measured growth rates are fitted by the *k*{sub}`cat` values |
 
-In a full ecModel, each iteration of `sensitivityTuning` selects the enzyme whose usage reaction carries the most flux and raises the *k*{sub}`cat` of the reaction that uses most of that enzyme; in a light ecModel, it raises the *k*{sub}`cat` of the reaction that draws most from the protein pool. `sensitivityTuning` also stops when an iteration raises growth by 1e-9 per h or less, when the model becomes infeasible, or when no enzyme usage carries flux; Python also stops after `max_iterations` (default 1000).
+In a full ecModel, each iteration of `sensitivityTuning` selects the enzyme whose usage reaction carries the most flux and raises the *k*{sub}`cat` of the reaction that uses most of that enzyme; in a light ecModel, it raises the *k*{sub}`cat` of the reaction that draws most from the protein pool. `sensitivityTuning` also stops when an iteration raises growth by 1e-9 per h or less, when the model becomes infeasible, or when no enzyme usage carries flux; Python also stops after `max_iterations` iterations, when this option is given.
 
 Evotune weights the effect of each *k*{sub}`cat` on the fit by the `sigma0_log` of its source, so a *k*{sub}`cat` from a less trusted source has a larger weight. Python also stops on a convergence criterion of the `cma` package. The `[evotune]` settings set the trust in each *k*{sub}`cat` source, the weight of growth against flux data, the penalty for moving a *k*{sub}`cat`, isozyme tying and the stopping rules.
 

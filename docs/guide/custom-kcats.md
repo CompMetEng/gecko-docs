@@ -4,76 +4,18 @@
 
 `data/kcats/custom.tsv` holds the curated *k*{sub}`cat` values of a project, for example a value from the literature or a value kept after [*k*{sub}`cat` tuning](kcat-tuning.md). The result is a `custom.tsv` that `assignKcats` (Python `assign_kcats`) reads before all other sources, and an ecModel with the custom *k*{sub}`cat` values applied.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel without *k*{sub}`cat` values ([Choose the ecModel structure](ecmodel-structure.md)), or a tuned *k*{sub}`cat` to keep ([Choose a *k*{sub}`cat` tuning](kcat-tuning.md)).
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: no custom *k*{sub}`cat` values; the page is optional.
 
-```{mermaid}
-:align: left
+Next
+: [Set the protein pool](protein-pool.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the ecModel structure"]):::ctx
-  PT(["Choose a kcat tuning: keep a tuned kcat"]):::ctx
-  G3["convertCustomKcats<br/>required when the GECKO 3 file data/customKcats.tsv exists"]:::opt
-  WR["write data/kcats/custom.tsv"]
-  AS["assignKcats<br/>custom kcats first"]
-  HB["setKcatForReactions<br/>applyKcatConstraints<br/>(model only, lost at the next assignKcats)"]:::opt
-  PV --> WR --> AS
-  PV --> G3 --> WR
-  PT -.-> WR
-  AS -.->|change by hand| HB
-  NX(["Next: Set the protein pool"]):::ctx
-  AS --> NX
-  click PV href "ecmodel-structure.html"
-  click PT href "kcat-tuning.html"
-  click NX href "protein-pool.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the ecModel structure"]):::ctx
-  PT(["Choose a kcat tuning: keep a tuned kcat"]):::ctx
-  G3["convert_custom_kcats<br/>required when the GECKO 3 file data/customKcats.tsv exists"]:::opt
-  WR["write data/kcats/custom.tsv"]
-  AS["assign_kcats<br/>custom kcats first"]
-  HB["set_kcat_for_reactions<br/>apply_kcat_constraints<br/>(model only, lost at the next assign_kcats)"]:::opt
-  PV --> WR --> AS
-  PV --> G3 --> WR
-  PT -.-> WR
-  AS -.->|change by hand| HB
-  NX(["Next: Set the protein pool"]):::ctx
-  AS --> NX
-  click PV href "ecmodel-structure.html"
-  click PT href "kcat-tuning.html"
-  click NX href "protein-pool.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

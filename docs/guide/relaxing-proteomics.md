@@ -4,78 +4,15 @@
 
 Raise the usage bounds of the enzymes that keep an ecModel constrained with proteomics below the measured growth rate, until it reaches a target growth rate. The target is the measured growth rate, or 99 % of the growth rate of the conventional genome-scale metabolic model (GEM) when the GEM does not reach the measured one. The result is an ecModel that reaches this target, a list of the enzymes whose bounds were raised and by how much, and an indication of whether the shortfall comes from the proteomics data, the *k*{sub}`cat` values, the protein pool or the metabolic network.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel with proteomics constraints that grows more slowly than measured ([Constrain enzymes with proteomics](proteomics.md)), and its conventional GEM.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Next
+: [Objectives, flux ranges and sampling](analysis.md).
 
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Constrain enzymes with proteomics"]):::ctx
-  GR{"Growth reaches the measured growth rate?"}
-  GM["constrainFluxData on the conventional GEM<br/>gives the target growth rate"]
-  RE["relaxEnzConcs (recommended)<br/>perComplex after levelling"]
-  FX["flexibilizeEnzConcs<br/>compare with relaxEnzConcs"]:::opt
-  RG["relaxProteomicsGreedy"]:::opt
-  IN["inspect the result"]
-  PV --> GR
-  GR -->|no| GM --> RE --> IN
-  GM -.->|raise in steps| FX -.-> IN
-  GM -.->|unmeasured enzymes with a lowered bound limit growth| RG -.-> IN
-  NX(["Next: Analyse an ecModel"]):::ctx
-  GR -->|yes| NX
-  IN --> NX
-  click PV href "proteomics.html"
-  click NX href "analysis.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Constrain enzymes with proteomics"]):::ctx
-  GR{"Growth reaches the measured growth rate?"}
-  GM["apply_flux_data_constraints on the conventional GEM<br/>gives the target growth rate"]
-  RE["relax_enz_concs (recommended)<br/>per_complex after levelling"]
-  FX["flexibilize_enz_concs<br/>compare with relax_enz_concs"]:::opt
-  RG["relax_proteomics_greedy"]:::opt
-  IN["inspect the result"]
-  PV --> GR
-  GR -->|no| GM --> RE --> IN
-  GM -.->|raise in steps| FX -.-> IN
-  GM -.->|unmeasured enzymes with a lowered bound limit growth| RG -.-> IN
-  NX(["Next: Analyse an ecModel"]):::ctx
-  GR -->|yes| NX
-  IN --> NX
-  click PV href "proteomics.html"
-  click NX href "analysis.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

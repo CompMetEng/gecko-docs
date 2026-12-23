@@ -290,6 +290,9 @@ html[data-theme] pre.mermaid > svg { filter: none; }
 .mermaid-fullscreen-btn { font-size: 0 !important; }
 .mermaid-fullscreen-btn::before { content: "\f065"; font: var(--fa-font-solid); font-size: .875rem; }
 .mermaid :is(.edgeLabel, .edgeLabel p) { background: var(--pst-color-background) !important; }
+/* The lines Needs, Default and Next at the top of a guide page. */
+.page-place dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1.2rem; }
+.page-place :is(dt, dd, dd p) { margin: 0; }
 .workflow-pdf code { font: 400 1rem/1.4 var(--pst-font-family-base); }
 
 /* ===== Home page: headings in the left column, content beside them ====== */
