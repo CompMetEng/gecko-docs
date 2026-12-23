@@ -4,74 +4,15 @@
 
 A context-specific GEM describes the metabolism of one tissue, cell line or strain. It is made from a generic GEM with a method such as ftINIT (`ftINIT` in RAVEN, `ftinit` in raven-toolbox). `getSubsetEcModel` (Python `get_subset_ec_model`) trims a generic ecModel to the reactions and genes of a context-specific GEM, and `setProtPoolSize` (Python `set_prot_pool_size`) sets the protein pool of the context.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: a generic ecModel without proteomics constraints, and a context-specific GEM that was made from the same generic GEM.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Next
+: [Constrain enzymes with proteomics](proteomics.md), if there are proteomics data of the context, otherwise [Objectives, flux ranges and sampling](analysis.md).
 
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a generic ecModel without proteomics constraints"]):::ctx
-  OR{"Order"}
-  BE(["Build an ecModel<br/>with the context-specific GEM"]):::ctx
-  GS["getSubsetEcModel<br/>with the context-specific GEM"]
-  SP["setProtPoolSize<br/>protein content of the context"]:::opt
-  PV --> OR
-  OR -->|context-specific GEM first| BE
-  OR -->|generic ecModel first| GS --> SP
-  NX(["Next: Constrain enzymes with proteomics of the context (optional)"]):::ctx
-  GS --> NX
-  SP --> NX
-  click PV href "first-ecmodel.html"
-  click BE href "first-ecmodel.html"
-  click NX href "proteomics.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a generic ecModel without proteomics constraints"]):::ctx
-  OR{"Order"}
-  BE(["Build an ecModel<br/>with the context-specific GEM"]):::ctx
-  GS["get_subset_ec_model<br/>with the context-specific GEM"]
-  SP["set_prot_pool_size<br/>protein content of the context"]:::opt
-  PV --> OR
-  OR -->|context-specific GEM first| BE
-  OR -->|generic ecModel first| GS --> SP
-  NX(["Next: Constrain enzymes with proteomics of the context (optional)"]):::ctx
-  GS --> NX
-  SP --> NX
-  click PV href "first-ecmodel.html"
-  click BE href "first-ecmodel.html"
-  click NX href "proteomics.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

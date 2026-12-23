@@ -4,84 +4,18 @@
 
 Load the absolute proteomics data and the exchange fluxes of one experiment, bound the usage of each measured enzyme by its concentration, set the protein pool for the experiment, and constrain the exchange reactions and the growth rate. At the end, the ecModel describes the experiment, and solving it shows whether the ecModel reaches the measured growth rate. Proteomics data require a full ecModel, which has a usage reaction per enzyme; a light ecModel has none (see [Choose the ecModel structure](ecmodel-structure.md)).
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: a full ecModel that reaches the growth rate of the organism, and the files `proteomics.tsv` and `fluxData.tsv`.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: exchange fluxes with `'loose'` bounds and the growth rate with `'max'`.
 
-```{mermaid}
-:align: left
+Next
+: [Relax proteomics constraints](relaxing-proteomics.md), if the ecModel grows more slowly than measured, otherwise [Objectives, flux ranges and sampling](analysis.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: a functional full ecModel"]):::ctx
-  LD["loadProtData<br/>fillEnzConcs"]
-  LV["levelComplexConcs"]:::opt
-  CE["constrainEnzConcs"]
-  IZ["getIsozymeCoverage<br/>zeroUnmeasuredIsozymes"]:::opt
-  FD["loadFluxData<br/>Ptot and fluxes of the condition"]
-  PP["calculateFfactor (optional)<br/>setProtPoolSize"]
-  FL["constrainFluxData<br/>exchange fluxes and growth rate"]
-  GR{"Growth reaches the measured growth rate?"}
-  PV --> LD --> LV --> CE --> IZ --> FD --> PP --> FL --> GR
-  LD --> CE
-  CE --> FD
-  NX(["Next: Relax proteomics constraints"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  GR -->|no| NX
-  GR -->|yes| NA
-  click PV href "first-ecmodel.html"
-  click NX href "relaxing-proteomics.html"
-  click NA href "analysis.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: a functional full ecModel"]):::ctx
-  LD["load_prot_data<br/>fill_enz_concs"]
-  LV["level_complex_concs"]:::opt
-  CE["constrain_enz_concs"]
-  IZ["get_isozyme_coverage<br/>zero_unmeasured_isozymes"]:::opt
-  FD["load_flux_data<br/>Ptot and fluxes of the condition"]
-  PP["calculate_f_factor (optional)<br/>set_prot_pool_size"]
-  FL["apply_flux_data_constraints<br/>exchange fluxes and growth rate"]
-  GR{"Growth reaches the measured growth rate?"}
-  PV --> LD --> LV --> CE --> IZ --> FD --> PP --> FL --> GR
-  LD --> CE
-  CE --> FD
-  NX(["Next: Relax proteomics constraints"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  GR -->|no| NX
-  GR -->|yes| NA
-  click PV href "first-ecmodel.html"
-  click NX href "relaxing-proteomics.html"
-  click NA href "analysis.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

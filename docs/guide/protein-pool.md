@@ -4,98 +4,18 @@
 
 The protein pool limits the total mass of enzymes that an enzyme-constrained model (ecModel) can use. The result is an ecModel whose `prot_pool_exchange` has an upper bound calculated from $P_{tot}$, $f$ and $\sigma$, in mg/gDCW. $\sigma$ can be lowered later, when the growth rate after `sensitivityTuning` (Python `sensitivity_tuning`) is above the measured maximum growth rate.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an ecModel with *k*{sub}`cat` values ([Choose the *k*{sub}`cat` sources](kcat-sources.md)).
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: 0.5 for each of $P_{tot}$, $f$ and $\sigma$.
 
-```{mermaid}
-:align: left
+Next
+: [Choose a *k*{sub}`cat` tuning](kcat-tuning.md), if the ecModel grows more slowly than the organism, otherwise [Constrain enzymes with proteomics](proteomics.md) or [Objectives, flux ranges and sampling](analysis.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the kcat sources"]):::ctx
-  AD["Ptot, f and sigma<br/>of the model adapter"]
-  CF["calculateFfactor<br/>f from PAXdb or proteomics"]:::opt
-  FD["loadFluxData<br/>Ptot of a condition"]:::opt
-  SP["setProtPoolSize"]
-  TU(["Tune kcats with sensitivityTuning"]):::ctx
-  AT(["Tune kcats with evotune"]):::ctx
-  SF["sigmaFitter<br/>lowers sigma when growth is above the target"]:::opt
-  PV --> AD --> SP
-  CF -.-> SP
-  FD -.-> SP
-  SP --> TU -.-> SF
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  TU --> NP
-  TU --> NA
-  SF --> NP
-  SF --> NA
-  SP -.->|evotune, no sigma fit| AT
-  AT --> NP
-  AT --> NA
-  click AT href "evotune.html"
-  click PV href "kcat-sources.html"
-  click TU href "standard-tuning.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Choose the kcat sources"]):::ctx
-  AD["Ptot, f and sigma<br/>of the model adapter"]
-  CF["calculate_f_factor<br/>f from PAXdb or proteomics"]:::opt
-  FD["load_flux_data<br/>Ptot of a condition"]:::opt
-  SP["set_prot_pool_size"]
-  TU(["Tune kcats with sensitivity_tuning"]):::ctx
-  AT(["Tune kcats with evotune"]):::ctx
-  SF["fit_sigma<br/>lowers sigma when growth is above the target"]:::opt
-  PV --> AD --> SP
-  CF -.-> SP
-  FD -.-> SP
-  SP --> TU -.-> SF
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  TU --> NP
-  TU --> NA
-  SF --> NP
-  SF --> NA
-  SP -.->|evotune, no sigma fit| AT
-  AT --> NP
-  AT --> NA
-  click AT href "evotune.html"
-  click PV href "kcat-sources.html"
-  click TU href "standard-tuning.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

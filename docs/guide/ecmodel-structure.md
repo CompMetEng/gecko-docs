@@ -4,76 +4,18 @@
 
 `makeEcModel` (Python `make_ec_model`) turns a conventional genome-scale metabolic model (GEM) into an enzyme-constrained model (ecModel) without *k*{sub}`cat` values: reversible reactions are split by direction, the enzymes of each reaction are recorded in the `ec` structure, and the protein pool is added. The result is a full or a light ecModel without *k*{sub}`cat` values, a list of the genes that have no protein data (in Python, a warning with their number), and, for an organism in the Complex Portal, the subunit stoichiometry of the enzyme complexes.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: a project folder with `model_adapter.toml` and a conventional GEM (step 1 of [Build an ecModel with the default settings](first-ecmodel.md)).
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Default
+: a full ecModel, without data on enzyme complexes.
 
-```{mermaid}
-:align: left
+Next
+: [Choose the *k*{sub}`cat` sources](kcat-sources.md).
 
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Build an ecModel, step 1"]):::ctx
-  B1["ModelAdapterManager.setDefault<br/>loadConventionalGEM"]
-  B3{"Full or light?"}
-  B4["makeEcModel<br/>calls loadDatabases"]
-  B5["makeEcModel, light<br/>calls loadDatabases"]
-  B6["getComplexData<br/>applyComplexData"]:::opt
-  PV --> B1 --> B3
-  B3 -->|full| B4 --> B6
-  B3 -->|light| B5 --> B6
-  NX(["Next: Choose the kcat sources"]):::ctx
-  B4 --> NX
-  B5 --> NX
-  B6 --> NX
-  click PV href "first-ecmodel.html"
-  click NX href "kcat-sources.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Previous: Build an ecModel, step 1"]):::ctx
-  B1["ModelAdapter.from_folder<br/>load_conventional_gem"]
-  B3{"Full or light?"}
-  B4["make_ec_model<br/>downloads the UniProt and KEGG data;<br/>load_uniprot_tsv, load_kegg_tsv read them"]
-  B5["make_ec_model, light<br/>downloads the UniProt and KEGG data;<br/>load_uniprot_tsv, load_kegg_tsv read them"]
-  B6["get_complex_data<br/>apply_complex_data"]:::opt
-  PV --> B1 --> B3
-  B3 -->|full| B4 --> B6
-  B3 -->|light| B5 --> B6
-  NX(["Next: Choose the kcat sources"]):::ctx
-  B4 --> NX
-  B5 --> NX
-  B6 --> NX
-  click PV href "first-ecmodel.html"
-  click NX href "kcat-sources.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

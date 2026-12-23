@@ -2,72 +2,15 @@
 
 A flux distribution of a full ecModel gives the amount of each enzyme that it uses. GECKO computes the usage of each enzyme in a solution, the enzymes that run at their limit, the enzymes that limit the objective, and the flux distribution that uses the least enzyme mass. These functions need a full ecModel: a light ecModel has no `usage_prot_<id>` reactions, and the functions raise an error on it ([Choose the ecModel structure](ecmodel-structure.md)).
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: a full ecModel, with or without proteomics constraints.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Next
+: [Find engineering targets](engineering-targets.md), if an enzyme limits a product.
 
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a full ecModel"]):::ctx
-  ME{"Measure"}
-  US["getEnzymeUsage<br/>reportEnzymeUsage<br/>(of a solution)"]
-  BN["getEnzymeBottlenecks"]
-  CC["getConcControlCoeffs"]
-  PF["getPfbaEnzymes"]
-  PV --> ME
-  ME -->|absolute or capacity usage| US
-  ME -->|enzymes that limit the objective| BN
-  ME -->|rise per added enzyme| CC
-  ME -->|least enzyme mass| PF
-  PF -.->|its solution| US
-  click PV href "first-ecmodel.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: a full ecModel"]):::ctx
-  ME{"Measure"}
-  US["enzyme_usage<br/>report_enzyme_usage<br/>(of a solution)"]
-  BN["get_enzyme_bottlenecks"]
-  CC["get_conc_control_coeffs"]
-  PF["pfba_enzymes"]
-  PV --> ME
-  ME -->|absolute or capacity usage| US
-  ME -->|enzymes that limit the objective| BN
-  ME -->|rise per added enzyme| CC
-  ME -->|least enzyme mass| PF
-  PF -.->|its solution| US
-  click PV href "first-ecmodel.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 

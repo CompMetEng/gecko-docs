@@ -4,90 +4,15 @@
 
 These steps build an enzyme-constrained model (ecModel) from a conventional genome-scale metabolic model (GEM) with the default settings of GECKO and geckopy. At the end, the project folder holds an ecModel with *k*{sub}`cat` values and a protein pool, which reaches the growth rate of the organism, saved as a YAML file. Each step links to the page that describes the other options of that step.
 
-<!-- workflow-place -->
-:::::{dropdown} Place in the workflow
+:::{div} page-place
 
-The diagram orders the functions of this page within the [workflow](workflow.md). Boxes with a dashed outline are optional steps, a dotted arrow is an optional path, and a diamond is a choice. Rounded boxes with a dotted outline are the context, other pages or the model to start from, and a click on one opens its page.
+Needs
+: an installation of GECKO or geckopy ([Install and upgrade](../installation/index.md)), and a conventional GEM.
 
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
+Next
+: [Choose the ecModel structure](ecmodel-structure.md), to change a default, or [Objectives, flux ranges and sampling](analysis.md), to use the ecModel.
 
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: Installation"]):::ctx
-  S1["<b>1. Create a project</b><br/>createGECKOproject<br/>fill model_adapter.toml"]
-  S2["<b>2. Make the ecModel</b><br/>ModelAdapterManager.setDefault<br/>loadConventionalGEM<br/>makeEcModel"]
-  S3["<b>3. Assign kcats</b><br/>getECfromGEM, then getECfromDatabase<br/>findMetSmiles<br/>updateKcatSources<br/>assignKcats"]
-  S4["<b>4. Set the protein pool</b><br/>setProtPoolSize"]
-  S5["<b>5. Check the growth rate</b><br/>solveLP"]
-  S6["<b>6. Tune kcats and fit sigma</b><br/>sensitivityTuning (no change when growth reaches the target)<br/>sigmaFitter when growth is above the target"]
-  S7["<b>7. Save the ecModel</b><br/>saveEcModel"]
-  PV --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
-  EV(["Tune kcats with evotune<br/>in place of step 6, with measured fluxes<br/>or several growth rates"]):::ctx
-  S5 -.-> EV -.-> S7
-  ND(["A decision page of the guide, to change a default"]):::ctx
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  S7 -.-> ND
-  S7 --> NP
-  S7 --> NA
-  click PV href "../installation/index.html"
-  click EV href "evotune.html"
-  click ND href "index.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
 :::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```{mermaid}
-:align: left
-
----
-config:
-  flowchart:
-    useMaxWidth: false
----
-flowchart TB
-  classDef opt stroke-dasharray: 5 4
-  classDef ctx fill:transparent,stroke-dasharray: 2 3
-  PV(["Start: Installation"]):::ctx
-  S1["<b>1. Create a project</b><br/>geckopy init<br/>fill model_adapter.toml"]
-  S2["<b>2. Make the ecModel</b><br/>ModelAdapter.from_folder<br/>load_conventional_gem<br/>make_ec_model"]
-  S3["<b>3. Assign kcats</b><br/>load_uniprot_tsv, load_kegg_tsv<br/>fill_eccodes_from_gem, then fill_eccodes_from_database<br/>find_met_smiles<br/>update_kcat_sources<br/>assign_kcats"]
-  S4["<b>4. Set the protein pool</b><br/>set_prot_pool_size"]
-  S5["<b>5. Check the growth rate</b><br/>model.slim_optimize"]
-  S6["<b>6. Tune kcats and fit sigma</b><br/>sensitivity_tuning (no change when growth reaches the target)<br/>fit_sigma when growth is above the target"]
-  S7["<b>7. Save the ecModel</b><br/>save_ec_model"]
-  PV --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7
-  EV(["Tune kcats with evotune<br/>in place of step 6, with measured fluxes<br/>or several growth rates"]):::ctx
-  S5 -.-> EV -.-> S7
-  ND(["A decision page of the guide, to change a default"]):::ctx
-  NP(["Next: Constrain enzymes with proteomics (optional)"]):::ctx
-  NA(["Next: Analyse an ecModel"]):::ctx
-  S7 -.-> ND
-  S7 --> NP
-  S7 --> NA
-  click PV href "../installation/index.html"
-  click EV href "evotune.html"
-  click ND href "index.html"
-  click NP href "proteomics.html"
-  click NA href "analysis.html"
-```
-:::
-::::
-:::::
 
 ## Functions
 
