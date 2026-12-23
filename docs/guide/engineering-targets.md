@@ -177,6 +177,10 @@ result.gene_targets.head(8)
 :::
 ::::
 
+The label `essential` does not show that a gene is essential for growth alone, because the production is fixed in the test. Without the fixed production, the ecModel grows after the knock-out of each of the eight genes in the output except `GUK1`: the growth rate is 0.37 1/h without `PDC1` and 0.07 1/h without `PGK1`, and 0.41 1/h without a knock-out.
+
+Check the mechanism of a target before it is used. `GUK1` is a target of the example because its reaction is part of a cycle that removes ATP: two kinase reactions convert dGMP to dGTP with 2 ATP, dGTP is hydrolysed to dGMP and diphosphate, and diphosphate is hydrolysed to phosphate. The cycle consumes the ATP that the production of ethanol makes in excess of the need of the cell. The glucose uptake is not limited in the example and reaches 129 mmol/gDCW/h at the last step, so the ATP excess and the flux of the cycle are high. For the targets of a measured condition, set the lower bound of `csRxn` (Python `cs_rxn`) to the measured uptake rate before the scan.
+
 The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean absolute slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
 
 ## Troubleshooting

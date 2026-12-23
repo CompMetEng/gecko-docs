@@ -282,6 +282,8 @@ dtype: float64
 :::
 ::::
 
+The bounds of this example are upper limits: `'max'` sets the measured growth rate as the upper bound, and `'loose'` bounds each exchange flux between 0 and the measured value. The ranges therefore include flux distributions without growth. For the ranges at a growth rate, set the lower bound of the biomass reaction on both models before the call, to a value that both models reach, for example 99 % of the lower of their two maximum growth rates. With the bounds of this example, the conventional GEM reaches 0.0876 1/h, below the measured 0.1 1/h.
+
 In MATLAB, `plotEcFVA` plots the distribution of the ranges; geckopy has no counterpart.
 
 A smaller range in the ecModel than in the conventional GEM shows a reaction that the enzyme constraints restrict. A proteomics-constrained ecModel ([Constrain enzymes with proteomics](proteomics.md)) can be added as a third column.

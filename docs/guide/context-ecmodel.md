@@ -135,7 +135,9 @@ set_prot_pool_size(ec_context, p_tot=p_tot_context)
 :::
 ::::
 
-The upper bound of `prot_pool_exchange` is copied from the generic ecModel. Call `setProtPoolSize` (Python `set_prot_pool_size`) with the total protein content of the context when it is different ([Set the protein pool](protein-pool.md)). Without the values `f` and `sigma`, `setProtPoolSize` (Python `set_prot_pool_size`) reads them from the model adapter.
+The upper bound of `prot_pool_exchange` is copied from the generic ecModel. Call `setProtPoolSize` (Python `set_prot_pool_size`) with the total protein content of the context when it is different ([Set the protein pool](protein-pool.md)). Without the values `f` and `sigma`, `setProtPoolSize` (Python `set_prot_pool_size`) reads them from the model adapter. The value of `f` depends on the enzymes of the ecModel, so calculate it again for the trimmed ecModel with `calculateFfactor` (Python `calculate_f_factor`) when proteomics data are available, and give it to `setProtPoolSize` ([Set the protein pool for the condition](proteomics.md#set-the-protein-pool-for-the-condition)).
+
+The reaction bounds are also those of the generic ecModel. The bounds of the context-specific GEM, such as its medium, are not transferred; set them on the trimmed ecModel.
 
 ## Troubleshooting
 

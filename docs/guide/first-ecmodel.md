@@ -113,6 +113,8 @@ flowchart TB
 
 GECKO or geckopy must be installed (see [Installation](../installation/index.md)). The steps need an internet connection: the UniProt data of the organism, the BRENDA files and the SMILES of the metabolites are downloaded the first time they are used. The starting GEM is a curated model in SBML or YAML format.
 
+The default *k*{sub}`cat` preset takes predictions from the OpenKineticsPredictor (OKP), a web service that needs an API key. Generate a key at [predictor.openkinetics.org](https://predictor.openkinetics.org/), and set it as the environment variable `OKP_API_KEY` or write it in the file `data/okpApiKey.txt` of the project. Without a key, step 3 reports the source `okp_kinform_h` as `failed` and the later steps still run; a reaction for which the BRENDA data give no *k*{sub}`cat` then gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat`.
+
 ## 1. Create a project
 
 The command creates the folder `ecMyModel` with the subfolders `data`, `models` and `output`, and the template `model_adapter.toml`:
@@ -274,7 +276,9 @@ decisions, report = assign_kcats(ec_model)
 
 The EC numbers come from the annotation of the GEM, and from UniProt and KEGG for the reactions that the GEM does not annotate. `updateKcatSources` (Python `update_kcat_sources`) makes the *k*{sub}`cat` source files in `data/kcats` that the preset needs and gives a table with the status of each source. The BRENDA files are downloaded the first time they are used. `assignKcats` (Python `assign_kcats`) selects one *k*{sub}`cat` per reaction from the source files, applies the *k*{sub}`cat` values to the model, and writes the decision for each reaction to `output/<model id>_kcatDecisions.tsv`.
 
-The default preset takes *k*{sub}`cat` values from BRENDA measurements of the organism and from the measurements of the same EC number in other organisms. For the reactions that these leave without a *k*{sub}`cat`, it takes the predictions of the OpenKineticsPredictor (OKP) method KinForm-H. OKP is a web service that needs an API key, set as the environment variable `OKP_API_KEY` or in the file `data/okpApiKey.txt` (a key is generated at [predictor.openkinetics.org](https://predictor.openkinetics.org/)). The first call of `updateKcatSources` (Python `update_kcat_sources`) submits the OKP job and reports the source `okp_kinform_h` as `pending`; a later call fetches the result. Call `updateKcatSources` (Python `update_kcat_sources`) again until no source is `pending`, then run `assignKcats` (Python `assign_kcats`). A source file that does not exist is skipped by `assignKcats` (Python `assign_kcats`), and a reaction without a *k*{sub}`cat` from any source gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat` (`getStandardKcat` / `assign_standard_kcat`).
+The default preset takes *k*{sub}`cat` values from BRENDA measurements of the organism and from the measurements of the same EC number in other organisms. For the reactions that these leave without a *k*{sub}`cat`, it takes the predictions of the OKP method KinForm-H, which needs the API key of [Setup](#setup).
+
+The first call of `updateKcatSources` (Python `update_kcat_sources`) submits the OKP job and reports the source `okp_kinform_h` as `pending`; a later call fetches the result. Call `updateKcatSources` (Python `update_kcat_sources`) again until no source is `pending`, then run `assignKcats` (Python `assign_kcats`). A source file that does not exist is skipped by `assignKcats` (Python `assign_kcats`), and a reaction without a *k*{sub}`cat` from any source gets a *k*{sub}`cat` from an isozyme or the standard *k*{sub}`cat` (`getStandardKcat` / `assign_standard_kcat`).
 
 [Choose the *k*{sub}`cat` sources](kcat-sources.md) describes the presets and the treatment of reactions without a *k*{sub}`cat`, and [Set custom *k*{sub}`cat` values](custom-kcats.md) describes curated *k*{sub}`cat` values.
 
@@ -374,6 +378,8 @@ if ec_model.slim_optimize() > params.gr_exp:
 
 `sensitivityTuning` (Python `sensitivity_tuning`) selects the enzyme with the highest usage, multiplies the *k*{sub}`cat` of the reaction that uses the most of this enzyme by 10, and repeats this until the model reaches `gr_exp`. `tunedKcats` (Python `tuned_kcats`) lists each changed reaction with its *k*{sub}`cat` before and after tuning, and `ec.source` of the reaction keeps the origin of the *k*{sub}`cat`, with the *k*{sub}`cat` before tuning as `prior`. [Choose a *k*{sub}`cat` tuning](kcat-tuning.md) compares the two tunings and describes how to check a tuned *k*{sub}`cat`, [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md) describes the options of this step, and [Set the protein pool](protein-pool.md#sigma-and-kcat-tuning) describes when to change $\sigma$ and when the *k*{sub}`cat` values.
 
+`sigmaFitter` (Python `fit_sigma`) sets the protein pool of the ecModel and does not write the fitted $\sigma$ to `model_adapter.toml`. A later call of `setProtPoolSize` (Python `set_prot_pool_size`) without `sigma` sets the pool with the value of the file again. Give the fitted $\sigma$ in such a call.
+
 ## 7. Save the ecModel
 
 ::::{tab-set}
@@ -394,6 +400,8 @@ save_ec_model(ec_model, "ecMyModel.yml")
 ```
 :::
 ::::
+
+The saved ecModel keeps the bound and the objective of step 5: the exchange reaction of the carbon source has the lower bound -1000. Set the uptake rate of a condition before that condition is simulated.
 
 The file is written to the `models` folder of the project. [ecModel YAML format](yaml-format.md) describes the format, which GECKO and geckopy both read. An ecModel can also be exported as SBML (MATLAB: `saveEcModel` with a file name that ends in `.xml`, Python: `cobra.io.write_sbml_model`), for use in other constraint-based tools; the SBML file does not keep the `ec` fields, so GECKO and geckopy cannot continue from it.
 
