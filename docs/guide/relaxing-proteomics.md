@@ -2,7 +2,7 @@
 
 <!-- run-examples: skip-file -->
 
-Raise the usage bounds of the enzymes that keep an ecModel constrained with proteomics below the measured growth rate, until it reaches that growth rate or the highest growth rate that the metabolic network allows. The result is an ecModel that reaches this target, a list of the enzymes whose bounds were raised and by how much, and an indication of whether the shortfall comes from the proteomics data, the *k*{sub}`cat` values, the protein pool or the metabolic network.
+Raise the usage bounds of the enzymes that keep an ecModel constrained with proteomics below the measured growth rate, until it reaches a target growth rate. The target is the measured growth rate, or 99 % of the growth rate of the conventional genome-scale metabolic model (GEM) when the GEM does not reach the measured one. The result is an ecModel that reaches this target, a list of the enzymes whose bounds were raised and by how much, and an indication of whether the shortfall comes from the proteomics data, the *k*{sub}`cat` values, the protein pool or the metabolic network.
 
 <!-- workflow-place -->
 :::::{dropdown} Place in the workflow
@@ -88,9 +88,9 @@ flowchart TB
 
 ## Setup
 
-An ecModel with concentrations applied as bounds and the exchange fluxes of the same condition, as made in [Constrain enzymes with proteomics](proteomics.md), in the variable `ecModel` (Python `ec_model`), with `fluxData` (Python `flux_data`) and `params` of that page. `relaxEnzConcs` (Python `relax_enz_concs`) also accepts an ecModel without a solution. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) start from a solution of the ecModel, so for these two the ecModel must be feasible: apply the growth rate with `'max'`.
+An ecModel with concentrations applied as bounds and the exchange fluxes of the same condition, as made in [Constrain enzymes with proteomics](proteomics.md), in the variable `ecModel` (Python `ec_model`), with `fluxData` (Python `flux_data`) and `params` of that page. `relaxEnzConcs` (Python `relax_enz_concs`) also accepts an ecModel without a solution. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) start from a solution of the ecModel, so for these two the ecModel must be feasible: apply the growth rate with `'max'`, and use `relaxEnzConcs` (Python `relax_enz_concs`) when the ecModel is still infeasible.
 
-The output on this page is from the `full_ecModel` tutorial of GECKO with yeast-GEM 9.2.0 and Gurobi.
+The output is from the `full_ecModel` tutorial of GECKO with yeast-GEM 9.2.0 and Gurobi. The ecModel has the concentrations of the first condition, with levelled complexes and with the detection limit as bound of the unmeasured isozymes.
 
 ## Find a target that the metabolic network reaches
 
@@ -104,7 +104,10 @@ The target is the measured growth rate of the condition, when the conventional G
 model = loadConventionalGEM();
 model = constrainFluxData(model, 'fluxData', fluxData, 'condition', 1);
 sol = solveLP(model);
-target = min(0.99 * sol.f, fluxData.grRate(1));
+target = fluxData.grRate(1);
+if sol.f < 0.999 * target
+    target = 0.99 * sol.f;
+end
 fprintf('Growth rate of the GEM: %.4f /h, target: %.4f /h\n', sol.f, target)
 ```
 
@@ -123,7 +126,9 @@ apply_flux_data_constraints(
     model, flux_data, condition=0, bio_rxn=params.bio_rxn, c_source=params.c_source,
 )
 gem_growth = model.slim_optimize()
-target = min(0.99 * gem_growth, float(flux_data.gr_rate[0]))
+target = float(flux_data.gr_rate[0])
+if gem_growth < 0.999 * target:
+    target = 0.99 * gem_growth
 print(f"Growth rate of the GEM: {gem_growth:.4f} /h, target: {target:.4f} /h")
 ```
 
@@ -133,7 +138,7 @@ Growth rate of the GEM: 0.0876 /h, target: 0.0867 /h
 :::
 ::::
 
-In the tutorial, the measured growth rate is 0.1 per hour. The GEM does not reach it with the measured exchange fluxes, so the target is 99 % of the growth rate of the GEM.
+The factor 0.999 allows for the numerical tolerance of the solver. In the tutorial, the measured growth rate is 0.1 per hour. The GEM does not reach it with the measured exchange fluxes, so the target is 99 % of the growth rate of the GEM.
 
 Pass the target explicitly. By default, `relaxEnzConcs` and `flexibilizeEnzConcs` (Python `relax_enz_concs` and `flexibilize_enz_concs`) read `gr_exp` from `model_adapter.toml`, which is the maximum growth rate and can differ from the growth rate of the condition.
 
@@ -154,7 +159,7 @@ Use `relaxEnzConcs` (Python `relax_enz_concs`) first, with `perComplex` (Python 
 
 `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) selects one enzyme or complex at a time; compare its result with that of `relaxEnzConcs` (Python `relax_enz_concs`). An enzyme that both methods raise limits growth in this ecModel, through its concentration or its *k*{sub}`cat`. A conclusion that depends on an enzyme that one method raises and the other does not is uncertain.
 
-Use `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) when unmeasured enzymes with a lowered bound limit growth; each enzyme that it relaxes has no bound of its own afterwards.
+Use `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) when unmeasured enzymes with a lowered bound limit growth; each enzyme that it relaxes has no bound of its own afterwards. It also relaxes an enzyme measured as 0.
 
 Run each method on the same constrained ecModel: the examples keep `ecModel` (Python: `ec_model`) unchanged and relax a copy.
 
@@ -164,7 +169,7 @@ Run each method on the same constrained ecModel: the examples keep `ecModel` (Py
 
 - The protein pool can be raised too, at `poolWeight` (Python `pool_weight`) times the price of an enzyme (default 1000).
 - `weight` `'absolute'` minimises the mg/gDCW added; the default `'relative'` minimises the sum of the folds.
-- `perComplex` (Python: `per_complex`) gives the measured subunits of a complex one x.
+- `perComplex` (Python: `per_complex`) gives the measured subunits that a complex owns one x (`getComplexFamilies` / `complex_families` groups them). A subunit with a bound of 0 has its own x.
 - An enzyme measured as 0 can be raised: its x is scaled by `floor` (default 1e-9 mg/gDCW), which makes it expensive with `'relative'`.
 - When no relaxation reaches the target, the function raises the error `relaxEnzConcs:infeasible` (Python: `ValueError`), and the bounds of the enzymes and of the protein pool are unchanged.
 
@@ -220,7 +225,7 @@ With `perComplex` (Python `per_complex`), the measured subunits of a complex (as
 
 When the ecModel has no solution before the relaxation, the function warns (MATLAB: `flexibilizeEnzConcs:infeasible`) and returns an empty result (MATLAB: a `flexEnz` structure with empty fields).
 
-In the tutorial, `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) with `perComplex` (Python `per_complex`) and the default options stops at a growth rate of 0.036 per hour, because `P18239` reaches the limit of 5 selections. The example therefore removes the limit:
+In the tutorial, `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) with `perComplex` (Python `per_complex`) and the default options stops at a growth rate of 0.036 per hour, because `P18239` reaches the limit of 5 selections. The example therefore removes the limit. Omit `perComplex` (Python `per_complex`) when the complexes are not levelled:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -300,7 +305,7 @@ Growth rate: 0.0868 /h, relaxed enzymes: 102
 :::
 ::::
 
-Before the target is reached, several enzymes limit growth together and their shadow prices are not unique, so the order of the enzymes, and with it the number of relaxed enzymes, depends on the solution that the solver returns. In the tutorial, the two languages relax different numbers of enzymes. The default of 100 steps does not suffice, so the example sets `maxIterations` (Python `max_iterations`) to 200.
+Before the target is reached, several enzymes limit growth together and their shadow prices are not unique, so the order of the enzymes, and with it the number of relaxed enzymes, depends on the solution that the solver returns. In the tutorial, two runs in MATLAB relaxed 117 and 122 enzymes, and the run in Python 102. The default of 100 steps does not suffice, so the example sets `maxIterations` (Python `max_iterations`) to 200.
 
 ## Inspect the result
 
@@ -392,9 +397,11 @@ A relaxation raises bounds and does not identify the cause of the limitation. Th
 - **Many enzymes relaxed.** Uncertain concentrations, a wrong unit in `proteomics.tsv` or low *k*{sub}`cat` values of many enzymes can be the cause. Check the unit first, and compare the *k*{sub}`cat` values of the relaxed enzymes with their sources. Stricter filters in `loadProtData` (Python `load_prot_data`), for example a lower `maxRSD` (Python `max_rsd`), remove the uncertain concentrations, and their enzymes then draw from the protein pool without a bound of their own.
 - **One enzyme selected many times**, or `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) stops at the limit of selections of the enzyme. The message is that the enzyme "seems to be problematic" in MATLAB, and "iter limit reached" in Python. With the default options, 5 selections raise a bound to at most 11 times the concentration, so the target can still be within reach. A higher `foldChange` (Python `fold_change`), or an `iterPerEnzyme` (Python `iter_per_enzyme`) of 0, continues the relaxation. The *k*{sub}`cat` of the enzyme can also be too low for this condition. Check the *k*{sub}`cat` against its source (see [Check a tuned *k*{sub}`cat` against its source](kcat-tuning.md#check-a-tuned-kcat-against-its-source) and [Choose the *k*{sub}`cat` sources](kcat-sources.md)).
 - **The protein pool is raised.** The pool from $P_{tot}$, $f$ and $\sigma$ is smaller than the protein that the condition needs, for example when sigma was fitted to another condition (see [Set the protein pool](protein-pool.md)).
-- **The target is not reached.** The enzyme constraints can still be the cause. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) without `perComplex` (Python `per_complex`) tests one enzyme at a time, so it can find no limiting enzyme when several enzymes limit growth together. It then solves the ecModel with the bounds of all measured enzymes and of the protein pool raised together, and after that with the bounds of all enzymes raised. The message states which of the two increases the growth rate, or that the growth rate is not related to enzyme constraints. `relaxEnzConcs` (Python `relax_enz_concs`) can reach a target that several measured enzymes limit together. `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) does not raise the protein pool, so the pool can still limit growth when `converged` is false. `relaxEnzConcs` (Python `relax_enz_concs`) raises all measured bounds and the protein pool together. Its error `relaxEnzConcs:infeasible` (Python: a `ValueError`) means that no such relaxation reaches the target. The message names the unmeasured enzymes with a lowered bound when these limit growth, because this function does not raise them. Otherwise it states that the target is not limited by protein, and the cause is the metabolic network or the exchange fluxes. In that case, compare the target with the growth rate of the conventional GEM (see [Find a target that the metabolic network reaches](#find-a-target-that-the-metabolic-network-reaches)).
+- **`relaxEnzConcs` (Python `relax_enz_concs`) does not reach the target.** It raises all measured bounds and the protein pool together, so its error `relaxEnzConcs:infeasible` (Python: a `ValueError`) means that no such relaxation reaches the target. The message names the unmeasured enzymes with a lowered bound when these limit growth, because this function does not raise them. Otherwise it states that the target is not limited by protein, and the cause is the metabolic network or the exchange fluxes. In that case, compare the target with the growth rate of the conventional GEM (see [Find a target that the metabolic network reaches](#find-a-target-that-the-metabolic-network-reaches)).
+- **`flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) does not reach the target.** The enzyme constraints can still be the cause. Without `perComplex` (Python `per_complex`), the function tests one enzyme at a time, so it can find no limiting enzyme when several enzymes limit growth together. It then solves the ecModel with the bounds of all measured enzymes and of the protein pool raised together, and after that with the bounds of all enzymes raised. The message states which of the two increases the growth rate, or that the growth rate is not related to enzyme constraints.
+- **`relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) does not reach the target.** It does not raise the protein pool, so the pool can still limit growth when `converged` is false.
 
-With the measured growth rate of 0.1 per hour as target, no method succeeds in the tutorial, because the conventional GEM does not reach it. `relaxEnzConcs` (Python `relax_enz_concs`) raises `relaxEnzConcs:infeasible` (Python: a `ValueError`), whose message gives the maximum growth rate without protein limits, 0.0875691 per hour. `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) stops with the error that it did not converge in 100 iterations (Python: a `RuntimeError`).
+With the measured growth rate of 0.1 per hour as target, no method reaches the target in the tutorial, because the conventional GEM does not reach it. `relaxEnzConcs` (Python `relax_enz_concs`) raises `relaxEnzConcs:infeasible` (Python: a `ValueError`), whose message gives the maximum growth rate without protein limits, 0.0875691 per hour. `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) stops with the error that it did not converge in 100 iterations (Python: a `RuntimeError`).
 
 ## Check the *k*{sub}`cat` values of the relaxed enzymes
 
@@ -405,7 +412,8 @@ A *k*{sub}`cat` that is too low makes an enzyme limit growth, and the relaxation
 :sync: matlab
 
 ```matlab
-[evidence, summary] = kcatEvidence(ecModel, 'enzymes', flexEnz.uniprotIDs);
+enzymes = setdiff(flexEnz.uniprotIDs, 'prot_pool', 'stable');
+[evidence, summary] = kcatEvidence(ecModel, 'enzymes', enzymes);
 summary(1:6, [1:6 9:end])
 ```
 
@@ -429,7 +437,8 @@ ans =
 ```python
 from geckopy import kcat_evidence
 
-evidence = kcat_evidence(ec_model, enzymes=list(flex_result.uniprot_ids))
+enzymes = [u for u in flex_result.uniprot_ids if u != "prot_pool"]
+evidence = kcat_evidence(ec_model, enzymes=enzymes)
 evidence.summary.drop(columns=["enzymes", "eccodes"]).head(6)
 ```
 
@@ -448,18 +457,20 @@ evidence.summary.drop(columns=["enzymes", "eccodes"]).head(6)
 
 `summary` has one row per reaction of these enzymes, and the output shows its first six rows without the columns `enzymes` and `eccodes`. `tuned` is false in these rows: `sensitivityTuning` (Python `sensitivity_tuning`) did not raise the *k*{sub}`cat` of these reactions.
 
-A *k*{sub}`cat` that is lower than the values of the other sources can be replaced by one of them in `custom.tsv` (see [Set custom *k*{sub}`cat` values](custom-kcats.md)), which removes the cause of the relaxation. A *k*{sub}`cat` within the range of the sources does not explain the relaxation, and the protein pool, the exchange fluxes and the measured concentrations remain to be checked. `flexEnz.uniprotIDs` (Python `flex_result.uniprot_ids`) also lists `prot_pool` when the relaxation raised the protein pool exchange. Remove it before the call, because `kcatEvidence` (Python `kcat_evidence`) raises an error for an identifier that `ec.enzymes` does not list.
+A *k*{sub}`cat` that is lower than the values of the other sources can be replaced by one of them in `custom.tsv` (see [Set custom *k*{sub}`cat` values](custom-kcats.md)), which removes the cause of the relaxation. A *k*{sub}`cat` within the range of the sources does not explain the relaxation, and the protein pool, the exchange fluxes and the measured concentrations remain to be checked. `flexEnz.uniprotIDs` (Python `flex_result.uniprot_ids`) also lists `prot_pool` when the relaxation raised the protein pool exchange. The examples remove it before the call, because `kcatEvidence` (Python `kcat_evidence`) raises an error for an identifier that `ec.enzymes` does not list.
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
-| `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) warns about enzymes with a concentration of 0 and does not reach the target | a bound of 0 cannot be raised by a factor | Use `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`), or load the data with `zerosAsMeasured` (Python: `zeros_as_measured`) false |
-| `flexibilizeEnzConcs:infeasible` (Python: a logged warning) and an empty result | the ecModel has no solution before the relaxation | Apply the growth rate with `'max'`; check the exchange fluxes |
+| `relaxEnzConcs:infeasible` (Python: `ValueError` from `relax_enz_concs`) | the metabolic network, the exchange fluxes or an unmeasured enzyme with a lowered bound limits growth below the target | Read the message, and see [Find a target that the metabolic network reaches](#find-a-target-that-the-metabolic-network-reaches) |
+| `relaxEnzConcs:noMeasured` (Python: `ValueError` from `relax_enz_concs`) | no enzyme has a concentration | Run `fillEnzConcs` and `constrainEnzConcs` (Python: `fill_enz_concs` and `constrain_enz_concs`) |
+| `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) warns about enzymes with a concentration of 0 and does not reach the target | a bound of 0 cannot be raised by a factor | Use `relaxEnzConcs` (Python: `relax_enz_concs`) or `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`), or load the data with `zerosAsMeasured` (Python: `zeros_as_measured`) false |
+| `flexibilizeEnzConcs:infeasible` (Python: a logged warning) and an empty result | the ecModel has no solution before the relaxation | Use `relaxEnzConcs` (Python: `relax_enz_concs`), or apply the growth rate with `'max'`; check the exchange fluxes |
 | Python: `flexibilize_enz_concs` raises `ValueError` | no enzyme has a concentration, or `exp_growth` is not given and `gr_exp` is not set | Run `fill_enz_concs` and `constrain_enz_concs`; pass `exp_growth` |
-| `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) raises an error (Python: a `RuntimeError`) | the number of relaxations reached `maxIterations` (Python: `max_iterations`) without reaching the target, and candidates are left | Raise `maxIterations` (Python: `max_iterations`), or use `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) |
+| `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) raises an error (Python: a `RuntimeError`) | the number of relaxations reached `maxIterations` (Python: `max_iterations`) without reaching the target, and candidates are left | Check that the conventional GEM reaches the target, raise `maxIterations` (Python: `max_iterations`), or use `relaxEnzConcs` (Python: `relax_enz_concs`) |
 | The growth rate after `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) is slightly below the target | the final pass minimises the pool usage within 0.25 % of the target growth rate | The difference is within 0.25 % of the target |
-| The relaxed ecModel is much less constrained than the data | `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) sets each relaxed bound to 1000 | Use `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) |
+| The relaxed ecModel is much less constrained than the data | `relaxProteomicsGreedy` (Python: `relax_proteomics_greedy`) sets each relaxed bound to 1000 | Use `relaxEnzConcs` or `flexibilizeEnzConcs` (Python: `relax_enz_concs` or `flexibilize_enz_concs`) |
 
 ## See also
 
