@@ -1,0 +1,76 @@
+# The function names of GECKO 3 that GECKO 4 does not have, or keeps in
+# src/deprecated. gen_api_pages.py lists them on the page "Find a function" and
+# stops when a name or its replacement does not match the GECKO source.
+#
+#   former  -- the GECKO 3 names that have the same replacement
+#   now     -- the GECKO 4 functions that replace them
+#   change  -- removed, renamed, merged, wrapper (renamed, with the GECKO 3 name
+#              kept), deprecated (still works and prints a warning) or stub
+#              (only raises an error with its replacement)
+#   note    -- what a reader has to know besides the names
+version: GECKO 3
+current: GECKO 4
+text: >-
+  The names of GECKO 3 (3.2.5) that GECKO 4 removed, renamed or deprecated. A name that is not
+  listed is the same in GECKO 4; the arguments and the results can differ, see
+  [GECKO 3 to GECKO 4](gecko3-to-gecko4.md).
+names:
+  # Renamed
+  - former: [startGECKOproject]
+    now: [createGECKOproject]
+    change: wrapper
+  - former: [copyECtoGEM]
+    now: [applyECcodes]
+    change: wrapper
+  - former: [enzymeUsage]
+    now: [getEnzymeUsage]
+    change: wrapper
+  - former: [updateGECKOdoc]
+    now: [buildGECKOdoc]
+    change: wrapper
+  - former: [getKcatAcrossIsozymes]
+    now: [fillKcatsFromIsozymes]
+    change: wrapper
+  - former: [selectKcatValue]
+    now: [assignKcatValues]
+    change: wrapper
+  - former: [pfbaEnzymes]
+    now: [getPfbaEnzymes]
+    change: wrapper
+  - former: [mergeDLKcatAndFuzzyKcats]
+    now: [mergeKcats]
+    change: wrapper
+    note: "`mergeKcats` merges kcat lists of any number of sources."
+
+  # Deprecated
+  - former: [updateProtPool]
+    now: [setProtPoolSize]
+    change: deprecated
+    note: Use the protein content of the condition. On an ecModel of GECKO 3.2.0 or later it raises an error.
+  - former: [applyCustomKcats]
+    now: [convertCustomKcats]
+    change: deprecated
+    note: "`convertCustomKcats` writes the file that `collectKcats` and `assignKcats` read."
+  - former: [readDLKcatOutput]
+    now: [kcatsFromDLKcat]
+    change: deprecated
+    note: "Use the option `'via', 'file'`."
+
+  # Removed
+  - former: [runDLKcat, writeDLKcatInput]
+    now: [kcatsFromDLKcat]
+    change: stub
+    note: "Use the option `'via', 'docker'`."
+  - former: [findMaxValue]
+    now: [kcatsFromBrenda, kcatsFromECTree]
+    change: stub
+  - former: [bayesianSensitivityTuning, abc_max, getrSample, updateprior]
+    now: [cmaesKcatTuning]
+    change: stub
+    note: The data files of the new function are described in [Experimental data](guide/experimental-data.md).
+  - former: [addCarbonNum, getcarbonnum]
+    change: stub
+    note: "`computeCarbonWeights` of RAVEN returns the carbon weight of each exchange reaction."
+  - former: [truncateValues]
+    change: removed
+    note: "Use `round(x, 6, 'significant')`."
