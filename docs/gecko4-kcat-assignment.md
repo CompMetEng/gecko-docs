@@ -47,7 +47,7 @@ When a stage lists `custom`, `data/kcats/custom.tsv` does not exist and the GECK
 | `gecko_median` | custom *k*{sub}`cat` values; BRENDA median without EC wildcards (origin 1 to 4); DLKcat; then the other BRENDA matches (EC wildcards, origin 3 to 6; specific activities, origin 5 and 6) |
 | `gecko_classic` | as `gecko_median` with the BRENDA maximum and the specific-activity matches above DLKcat (origin up to 6), the order of the GECKO 3 tutorial |
 
-The tutorial `full_ecModel` uses `gecko_classic`. A project lists the stages in `[[kcat_assignment.stage]]` tables in place of a preset:
+A project can list its own stages in `[[kcat_assignment.stage]]` tables in place of a preset:
 
 ```toml
 [kcat_assignment]
@@ -72,12 +72,12 @@ Against measured *k*{sub}`cat` values hidden from the search, the EC tree was cl
 | Entry | Meaning |
 | --- | --- |
 | `brenda (wc=0, origin=1)` | a BRENDA match, with the number of EC levels that were wildcarded (`wc`) and the organism closeness of the match (`origin`) |
-| `combined (sd=0.61, n=6)` | the combination of `n` sources, with the uncertainty `sd` in log10 units |
+| `combined (sd=1.94, n=1)` | the combination of `n` sources, with the uncertainty `sd` in log10 units. An OKP prediction that a preset uses alone also has this origin, with `n=1` |
 | `custom`, `standard`, `isozymes` | a curated *k*{sub}`cat`, the standard *k*{sub}`cat`, and the mean over the isozymes of the reaction |
 | `manual` | a *k*{sub}`cat` that `setKcatForReactions` (Python `set_kcat_for_reactions`) set |
 | `brenda (wc=0, origin=2) \| tuned=cmaes (prior=6.55)` | a *k*{sub}`cat` that tuning changed, with the *k*{sub}`cat` before the first tuning as `prior` |
 
-The origin is the label of the *k*{sub}`cat` source in lower case with underscores (`brenda`, `ec_tree`, `okp_kinform_h`). The detail has the pairs `wc` and `origin` for a BRENDA match and `sd` and `n` for a combined value. The assignment writes a new origin and drops a tuning status. `sensitivityTuning` and `cmaesKcatTuning` (Python `sensitivity_tuning` and `cmaes_kcat_tuning`) keep the origin and detail of every *k*{sub}`cat` they change and add their method, `sensitivity` or `cmaes`, to the tuning status. The `prior` stays the *k*{sub}`cat` before the first tuning, and a second tuning with the same method adds nothing.
+The origin is the label of the *k*{sub}`cat` source in lower case with underscores (`brenda`, `ec_tree`, or `okp_kinform_h` when a `select` stage reads the OKP predictions). The detail has the pairs `wc` and `origin` for a BRENDA match and `sd` and `n` for a combined value. The assignment writes a new origin and drops a tuning status. `sensitivityTuning` and `cmaesKcatTuning` (Python `sensitivity_tuning` and `cmaes_kcat_tuning`) keep the origin and detail of every *k*{sub}`cat` they change and add their method, `sensitivity` or `cmaes`, to the tuning status. The `prior` stays the *k*{sub}`cat` before the first tuning, and a second tuning with the same method adds nothing.
 
 `parseKcatSource` and `formatKcatSource` (Python `parse_kcat_source` and `format_kcat_source`) read and write these entries. The parser returns the origin as it was written, the detail pairs (a number when the value is a plain decimal number, text otherwise), the tuning methods and the prior. An entry that does not follow the form is read as one origin without detail, so an entry that an earlier release wrote stays readable. The formatter writes the origin in lower case with underscores, a number with six significant digits and a prior only together with a tuning status. A detail pair without a value, with an infinite value or with a key that does not start with a letter is left out. An empty origin with a detail or a tuning status is written as `unknown`.
 
@@ -110,7 +110,7 @@ text = format_kcat_source("brenda", {"wc": 0, "origin": 2}, ["cmaes"], 6.55)
 :::
 ::::
 
-Functions that read `ec.source` use the origin. `getStandardKcat` and `removeStandardKcat` (Python `assign_standard_kcat` and `remove_standard_kcat`) treat a row as the standard *k*{sub}`cat` when its origin is `standard` and it has no tuning status, so a standard *k*{sub}`cat` that tuning changed is kept. The trust tiers of evotune group the *k*{sub}`cat` values by the origin.
+Functions that read `ec.source` use the origin. `getStandardKcat` and `removeStandardKcat` (Python `assign_standard_kcat` and `remove_standard_kcat`) treat a row as the standard *k*{sub}`cat` when its origin is `standard` and it has no tuning status. `removeStandardKcat` (Python `remove_standard_kcat`) removes every row of the pseudo-enzyme from `ec`, tuned or not, and keeps a tuned standard *k*{sub}`cat` of a reaction that has its own enzyme. The trust tiers of evotune group the *k*{sub}`cat` values by the origin.
 
 ## Run the assignment
 
@@ -135,7 +135,7 @@ decisions, report = assign_kcats(ec_model)   # changes ec_model in place
 :::
 ::::
 
-`updateKcatSources` (Python `update_kcat_sources`) has the option `dryRun` (Python `dry_run`), which reports what would be gathered without gathering it. A source that needs an OpenKineticsPredictor API key (`okp_<method>`, and `dlkcat` when `data/DLKcat.tsv` does not exist) gets the status `failed` when it is gathered and no key is found. `dryRun` (Python `dry_run`) does not check the key. A `[kcat_sources.<name>]` table overrides the keys that it sets and keeps the other settings of the preset for that source. A file is outdated when its header records other settings than the preset and `[kcat_sources.<name>]` ask for, or for `brenda`, `ec_tree` and `homologs` another BRENDA release than the files in use. `custom.tsv` and other files it cannot gather are left as they are.
+`updateKcatSources` (Python `update_kcat_sources`) has the option `dryRun` (Python `dry_run`), which reports what would be gathered without gathering it. A source that needs an OpenKineticsPredictor API key (`okp_<method>`, and `dlkcat` when `data/DLKcat.tsv` does not exist) gets the status `failed` when it is gathered and no key is found. `dryRun` (Python `dry_run`) does not check the key. A `[kcat_sources.<name>]` table overrides the keys that it sets and keeps the other settings of the preset for that source. A file is outdated when its header records other settings than the preset and `[kcat_sources.<name>]` ask for, other EC numbers, enzymes, sequences or SMILES than those of the ecModel, or for `brenda`, `ec_tree` and `homologs` another BRENDA release than the files in use ([Gather the source files](guide/kcat-sources.md#gather-the-source-files)). `custom.tsv` and other files it cannot gather are left as they are.
 
 ## Troubleshooting
 

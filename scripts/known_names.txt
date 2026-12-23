@@ -262,9 +262,13 @@ write_to
 zeroFlux
 zero_flux
 max_min_growth
+maxTime
+max_time
+sabio_rk
 
 # -- functions and methods of RAVEN, raven-toolbox, cobrapy, the tutorials and the earlier geckopy package --
 Path
+checkRaven
 exportModel
 flux_variability_analysis
 from_folder

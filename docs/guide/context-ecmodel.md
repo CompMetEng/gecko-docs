@@ -110,7 +110,7 @@ On this way, the context-specific GEM is the GEM of a project, and every step of
 
 ## Trim the generic ecModel
 
-`getSubsetEcModel` (Python `get_subset_ec_model`) removes the genes that the context-specific GEM does not have, with the enzymes and reactions that depend on them, and then the reactions whose identifier (without `_REV` and `_EXP_<n>`) is not in the context-specific GEM. The `usage_prot_*` reactions of the remaining enzymes and `prot_pool_exchange` are kept, with their bounds. Both models must come from the same GEM: a reaction of the context-specific GEM that the ecModel does not have raises an error. The function warns when a `usage_prot_*` reaction of the generic ecModel has an upper bound other than 1000, because enzyme concentrations of the generic model may not apply to the context.
+`getSubsetEcModel` (Python `get_subset_ec_model`) removes the genes that the context-specific GEM does not have, with the enzymes and reactions that depend on them, and then the reactions whose identifier (without `_REV` and `_EXP_<n>`) is not in the context-specific GEM. An enzyme that several genes code for stays, with the remaining genes, until all its genes are removed. In a light ecModel, the row of `ec.rxns` of an isozyme that needs a removed gene is removed. The `usage_prot_*` reactions of the remaining enzymes and `prot_pool_exchange` are kept, with their bounds. Both models must come from the same GEM: a reaction of the context-specific GEM that the ecModel does not have raises an error. The function warns when a `usage_prot_*` reaction of the generic ecModel has an upper bound other than 1000, because enzyme concentrations of the generic model may not apply to the context.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

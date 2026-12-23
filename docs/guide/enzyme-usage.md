@@ -190,7 +190,7 @@ The usage data has one entry per enzyme of `ec.enzymes` that has a usage reactio
 | --- | --- | --- |
 | `protID` / `prot_id` | UniProt identifier | (none) |
 | `absUsage` / `abs_usage` | absolute usage: the absolute flux of `usage_prot_<id>` | mg/gDCW |
-| `UB` / `ub` | upper bound of `usage_prot_<id>`; after `flexibilizeEnzConcs` (Python: `flexibilize_enz_concs`) this can be above the measured concentration | mg/gDCW |
+| `UB` / `ub` | upper bound of `usage_prot_<id>`; after a [relaxation](relaxing-proteomics.md) this can be above the measured concentration | mg/gDCW |
 | `capUsage` / `cap_usage` | capacity usage: `absUsage / UB` (Python: `abs_usage / ub`), the fraction of the available enzyme that the solution uses | fraction |
 | `fluxes` | the flux distribution that was given | units of the reactions |
 | `measuredProtein`, `demandedProtein`, `demandRatio` (Python: `measured_protein`, `demanded_protein`, `demand_ratio`) | sum of the measured concentrations in `ec.concs`, sum of the absolute usage of the same enzymes, and their ratio | mg/gDCW; ratio |
@@ -200,7 +200,7 @@ The option `zero` (Python `include_zero`) (default true) set to false leaves out
 
 For an enzyme without a measured concentration, `UB` (Python `ub`) is 1000 mg/gDCW, so its capacity usage is close to 0 and has no meaning. Capacity usage applies to enzymes with a measured concentration. When `UB` (Python: `ub`) is 0, the capacity usage is NaN in Python and NaN or Inf in MATLAB.
 
-A `demandRatio` (Python `demand_ratio`) above 1 means that the solution uses more of the measured enzymes than was measured. This happens when the usage bounds are above the measurements, for instance after `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) ([Relax proteomics constraints](relaxing-proteomics.md)). A ratio at or below 1 does not exclude that one enzyme exceeds its measurement, because the sum is over all measured enzymes. Measured enzymes that carry no flux increase `measuredProtein` (Python `measured_protein`), so `demandRatioActive` (Python `demand_ratio_active`) is the ratio to read for a conflict among the active enzymes. The ratio is NaN when no concentration is measured.
+A `demandRatio` (Python `demand_ratio`) above 1 means that the solution uses more of the measured enzymes than was measured. This happens when the usage bounds are above the measurements, for instance after `relaxEnzConcs` (Python `relax_enz_concs`) ([Relax proteomics constraints](relaxing-proteomics.md)). A ratio at or below 1 does not exclude that one enzyme exceeds its measurement, because the sum is over all measured enzymes. Measured enzymes that carry no flux increase `measuredProtein` (Python `measured_protein`), so `demandRatioActive` (Python `demand_ratio_active`) is the ratio to read for a conflict among the active enzymes. The ratio is NaN when no concentration is measured.
 
 ## Read the usage report
 
@@ -384,5 +384,5 @@ The usage reactions must have a lower bound of 0. MATLAB raises an error when a 
 
 - [Analyse an ecModel](analysis.md): objectives, flux variability and the other analyses of the flux distribution.
 - [Constrain enzymes with proteomics](proteomics.md): the measured concentrations that give the enzymes their own bounds.
-- [Relax proteomics constraints](relaxing-proteomics.md): `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`), which use control coefficients and shadow prices to select the constraints to relax.
+- [Relax proteomics constraints](relaxing-proteomics.md): the functions that raise the bounds of the enzymes that limit growth.
 - [API reference](../api/index.md) and [MATLAB vs Python](../matlab-vs-python.md): the signature of each function in the table.

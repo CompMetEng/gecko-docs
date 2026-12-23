@@ -187,7 +187,7 @@ Inspect the nonzero fluxes, through the exchange reactions or through all reacti
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The flux of `prot_pool_exchange` is in mg/gDCW:
+Through exchange reactions (reactions without substrates or without products, as `getExchangeRxns` defines them; the `usage_prot_<id>` reactions have the protein pool as substrate and the enzyme pseudometabolite as product, so the list contains `prot_pool_exchange` and no usage reaction). The flux of `prot_pool_exchange` is in mg/gDCW, and the flux of `r_2111` is the growth rate in 1/h:
 
 ```matlab
 printFluxes(ecModel, sol.x)

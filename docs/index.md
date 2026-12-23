@@ -18,7 +18,7 @@
 git clone --depth=1 https://github.com/CompMetEng/GECKO
 ```
 
-The clone is the development version, the `develop` branch. The [tags page](https://github.com/CompMetEng/GECKO/tags) lists the releases, and `--branch <tag>` selects one. Run `GECKOInstaller.install` in MATLAB. GECKO 4 needs RAVEN 3.0.0b3 or later.
+The clone is the latest release, the `main` branch. `--branch develop` selects the development version, and `--branch <tag>` selects a release of the [tags page](https://github.com/CompMetEng/GECKO/tags). Run `GECKOInstaller.install` in MATLAB. GECKO 4 needs RAVEN 3.0.0b3 or later.
 :::
 :::{tab-item} MATLAB (Add-Ons)
 
@@ -27,10 +27,10 @@ Home, Add-Ons, Get Add-Ons, search for "GECKO Toolbox". The Add-On installs the 
 :::{tab-item} Python (pip)
 
 ```bash
-pip install --pre geckopy
+pip install "geckopy>=4.0.0b1"
 ```
 
-`--pre` is required: the GECKO 4 releases of geckopy and the releases of raven-toolbox that it depends on are pre-releases. Without `--pre`, pip installs geckopy 2.0.2, an earlier and unrelated package of the same name.
+The version specifier selects the GECKO 4 releases of geckopy, which are pre-releases, and the matching release of raven-toolbox. Without it, pip installs geckopy 2.0.2, the Python package of GECKO 2.
 :::
 :::{tab-item} Python (git)
 
@@ -89,7 +89,7 @@ Trims a generic ecModel to the reactions and genes of a tissue, cell line or str
 
 ## Quick start
 
-The example loads the ecModel of *Saccharomyces cerevisiae* from a project folder, sets growth as the objective and runs FBA. The project folder `ecYeastGEM` is in the [ecModels repository](https://github.com/SysBioChalmers/ecModels/tree/gecko4/ecYeastGEM), and [Build an ecModel](guide/first-ecmodel.md) makes such a folder from a genome-scale model. The folder holds `model_adapter.toml`, the input data in `data/` and the ecModel in `models/ecYeastGEM.yml`.
+The example loads an ecModel of *Saccharomyces cerevisiae* from a project folder, sets growth as the objective and runs FBA. The project folder is `tutorials/full_ecModel` in the [GECKO repository](https://github.com/CompMetEng/GECKO/tree/main/tutorials/full_ecModel), which both languages read. [Build an ecModel](guide/first-ecmodel.md) makes such a folder from a genome-scale model. The folder holds `model_adapter.toml`, the input data in `data/` and the ecModel in `models/ecYeastGEM.yml`.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -97,7 +97,7 @@ The example loads the ecModel of *Saccharomyces cerevisiae* from a project folde
 
 ```matlab
 % load a previously built ecModel from a project folder
-ModelAdapterManager.setDefault('path/to/ecYeastGEM');
+ModelAdapterManager.setDefault('path/to/GECKO/tutorials/full_ecModel');
 model = loadEcModel('ecYeastGEM.yml');
 
 % set growth as the objective
@@ -115,7 +115,7 @@ fprintf('Growth rate: %.4f h-1\n', sol.f);
 from geckopy import ModelAdapter, load_ec_model
 
 # load a previously built ecModel from a project folder
-adapter = ModelAdapter.from_folder("path/to/ecYeastGEM")
+adapter = ModelAdapter.from_folder("path/to/GECKO/tutorials/full_ecModel")
 model = load_ec_model("ecYeastGEM.yml", adapter)
 
 # set growth as the objective
@@ -124,6 +124,10 @@ model.objective = "r_2111"
 # run FBA; simulation comes from cobrapy
 sol = model.optimize()
 print(f"Growth rate: {sol.objective_value:.4f} h-1")
+```
+
+```text
+Growth rate: 0.4121 h-1
 ```
 :::
 ::::

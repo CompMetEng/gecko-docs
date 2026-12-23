@@ -13,8 +13,9 @@ A GECKO 4 project is a folder with a configuration file, input data, *k*{sub}`ca
 | `data/kcats/<source>.tsv` | one *k*{sub}`cat` source file per source: `custom`, `brenda`, `ec_tree`, `homologs`, `dlkcat`, `okp_<method>` |
 | `data/brenda/` | optional BRENDA files of the project. Without this folder, `fetchBrendaAsset` (Python `fetch_brenda_asset`) supplies the files of the toolbox-assets release `brenda-2026.1-1` |
 | `models/` | conventional GEM and saved ecModels |
+| `code/` | functions of the project, for example the MATLAB functions that `[matlab]` names. `createGECKOproject` creates this folder, and GECKO adds it to the MATLAB path |
 | `output/` | results, including `<model id>_kcatDecisions.tsv` written by `assignKcats` (Python `assign_kcats`) |
-| `legacy/<yyyy-mm-dd>/` | the files that `upgradeGECKOproject` (Python `upgrade_project`) replaced or converted |
+| `legacy/<yyyy-mm-dd>/` | the originals of `data/customKcats.tsv` and of the ecModel files that `upgradeGECKOproject` (Python `upgrade_project`) converted |
 
 `createGECKOproject` (MATLAB) and `geckopy init` (Python) create the project with `model_adapter.toml`. `createGECKOproject` writes an adapter class instead with the option `'adapterFormat','class'`.
 
@@ -59,7 +60,7 @@ A *k*{sub}`cat` source file stores the *k*{sub}`cat` values of one source. Each 
 
 ## BRENDA data
 
-GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat.tsv`, `sa.tsv`, `mw.tsv` and `measurements.tsv` of the toolbox-assets release `brenda-2026.1-1` (BRENDA 2026.1, CC BY 4.0) on first use, checks them against the checksums of the toolbox-assets manifest, and unpacks them into `databases/brenda-2026.1-1` in the GECKO folder. The release also holds `sequences.fasta`, `substrates.tsv` and `kcatCombineParams.tsv`. geckopy reads the same release (`fetch_brenda_asset`).
+GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat.tsv`, `sa.tsv`, `mw.tsv` and `measurements.tsv` of the toolbox-assets release `brenda-2026.1-1` (BRENDA 2026.1, CC BY 4.0) on first use, checks them against the checksums of the toolbox-assets manifest, and unpacks them into `databases/brenda-2026.1-1` in the GECKO folder. When that folder is not writable, the files go to the folder `GECKO/brenda-2026.1-1` in the MATLAB preferences folder, or in the temporary folder. The release also holds `sequences.fasta`, `substrates.tsv` and `kcatCombineParams.tsv`. geckopy reads the same release (`fetch_brenda_asset`).
 
 `kcat.tsv` and `sa.tsv` record a maximum and a median per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` (`"max"` or `"median"`) selects the value for `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata` (Python `kcats_from_brenda`, `fuzzy_kcat_matching` and `load_brenda_data`); without it, the value is the one of the *k*{sub}`cat` assignment preset, `median` for the default preset `brenda_ec_tree` (see [BRENDA aggregation](guide/model-adapter-parameters.md#brenda-aggregation)). The option `aggregation` of `kcatsFromBrenda` (Python `kcats_from_brenda`) and the option `kcatAggregation` of `fuzzyKcatMatching` and `loadBRENDAdata` (Python `fuzzy_kcat_matching` and `load_brenda_data`) set it for one call.
 

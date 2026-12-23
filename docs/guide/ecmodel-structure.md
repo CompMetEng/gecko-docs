@@ -149,9 +149,9 @@ numel(ecModel.rxns)
 
 ```text
 ans =
-        8000
+        8206
 ans =
-        5643
+        5737
 ```
 
 `makeEcModel` needs a model in RAVEN format. It raises an error for a model with the field `rules` or `modelID`, which a model loaded with the COBRA Toolbox has; convert such a model with `ravenCobraWrapper`.
@@ -175,8 +175,8 @@ print(len(ec_model.reactions))
 ```
 
 ```text
-8000
-5643
+8206
+5737
 ```
 
 `make_ec_model` returns a new `EcModel` and leaves `model` unchanged. It raises a `ValueError` when it is called on an ecModel whose `ec` is already filled.
@@ -196,7 +196,7 @@ The ecModel has no *k*{sub}`cat` values yet: `ec.kcat` is 0 for every row, and n
 | Split each reversible reaction, except exchange reactions, into a forward reaction and a reverse reaction with the suffix `_REV` | yes | yes |
 | Split each reaction with isozymes (`or` in the gene rule) into one reaction per isozyme, with the suffix `_EXP_<n>` | yes | no |
 | Create `ec` and fill the genes, UniProt identifiers, molecular weights and sequences from `data/uniprot.tsv`, and from `data/kegg.tsv` for genes that UniProt does not match | yes | yes |
-| Record which enzymes each reaction needs in `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`), with 1 for every subunit | yes | yes |
+| Record which enzymes each reaction needs in `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`), with the number of genes of the complex that code for the subunit, which is 1 when each subunit has its own gene | yes | yes |
 | Add a pseudometabolite `prot_<UniProt>` for every enzyme | yes | no |
 | Add the pseudometabolite `prot_pool` | yes | yes |
 | Add a reaction `usage_prot_<UniProt>` for every enzyme, from `prot_pool` to `prot_<UniProt>`, with bounds 0 and 1000 | yes | no |
@@ -209,6 +209,8 @@ The identifiers that these steps add must be new, so `makeEcModel` (Python `make
 ## Match genes to UniProt and KEGG
 
 `makeEcModel` (Python `make_ec_model`) matches each gene of the model to a row of `data/uniprot.tsv`, on the field set by `uniprot.gene_id_field`. When `data/uniprotConversion.tsv` exists, the genes are first converted to UniProt identifiers with that table, and the match is on the UniProt identifier. A gene that UniProt does not match is looked up in `data/kegg.tsv`, on the field set by `kegg.gene_id`. For a gene found in KEGG, `ec.enzymes` gets the UniProt accession of the KEGG row, or the KEGG gene identifier when the row has no accession; a warning lists these genes.
+
+Genes with the same UniProt accession share one enzyme. Its entry in `ec.genes` holds the sorted genes joined by `;`, for example `G1;G2`. In a full ecModel, the enzyme has one pseudometabolite and one usage reaction, with the gene rule `G1 or G2`. For the gene rule `G1 and G2`, the enzyme has the stoichiometry 2 in `ec.rxnEnzMat` (Python `ec.rxn_enz_mat`). For the gene rule `G1 or G2`, each of the two isozymes has the stoichiometry 1.
 
 A gene that matches in neither file has no enzyme in the ecModel. A subunit of a complex without a match is left out of the complex, and the other subunits still give the reaction its enzyme cost. A reaction, or in a full ecModel an isozyme copy of a reaction, whose genes all have no match has an empty row in `ec.rxnEnzMat` (Python `ec.rxn_enz_mat`) and no enzyme cost. In a light ecModel, such an isozyme is left out when the isozyme with the smallest cost is selected. A warning gives the number of genes that match neither file.
 
@@ -246,43 +248,13 @@ Many genes without a match mean that the UniProt query or the gene identifier fi
 - **KEGG organism code.** `kegg.id` is the code from the [KEGG organism list](https://www.genome.jp/kegg/catalog/org_list.html), for example `sce` or `hsa`. The default is empty: the build then downloads no KEGG file, prints a warning and uses no KEGG data, which is the setting for an organism that is not in KEGG.
 - **KEGG gene identifier.** With `kegg.gene_id = "kegg"`, the genes are matched on the KEGG gene identifier. Another value is read from the "Other DBs" links of each KEGG gene entry, for example `Ensembl` for the gene identifiers of Human-GEM. A KEGG entry without a UniProt link is not written to `data/kegg.tsv`.
 
-When no UniProt field matches the gene identifiers, `data/uniprotConversion.tsv` maps them: a header row, then one row per gene with the gene identifier and the UniProt identifier, tab-separated. `data/kegg.tsv` has both identifiers in its first and third columns (UniProt, gene, KEGG gene, comma-separated, no header), which gives the table for an organism whose GEM uses KEGG gene identifiers, such as *E. coli* iML1515 with `b0008`:
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-```matlab
-params = ModelAdapterManager.getDefault().getParameters();
-DB = loadDatabases('kegg');
-fID = fopen(fullfile(params.path, 'data', 'uniprotConversion.tsv'), 'w');
-fprintf(fID, '%s\t%s\n', 'genes', 'uniprot');
-output = transpose([DB.kegg.keggGene, DB.kegg.uniprot]);
-fprintf(fID, '%s\t%s\n', output{:});
-fclose(fID);
-```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-import pandas as pd
-
-data = adapter.params.path / "data"
-columns = ["uniprot", "gene", "kegg_gene", "ec", "mw", "pathway", "sequence"]
-kegg = pd.read_csv(data / "kegg.tsv", header=None, names=columns)
-kegg[["kegg_gene", "uniprot"]].rename(columns={"kegg_gene": "genes"}).to_csv(
-    data / "uniprotConversion.tsv", sep="\t", index=False,
-)
-```
-:::
-::::
+When neither a UniProt field nor KEGG matches the gene identifiers, write `data/uniprotConversion.tsv`. It has a header row and one row per gene, with the gene identifier and the UniProt identifier, separated by a tab.
 
 For an organism in neither UniProt nor KEGG, write `data/uniprot.tsv` (and, if needed, `data/kegg.tsv`) by hand, with the columns of the files of the `full_ecModel` tutorial. The identifiers can be invented, but the molecular weights and sequences must be correct, because the enzyme costs and the *k*{sub}`cat` predictions use them.
 
 ## Add the stoichiometry of enzyme complexes
 
-`makeEcModel` (Python `make_ec_model`) gives every subunit of an enzyme complex the stoichiometry 1. The [Complex Portal](https://www.ebi.ac.uk/complexportal/complex/organisms) has curated subunit stoichiometries for a limited set of organisms; the link lists them. For an organism in the list, set `complex.taxonomic_id` to its taxonomy identifier and add the data. For another organism, keep the stoichiometry of 1, or write `data/ComplexPortal.json` from other databases or the literature.
+`makeEcModel` (Python `make_ec_model`) gives a subunit of an enzyme complex the stoichiometry 1, or the number of its genes in the complex when several genes have the same UniProt accession. The [Complex Portal](https://www.ebi.ac.uk/complexportal/complex/organisms) has curated subunit stoichiometries for a limited set of organisms; the link lists them. For an organism in the list, set `complex.taxonomic_id` to its taxonomy identifier and add the data. For another organism, keep the stoichiometry of 1, or write `data/ComplexPortal.json` from other databases or the literature.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB

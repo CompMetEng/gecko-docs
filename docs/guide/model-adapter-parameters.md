@@ -38,7 +38,7 @@ adapter = ModelAdapter.from_folder(project_path)
 
 `ModelAdapterManager.setDefault` makes the adapter the default of all GECKO functions that take the option `modelAdapter`. In geckopy, `adapter.params` holds the parameters under the TOML key names, and an ecModel made with `make_ec_model` holds the adapter as `ec_model.adapter`.
 
-The `full_ecModel` tutorial uses these entries:
+The `full_ecModel` tutorial sets these entries for the organism and the protein pool:
 
 ```toml
 conv_gem = "models/yeast-GEM.yml"
@@ -119,8 +119,8 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 | TOML key | MATLAB parameter | Default | Description |
 |---|---|---|---|
 | `project_format` | `projectFormat` | none | Layout version of the project folder. `upgradeGECKOproject` (Python `upgrade_project`) writes 4 |
-| `conv_gem` | `convGEM` | none (required in geckopy) | Path to the starting conventional GEM file, for example `models/yeast-GEM.yml` |
-| `org_name` | `org_name` | none (required in geckopy) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (Python `kcats_from_brenda`) |
+| `conv_gem` | `convGEM` | none (required) | Path to the starting conventional GEM file, for example `models/yeast-GEM.yml` |
+| `org_name` | `org_name` | none (required) | Scientific name of the organism, used by `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) and `kcatsFromBrenda` (Python `kcats_from_brenda`) |
 | `sigma` | `sigma` | `0.5` | Average enzyme saturation factor |
 | `p_tot` | `Ptot` | `0.5` | Total protein content in the cell [g protein/gDW] |
 | `f` | `f` | `0.5` | Fraction of enzymes in the ecModel relative to all proteins (g enzyme/g protein). `calculateFfactor` (Python: `calculate_f_factor`) computes it from a proteomics data set |
@@ -150,7 +150,7 @@ A stage line lists the action, the sources, and the criteria and limits that dif
 | `spontaneous.name_contains` | `spontaneous.name_contains` | none | Reactions whose name contains this text are spontaneous |
 | `spontaneous.file` | `spontaneous.file` | none | TSV of spontaneous reactions, relative to the project folder: a header row, reaction identifiers in the first column and, optionally, a second column in which `1` or `true` marks the spontaneous reactions |
 
-A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives spontaneous reactions no standard *k*{sub}`cat`.
+A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `assign_standard_kcat`) gives a spontaneous reaction without a gene association no standard *k*{sub}`cat`.
 
 ## *K*{sub}`cat` assignment
 
@@ -273,13 +273,13 @@ Groups in the file replace all default groups.
 method = "UniKP"
 ```
 
-`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. CatPred and TurNup read whole reactions, and `kcatsFromOKP` (Python `kcats_from_okp`) does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
+`method` accepts the methods that predict from one enzyme and one substrate: CataPro, CatRange, DLKcat, EITLEM, KinForm-H, KinForm-L, OmniESI, OmniESI-O2DENet and UniKP. With CatRange, the presets that read OKP predictions stop with an error, because the combination has no parameters for this method. CatPred and TurNup read whole reactions, and `kcatsFromOKP` (Python `kcats_from_okp`) does not submit them. The file of a method is `okp_` followed by the method name in lower case, with each run of characters other than letters and digits replaced by `_`: `okp_kinform_h` for KinForm-H and `okp_omniesi_o2denet` for OmniESI-O2DENet. When the file is read, a name that is not in this list raises:
 
 ```text
 Unknown OKP method <name> in [kcat_sources.okp] method; supported: <accepted methods>
 ```
 
-A value that is not a string raises `kcat_sources.okp.method must be a string`.
+A value that is neither a string nor a list of strings raises `kcat_sources.okp.method must be a string or a non-empty list of strings`.
 
 The API key is no parameter. It is an argument of the functions, the environment variable `OKP_API_KEY` or the file `data/okpApiKey.txt`.
 
@@ -291,7 +291,7 @@ The API key is no parameter. It is an argument of the functions, the environment
 | `matlab.change_protein_biomass` | `matlab.changeProteinBiomass` | none | Name of a MATLAB function that changes the protein content of the biomass; it receives the ecModel and the protein content |
 | `matlab.params` | the parameter name | none | Parameters that GECKO uses and geckopy does not use, kept under their MATLAB names. `kcatAggregation` and `evotune` are not allowed here, as they have keys of their own |
 
-geckopy ignores the `[matlab]` section. The functions are searched on the MATLAB path, to which the `code` folder of the project is added.
+geckopy checks the keys of the `[matlab]` section and does not use their values. The functions are searched on the MATLAB path, to which the `code` folder of the project is added.
 
 A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md#adapter-classes) describes how such a class is used and converted.
 
@@ -300,6 +300,8 @@ A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GEC
 | Problem | Possible reason | Solution |
 |---|---|---|
 | `GECKO:loadAdapterParams`: `<file>: unknown key <dotted.key> in model_adapter.toml` | the key is missing from the tables above, is misspelled, or belongs to no key list of its group, stage or *k*{sub}`cat` source table | Correct the key, or place a parameter that GECKO alone uses under `[matlab.params]` |
+| `GECKO:loadAdapterParams`: `<file>: <key> must be <type>, found <type>` (Python: a validation error that names the key) | the value has another type than the parameter, for example `reviewed = "false"` with quotation marks, or text for a number | Write numbers, `true` and `false` without quotation marks, and text with them |
+| `GECKO:loadAdapterParams`: `<file>: conv_gem is required in model_adapter.toml`, or `org_name` (Python: a validation error that names the key) | the file does not set the key | Set the path of the conventional GEM and the name of the organism |
 | `GECKO:loadAdapterParams`: `<file>: matlab.params.kcatAggregation is not allowed; set it in [kcat_sources.brenda] aggregation` (or `matlab.params.evotune`, `set it in [evotune]`) | `[matlab.params]` sets a parameter that has a key of its own | Move the setting to `[kcat_sources.brenda]` or `[evotune]` |
 | `GECKO:loadAdapterParams`: `<file>: evotune.source_groups.<group> needs both sources and sigma0_log`, or `must be a table with sources and sigma0_log` | a group lacks one of the two keys, or is a single value in place of a table | Write the group as a table with `sources` and `sigma0_log` |
 | `GECKO:loadAdapterParams`: `<file>: evotune.source_groups.<group>.sources must be a non-empty list of strings`, or `.sigma0_log must be a positive number` | `sources` is empty or not a list of strings; `sigma0_log` is zero, negative, not finite or not a number | Correct the value |

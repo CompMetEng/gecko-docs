@@ -113,9 +113,9 @@ Each target reaction gets an action from the slope of its absolute flux:
 | negative | at most 1e-8 | `KO` (knock out) |
 | negative | above 1e-8 | `KD` (knock down) |
 
-A gene gets one action from its target reactions. When these reactions have one action, the gene keeps it, also when the gene is essential. When they have different actions, the gene gets `OE` if one of them is `OE`, otherwise `KO` if the gene is not essential, otherwise `KD`. A gene is essential when growth is infeasible or below 1e-8 with the usage reactions of its enzymes fixed at 0 and the production fixed at the last value of the scan.
+A gene gets one action from its target reactions. When these reactions have one action, the gene keeps it, also when the gene is essential. When they have different actions, the gene gets `OE` if one of them is `OE`, otherwise `KO` if the gene is not essential, otherwise `KD`. A gene is essential when growth is infeasible or below 1e-8 without the gene, with the production fixed at the last value of the scan. Removing the gene blocks every reaction whose gene rule is false without it, including the usage reaction of an enzyme that no other gene codes for. A gene is also essential when this blocks a reaction with a positive lower bound. The test is the same for a light ecModel.
 
-When the production at maximum growth is equal to 90 % of the maximum production, there is no range to scan, and the function raises an error.
+When the production at maximum growth is not below 90 % of the maximum production, there is no range to scan, and the function raises an error.
 
 ## Run the scan
 
@@ -145,7 +145,7 @@ ans =
     {'YDR454C'}    {'GUK1' }    {[0.6004]}    {'OE'}    {'essential'}
 ```
 
-`rxnTargets` and `transportTargets` list the target reactions with identifier, name, slope, gene rule and equation; they have no action column. The columns of `geneTargets` are gene, short name, mean slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
+`rxnTargets` and `transportTargets` list the target reactions with identifier, name, absolute slope, gene rule, equation and action. `fseof.v_matrix` holds the flux of each target reaction at each step. The columns of `geneTargets` are gene, short name, mean absolute slope, action and essentiality. With `outputFile` set to `true`, the function writes `ecFSEOF_genes.tsv`, `ecFSEOF_rxns.tsv` and `ecFSEOF_transporter.tsv` to the `output` folder of the project.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -173,14 +173,14 @@ result.gene_targets.head(8)
 :::
 ::::
 
-The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
+The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean absolute slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
 
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
 | --- | --- | --- |
 | `ecFSEOF` (Python `ec_fseof`) returns no targets | no reaction reaches `corrThreshold` (Python: `correlation_threshold`) | Lower the threshold, or check the bounds of the production and carbon source reactions |
-| Error `ecFSEOF:noRange` (Python `ValueError`): there is no range to scan | the production at maximum growth is equal to 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
+| Error `ecFSEOF:noRange` (Python `ValueError`): there is no range to scan | the production at maximum growth is not below 90 % of the maximum production | Check the bounds of the production reaction and of the carbon source reaction |
 | Warning about the lower bound of the carbon source | the uptake at maximum growth does not reach the lower bound of the carbon source reaction | Set the lower bound to the uptake rate of the condition |
 
 ## See also

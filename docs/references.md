@@ -2,7 +2,7 @@
 
 ## Citing the software
 
-Publications that use GECKO or geckopy cite the paper of the GECKO 3 protocol below, which describes GECKO 3; the changes in GECKO 4 are in [GECKO 3 to GECKO 4](gecko3-to-gecko4.md). A publication also names the version that it used: the version of GECKO is in the file `version.txt` of the toolbox, and the versions of the Python packages geckopy and raven-toolbox are printed by `pip show geckopy raven-toolbox`.
+Publications that use GECKO or geckopy cite the paper of the GECKO 3 protocol below, which describes GECKO 3; the changes in GECKO 4 are in [GECKO 3 to GECKO 4](gecko3-to-gecko4.md). A publication also names the version that it used: the version of a GECKO release is in the file `version.txt` of the toolbox, a clone of the `develop` branch is identified by its commit, and the versions of the Python packages geckopy and raven-toolbox are printed by `pip show geckopy raven-toolbox`.
 
 ## GECKO 3 protocol
 
@@ -28,7 +28,7 @@ Publications that use GECKO or geckopy cite the paper of the GECKO 3 protocol be
 
 ## GECKO 1
 
-> Sanchez, B. J. et al. (2017). **Improving the phenotype predictions of a
+> Sánchez, B. J. et al. (2017). **Improving the phenotype predictions of a
 > yeast genome-scale metabolic model by incorporating enzymatic
 > constraints.** *Molecular Systems Biology* 13: 935.
 > <https://doi.org/10.15252/msb.20167411>

@@ -120,13 +120,13 @@ The f in `model_adapter.toml` is often calculated from PaxDB data, or is the def
 
 `'loose'` bounds each exchange reaction between 0 and the measured value. With a percentage, an error in the fluxes or in the enzyme data can make the ecModel infeasible. `'max'` sets the measured growth rate as upper bound and `'min'` as lower bound (see [Analyse an ecModel](analysis.md) for the objectives).
 
-Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) needs such a solution, and so does `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
+Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth, unless the measured enzymes limit the energy metabolism below a fixed maintenance requirement. This happens in the `full_ecModel` tutorial when the concentrations of the complexes are not levelled. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) need a solution, and `relaxEnzConcs` (Python `relax_enz_concs`) does not (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
 
 ## Prepare the data files
 
-`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
+`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Any other cell that is not a number, such as a number with a decimal comma, raises the error `loadProtData:invalidCell` (Python: `ValueError`), which names the row and the column. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
 
-`data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Experimental data](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 11 columns (the first six and the last one) of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
+`data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Experimental data](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 17 columns of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
 
 ```text
 Condition	Ptot	grRate	glucose (r_1714)	CO2 (r_1672)	oxygen (r_1992)	ethanol (r_1761)
@@ -315,7 +315,7 @@ print(changed.head())
 
 ## Set the protein pool for the condition
 
-The upper bound of the protein pool exchange is $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW (see [Set the protein pool](protein-pool.md)). Use the Ptot of the condition from `fluxData.tsv`. `calculateFfactor` (Python `calculate_f_factor`) divides the summed concentrations of the enzymes of the ecModel by the summed concentrations of all proteins in the data. It uses the proteins that `loadProtData` (Python `load_prot_data`) kept, so the filters change f. To calculate f over all measured proteins of one condition, load the data without filters and select the column of the condition. With several columns, each protein is averaged over the columns in which it is measured. Sigma is read from `model_adapter.toml` when it is not given. The examples print the *f* of the first condition in the `full_ecModel` tutorial:
+The upper bound of the protein pool exchange is $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW (see [Set the protein pool](protein-pool.md)). Use the Ptot of the condition from `fluxData.tsv`. `calculateFfactor` (Python `calculate_f_factor`) divides the summed concentrations of the enzymes of the ecModel by the summed concentrations of all proteins in the data. It uses the proteins that `loadProtData` (Python `load_prot_data`) kept, so the filters change f. To calculate f over all measured proteins of one condition, load the data without filters and select the column of the condition. With several columns, each protein is averaged over the columns in which it is measured. Sigma is read from `model_adapter.toml` when it is not given, also when `sigmaFitter` (Python `fit_sigma`) selected another value before. Give a fitted sigma with the option `sigma`. The examples print the *f* of the first condition in the `full_ecModel` tutorial:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -365,12 +365,12 @@ The second number is the upper bound of `prot_pool_exchange` (mg/gDCW) that `set
 
 ## Constrain the exchange fluxes and the growth rate
 
-`constrainFluxData` (Python `apply_flux_data_constraints`) sets the bounds of the carbon source uptake reaction of `model_adapter.toml` (`c_source`) to 0, then sets the growth rate and the exchange fluxes of the condition. The condition is an index (from 1 in MATLAB, from 0 in Python) or a name from the first column of `fluxData.tsv`. The proteomics column and the flux condition are selected separately; select the same experiment in both.
+`constrainFluxData` (Python `apply_flux_data_constraints`) sets the bounds of the carbon source uptake reaction of `model_adapter.toml` (`c_source`) to 0, then sets the growth rate and the exchange fluxes of the condition. The condition is an index (from 1 in MATLAB, from 0 in Python) or a name from the first column of `fluxData.tsv`. A name that occurs in several rows selects the first of them, so use the index for the other rows. The proteomics column and the flux condition are selected separately; select the same experiment in both.
 
 - With `'loose'`, a negative flux becomes the lower bound with an upper bound of 0, and a positive flux becomes the upper bound with a lower bound of 0. A flux of 0 blocks the reaction.
 - With a percentage `p`, the bounds are the measured value × (1 ± p/200); 10 gives 95 % and 105 % of the measured value.
 - A flux of -1000 allows any uptake and 1000 allows any excretion, with both options.
-- An empty cell leaves the bounds of the reaction unchanged.
+- An empty cell leaves the bounds of the reaction unchanged. The uptake reaction `c_source` was closed before, so it stays closed when its cell is empty.
 - An exchange reaction that is not in the ecModel raises an error.
 
 ::::{tab-set}
@@ -410,7 +410,7 @@ Growth rate: 0.000546413 /h, measured: 0.1 /h
 
 In the `full_ecModel` tutorial, the enzyme concentrations limit growth far below the measured growth rate.
 
-With `'max'`, the growth rate cannot exceed the measured one. A growth rate below it means that the enzyme concentrations, the *k*{sub}`cat` values, the protein pool or the exchange fluxes limit growth. [Relax proteomics constraints](relaxing-proteomics.md) raises the limiting enzyme bounds and shows how to find which of these limits growth.
+With `'max'`, the growth rate cannot exceed the measured one. A growth rate below it means that the enzyme concentrations, the *k*{sub}`cat` values, the protein pool or the exchange fluxes limit growth. [Relax proteomics constraints](relaxing-proteomics.md) raises the limiting enzyme bounds and shows how to find which of these limits growth. It starts with the growth rate of the conventional GEM at the same exchange fluxes, which can also be below the measured one.
 
 ## Troubleshooting
 

@@ -99,7 +99,7 @@ The file is tab-separated. It needs the columns `kcat` and `source`, and `rxn`, 
 | `rxn` | the identifier of the reaction in the conventional GEM, with `_REV` for the reverse direction. Without `enzymes`, the row applies to every isozyme of the reaction |
 | `enzymes` | the UniProt accessions of the enzyme, joined by ` + ` in any order. Without `rxn`, the row applies to every reaction whose enzyme set is this set |
 | `kcat` | the *k*{sub}`cat` in s^-1 |
-| `source` | where the value comes from, for example `custom`; `ec.source` holds it in lower case, with each run of characters other than letters and digits replaced by `_` |
+| `source` | where the value comes from, for example `custom` or `literature`. Every row of the file is a custom *k*{sub}`cat`, whatever its label. `ec.source` holds `custom` for the label `custom` or an empty label, and `custom (source=<label>)` for another one |
 | `note` | free text, for example the reference |
 
 ```text
@@ -112,7 +112,7 @@ R2_REV		35	custom	value for all isozymes
 
 ## Apply the custom *k*{sub}`cat` values
 
-`assignKcats` (Python `assign_kcats`) reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file. In the `full_ecModel` tutorial, every row of `custom.tsv` is applied, so the three tables are empty:
+`assignKcats` (Python `assign_kcats`) reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file. In the `full_ecModel` tutorial project of GECKO, every row of `custom.tsv` is applied, so the three tables are empty:
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -126,7 +126,7 @@ report.sources.custom.partial
 ```
 
 ```text
-Kcats decided for 4834 of 4834 reactions.
+Kcats decided for 4998 of 4998 reactions.
 ans =
   0x4 empty table
     line    rxn    enzymes    kcat
