@@ -387,7 +387,7 @@ if ec_model.slim_optimize() > params.gr_exp:
 :sync: matlab
 
 ```matlab
-saveEcModel(ecModel, 'ecMyModel.yml');
+saveEcModel(ecModel, 'ecModel.yml');
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -396,7 +396,7 @@ saveEcModel(ecModel, 'ecMyModel.yml');
 ```python
 from geckopy import save_ec_model
 
-save_ec_model(ec_model, "ecMyModel.yml")
+save_ec_model(ec_model, "ecModel.yml")
 ```
 :::
 ::::

@@ -35,7 +35,6 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
   - defaultUB: 1000.0
   - givenName: Eduard
   - familyName: Kerkhoven
-  - email: eduardk@chalmers.se
   - organization: Chalmers University of Technology
   - taxonomy: taxonomy/559292
   - note: Saccharomyces cerevisiae - strain S288C

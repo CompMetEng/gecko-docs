@@ -149,6 +149,7 @@ The old name of each function in the table calls the new function and prints a d
 | `updateGECKOdoc` | `buildGECKOdoc` | |
 | `getKcatAcrossIsozymes` | `fillKcatsFromIsozymes` | |
 | `selectKcatValue` | `assignKcatValues` | the function writes `ecModel.ec.kcat` |
+| `pfbaEnzymes` | `getPfbaEnzymes` | |
 | `mergeDLKcatAndFuzzyKcats` | `mergeKcats` | merges *k*{sub}`cat` lists of any number of sources |
 
 geckopy names a counterpart in `snake_case`; the prefix `get` is dropped for some (`enzyme_usage` for `getEnzymeUsage`, `pfba_enzymes` for `getPfbaEnzymes`) and kept by others (`merge_kcats` for `mergeKcats`). The counterpart of `createGECKOproject` is the command `geckopy init`, and the counterpart of `upgradeGECKOproject` is `geckopy upgrade`. [MATLAB and Python](matlab-vs-python.md) lists the full mapping.
@@ -174,7 +175,7 @@ Download the v3.2.5 archive from the [GitHub releases page](https://github.com/S
 :::
 :::{tab-item} MATLAB (Add-On)
 
-The Add-On manager distributes the latest release. Uninstall the Add-On (`GECKOInstaller.uninstall`, or the Add-On manager) and install v3.2.5 with git or the ZIP archive.
+The [MATLAB Add-On](https://mathworks.com/help/matlab/matlab_env/get-add-ons.html) (Home → Add-Ons → Get Add-Ons → search "GECKO Toolbox") installs v3.2.5, the latest stable release.
 :::
 ::::
 
