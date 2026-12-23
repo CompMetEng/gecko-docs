@@ -37,6 +37,32 @@ extensions = [
 # Former page: the page that has its content now.
 redirects = {
     "matlab-vs-python": "find-a-function",
+    "gecko4-project-format": "guide/data-folder-files",
+    "guide/executed-examples": "guide/index#about-the-examples",
+    # The guide before November 2026.
+    "guide/getting-started": "guide/first-ecmodel",
+    "guide/building-ec-model": "guide/ecmodel-structure#build-the-ecmodel",
+    "guide/gecko-light": "guide/ecmodel-structure#full-or-light-ecmodel",
+    "guide/gathering-kcats": "guide/kcat-sources#gather-the-source-files",
+    "guide/applying-kcats": "guide/kcat-sources#assign-the-kcat-values",
+    "guide/growth-rate-tuning": "guide/standard-tuning",
+    "guide/tuning-against-experimental-data": "guide/evotune",
+    "guide/advanced-tuning": "guide/evotune",
+    "guide/proteomics-integration": "guide/proteomics",
+    "guide/relaxing-constraints": "guide/relaxing-proteomics",
+    "guide/simulation-and-analysis": "guide/analysis",
+    "guide/enzyme-usage-and-bottlenecks": "guide/enzyme-usage",
+    # The first site, whose addresses ended in a slash.
+    "introduction/index": "guide/introduction",
+    "migration/index": "gecko3-to-gecko4",
+    "troubleshooting/index": "guide/index",
+    "anticipated-results/index": "guide/first-ecmodel",
+    "stage0-preparation/index": "guide/first-ecmodel",
+    "stage1-structure-expansion/index": "guide/ecmodel-structure",
+    "stage2-kcat-integration/index": "guide/kcat-sources",
+    "stage3-model-tuning/index": "guide/kcat-tuning",
+    "stage4-proteomics/index": "guide/proteomics",
+    "stage5-simulation-analysis/index": "guide/analysis",
 }
 
 # Diagram height follows the content (the default of 500 px would shrink a tall flowchart).

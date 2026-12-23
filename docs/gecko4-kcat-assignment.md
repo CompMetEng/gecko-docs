@@ -112,31 +112,6 @@ text = format_kcat_source("brenda", {"wc": 0, "origin": 2}, ["cmaes"], 6.55)
 
 Functions that read `ec.source` use the origin. `getStandardKcat` and `removeStandardKcat` (Python `assign_standard_kcat` and `remove_standard_kcat`) treat a row as the standard *k*{sub}`cat` when its origin is `standard` and it has no tuning status. `removeStandardKcat` (Python `remove_standard_kcat`) removes every row of the pseudo-enzyme from `ec`, tuned or not, and keeps a tuned standard *k*{sub}`cat` of a reaction that has its own enzyme. The trust tiers of evotune group the *k*{sub}`cat` values by the origin.
 
-## Run the assignment
-
-::::{tab-set}
-:::{tab-item} Ⓜ️ MATLAB
-:sync: matlab
-
-```matlab
-updateKcatSources(ecModel);                 % gather what the configuration needs
-[ecModel, decisions] = assignKcats(ecModel);
-```
-:::
-:::{tab-item} 🐍 Python
-:sync: python
-
-```python
-from geckopy import assign_kcats, update_kcat_sources
-
-update_kcat_sources(ec_model)                # gather what the configuration needs
-decisions, report = assign_kcats(ec_model)   # changes ec_model in place
-```
-:::
-::::
-
-`updateKcatSources` (Python `update_kcat_sources`) has the option `dryRun` (Python `dry_run`), which reports what would be gathered without gathering it. A source that needs an OpenKineticsPredictor API key (`okp_<method>`, and `dlkcat` when `data/DLKcat.tsv` does not exist) gets the status `failed` when it is gathered and no key is found. `dryRun` (Python `dry_run`) does not check the key. A `[kcat_sources.<name>]` table overrides the keys that it sets and keeps the other settings of the preset for that source. A file is outdated when its header records other settings than the preset and `[kcat_sources.<name>]` ask for, other EC numbers, enzymes, sequences or SMILES than those of the ecModel, or for `brenda`, `ec_tree` and `homologs` another BRENDA release than the files in use ([Gather the source files](guide/kcat-sources.md#gather-the-source-files)). `custom.tsv` and other files it cannot gather are left as they are.
-
 ## Troubleshooting
 
 | Problem | Possible reason | Solution |
@@ -150,5 +125,5 @@ decisions, report = assign_kcats(ec_model)   # changes ec_model in place
 ## See also
 
 - [GECKO 3 to GECKO 4](gecko3-to-gecko4.md)
-- [Project format 4](gecko4-project-format.md)
+- [Project folder and data files](guide/data-folder-files.md)
 - [Choose the *k*{sub}`cat` sources](guide/kcat-sources.md)

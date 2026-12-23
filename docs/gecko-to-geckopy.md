@@ -10,7 +10,7 @@ GECKO (MATLAB) and geckopy (Python) build and analyse enzyme-constrained models 
 
 - **GECKO** is built on the RAVEN toolbox. An ecModel is a RAVEN struct with the field `ec`. The release number is in `version.txt`.
 - **geckopy** is built on [cobrapy](https://cobrapy.readthedocs.io/en/latest/) and [raven-toolbox](https://github.com/CompMetEng/raven-toolbox). An ecModel is an `EcModel`, a subclass of `cobra.Model`, with the attribute `ec`. The release number is in `pyproject.toml`.
-- **Project and model files** are shared. Both read the project from `model_adapter.toml` and write `gecko_format` to the saved model (see [Project format 4](gecko4-project-format.md)).
+- **Project and model files** are shared. Both read the project from `model_adapter.toml` and write `gecko_format` to the saved model (see [Project folder and data files](guide/data-folder-files.md)).
 
 ## Corresponding objects
 

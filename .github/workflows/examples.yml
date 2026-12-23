@@ -2,7 +2,7 @@ name: Guide examples
 
 # Runs the Python and MATLAB snippets of the guide pages in the executed set and
 # checks that they still print what the page says they print. See
-# scripts/run_examples.py and docs/guide/executed-examples.md.
+# scripts/run_examples.py and docs/guide/index.md (About the examples).
 #
 # The submodules are bumped automatically (update-submodules.yml), so the weekly
 # schedule is what catches an upstream API change that silently invalidates a

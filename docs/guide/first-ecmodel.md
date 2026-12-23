@@ -205,7 +205,7 @@ The model adapter holds the values that `model_adapter.toml` had when it was rea
 
 ## 3. Assign *k*{sub}`cat` values
 
-The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first. The output is from the `full_ecModel` tutorial project of GECKO. Its source files in `data/kcats` are current, so `updateKcatSources` (Python `update_kcat_sources`) gathers nothing.
+The *k*{sub}`cat` sources of the default preset (`brenda_ec_tree`) read the EC numbers of the reactions and the SMILES of the substrates, so these are filled first. The output is from the `full_ecModel` tutorial project of GECKO, from one run with Gurobi, and is [not checked automatically](index.md#executed-examples). The source files of the project in `data/kcats` are current, so `updateKcatSources` (Python `update_kcat_sources`) gathers nothing.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -433,6 +433,6 @@ The file is written to the `models` folder of the project. [ecModel YAML format]
 ## See also
 
 - [Introduction to ecModels](introduction.md): the enzyme constraint and the protein pool.
-- [Files in the data folder](data-folder-files.md): the files that the steps write in `data`.
+- [Project folder and data files](data-folder-files.md): the files that the steps write in `data`.
 - [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, stages and presets of `assignKcats` (Python `assign_kcats`).
 - [API reference](../api/index.md): the signatures of the functions in both toolboxes.

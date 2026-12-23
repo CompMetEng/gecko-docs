@@ -63,7 +63,7 @@ The changes in this table, and calls of removed functions (see [Removed](#remove
 
 ### Changes of the project
 
-A GECKO 3 project is configured by an adapter class and keeps its *k*{sub}`cat` values in `data/DLKcat.tsv`, `data/customKcats.tsv` and in the variables of the script. A GECKO 4 project is configured by `model_adapter.toml`, keeps each *k*{sub}`cat` source in its own file in `data/kcats`, and records the ecModel format in the saved model. `assignKcats` writes its decisions to `output/<model id>_kcatDecisions.tsv`, with column names in `snake_case` (`ec_rxn`, `spread_log10`, `sd_log10`); the table that `collectKcats` returns keeps `camelCase` names. [Project format 4](gecko4-project-format.md) describes the files, and [Upgrade a GECKO 3 project](gecko3-upgrade-project.md) the steps that convert a project.
+A GECKO 3 project is configured by an adapter class and keeps its *k*{sub}`cat` values in `data/DLKcat.tsv`, `data/customKcats.tsv` and in the variables of the script. A GECKO 4 project is configured by `model_adapter.toml`, keeps each *k*{sub}`cat` source in its own file in `data/kcats`, and records the ecModel format in the saved model. `assignKcats` writes its decisions to `output/<model id>_kcatDecisions.tsv`, with column names in `snake_case` (`ec_rxn`, `spread_log10`, `sd_log10`); the table that `collectKcats` returns keeps `camelCase` names. [Project folder and data files](guide/data-folder-files.md) describes the files, and [Upgrade a GECKO 3 project](gecko3-upgrade-project.md) the steps that convert a project.
 
 In a GECKO 4 project, `updateKcatSources` gathers the *k*{sub}`cat` source files, and `assignKcats` determines the *k*{sub}`cat` values from them with the preset `brenda_ec_tree`, unless `[kcat_assignment]` sets another. With `preset = "gecko_classic"`, it keeps the order of GECKO 3, in which `selectKcatValue` (`assignKcatValues` in GECKO 4) takes a merged list of BRENDA and DLKcat values (see [*K*{sub}`cat` assignment](gecko4-kcat-assignment.md)).
 
@@ -117,7 +117,7 @@ The table lists a selection.
 
 | Removed | Replacement |
 | --- | --- |
-| BRENDA files in `databases/` | `fetchBrendaAsset` downloads the files of the toolbox-assets release `brenda-2026.1-1` into `databases/brenda-2026.1-1` on first use, or into another folder when that one is not writable (see [BRENDA data](gecko4-project-format.md#brenda-data)). A project keeps its own files in `data/brenda` |
+| BRENDA files in `databases/` | `fetchBrendaAsset` downloads the files of the toolbox-assets release `brenda-2026.1-1` into `databases/brenda-2026.1-1` on first use, or into another folder when that one is not writable (see [BRENDA data](guide/data-folder-files.md#brenda-data)). A project keeps its own files in `data/brenda` |
 | `truncateValues` | `round(x, 6, 'significant')` |
 | `findMaxValue` | `kcatsFromBrenda` or `kcatsFromECTree` |
 | `bayesianSensitivityTuning` and its helpers `abc_max`, `getrSample`, `updateprior` (Bayesian ABC-SMC tuning of light ecModels) | `cmaesKcatTuning`, the evotune *k*{sub}`cat` tuning, with the data files `data/fluxData.tsv`, `data/maxGrowth.tsv` and `data/zeroFlux.tsv` (see [Experimental data](guide/experimental-data.md) and [Tune *k*{sub}`cat` values with evotune](guide/evotune.md)) |
@@ -206,7 +206,7 @@ The last GECKO 2 release is [2.0.3](https://github.com/SysBioChalmers/GECKO/rele
 
 ## See also
 
-- [Project format 4](gecko4-project-format.md)
+- [Project folder and data files](guide/data-folder-files.md)
 - [Upgrade a GECKO 3 project](gecko3-upgrade-project.md)
 - [*K*{sub}`cat` assignment](gecko4-kcat-assignment.md)
 - [GECKO and geckopy](gecko-to-geckopy.md)

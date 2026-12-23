@@ -21,32 +21,12 @@ Measured growth rates and exchange fluxes of growth conditions constrain an ecMo
 
 ## Files
 
-The files are read from `<project>/data/`. Each file is optional, and a missing file is skipped.
+The files are read from `<project>/data/`. Each file is optional, and a missing file is skipped. [Project folder and data files](data-folder-files.md#columns-of-the-flux-files) describes their columns.
 
-| File | Content | Used by |
-| --- | --- | --- |
-| `fluxData.tsv` | Flux conditions: growth rate, protein content and measured exchange fluxes of each condition, one row per condition. | the constraints of [Constrain enzymes with proteomics](proteomics.md), and the *k*{sub}`cat` tuning |
-| `maxGrowth.tsv` | Maximum-growth conditions: the maximum growth rate with each carbon source, one carbon source per row, at `-1000` (unconstrained). | the *k*{sub}`cat` tuning |
-| `zeroFlux.tsv` | Reaction IDs that carry no flux in any condition. The header is `Rxns` and each following line holds one reaction ID. | the *k*{sub}`cat` tuning |
-
-## Columns of the flux files
-
-`fluxData.tsv` and `maxGrowth.tsv` are tab-separated and share one layout:
-
-```
-Condition   Ptot   grRate   glucose (r_1714)   fructose (r_1709)   ...   weight   source
-glucose     NaN    0.41     -1000              NaN                 ...   1        DLKcat
-fructose    NaN    0.338    NaN                -1000               ...   1        DLKcat
-```
-
-- `Condition` names the row. In the files of the *k*{sub}`cat` tuning, the name is the name of the carbon source of the row and equals the metabolite name of one exchange column, for example `glucose` for `glucose (r_1714)`. A name that matches no exchange column raises an error, except in a row with the `weight` 0.
-- `Ptot` is the measured protein content in g/gDCW, and `NaN` when it is not measured.
-- `grRate` is the measured growth rate in 1/h.
-- Each exchange column is headed `<metabolite> (<reaction ID>)` and holds the flux of that reaction in mmol/gDCW/h. Uptake is negative and excretion is positive. The header is split at the parenthesis that closes it, so a reaction ID may contain parentheses (`X (EX_a(e))` is the metabolite `X` and the reaction `EX_a(e)`). A flux of `-1000` or `1000` leaves uptake or excretion unconstrained, and an empty or non-numeric cell is read as `NaN`, which means not measured.
-- `weight` is optional and scales the error of the row in the score of the *k*{sub}`cat` tuning. A row with the weight `0` is left out of the simulation and of the score, and its `Condition` need not match an exchange column. Without the column every row has the weight 1. When the tuning functions load a file with the column `evotuneRMSEweight`, they raise an error that names `weight`.
-- `source` is optional free text that names where the data come from. The columns `weight` and `source` may stand in any position after `grRate`.
-
-A row with the weight `0` can hold a condition that the tuning does not use but another step reads. The first row of `fluxData.tsv` in the `full_ecModel` tutorial is `Std`, with `Ptot` 0.4228, the growth rate 0.1 and the glucose uptake -1.1. Its weight is `0`, so the tuning leaves it out, and the protein-constraint step of the tutorial reads it as the first condition (`condition=0` in Python, `'condition',1` in MATLAB).
+| File | Used by |
+| --- | --- |
+| `fluxData.tsv` | the constraints of [Constrain enzymes with proteomics](proteomics.md), and the *k*{sub}`cat` tuning |
+| `maxGrowth.tsv`, `zeroFlux.tsv` | the *k*{sub}`cat` tuning |
 
 ## Constraining a model with one condition
 
@@ -124,5 +104,5 @@ print(
 
 - [Tune *k*{sub}`cat` values with evotune](evotune.md), the *k*{sub}`cat` tuning that scores a model against these files.
 - [Constrain enzymes with proteomics](proteomics.md), where `fluxData.tsv` constrains the ecModel.
-- [Files in the data folder](data-folder-files.md), every file of the `data` folder.
+- [Project folder and data files](data-folder-files.md), every file of a project.
 - [API reference](../api/index.md), every function in both toolboxes.

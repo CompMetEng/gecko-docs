@@ -133,7 +133,7 @@ Condition	Ptot	grRate	glucose (r_1714)	CO2 (r_1672)	oxygen (r_1992)	ethanol (r_1
 Std	0.4228	0.1	-1.1	2.7	-2.5	1.00E-05
 ```
 
-The `proteomics.tsv` of the same tutorial has one condition with three replicates, so the examples below load it with `loadProtData(3)` (Python `load_prot_data(..., [3])`). Two conditions of three replicates each are loaded with `loadProtData([3, 3])` (Python `load_prot_data(..., [3, 3])`), which raises `loadProtData:replicateMismatch` (Python: `ValueError`) on the file of the tutorial. See [Files in the data folder](data-folder-files.md) for the other files of the project.
+The `proteomics.tsv` of the same tutorial has one condition with three replicates, so the examples below load it with `loadProtData(3)` (Python `load_prot_data(..., [3])`). Two conditions of three replicates each are loaded with `loadProtData([3, 3])` (Python `load_prot_data(..., [3, 3])`), which raises `loadProtData:replicateMismatch` (Python: `ValueError`) on the file of the tutorial. See [Project folder and data files](data-folder-files.md) for the other files of the project.
 
 ## Load the proteomics data
 
@@ -177,7 +177,7 @@ fill_enz_concs(ec_model, prot_data, data_col=0)
 :::
 ::::
 
-To check the unit, compare the sum of the concentrations of all proteins in `protData` (Python `prot_data`) with $P_{tot}$, which `fluxData.tsv` gives in g/gDCW. In the `full_ecModel` tutorial, the sum is 220 mg/gDCW with the default filters and 203 mg/gDCW with `filterData` (Python `filter_data`) false, and $P_{tot}$ is 0.4228 g/gDCW, that is 422.8 mg/gDCW. The measured proteins are part of the total protein, so a sum above $P_{tot}$ shows an error in the unit or in the data.
+To check the unit, compare the sum of the concentrations of all proteins in `protData` (Python `prot_data`) with $P_{tot}$, which `fluxData.tsv` gives in g/gDCW. In the `full_ecModel` tutorial, the sum is 220 mg/gDCW with the default filters and 203 mg/gDCW with `filterData` (Python `filter_data`) false, and $P_{tot}$ is 0.4228 g/gDCW, that is 422.8 mg/gDCW. The measured proteins are part of the total protein, so a sum above $P_{tot}$ shows an error in the unit or in the data. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
 
 ## Level the concentrations of complexes
 
@@ -434,4 +434,4 @@ With `'max'`, the growth rate cannot exceed the measured one. A growth rate belo
 - [Relax proteomics constraints](relaxing-proteomics.md), for an ecModel that does not reach the measured growth rate.
 - [Set the protein pool](protein-pool.md), for Ptot, f and sigma.
 - [Analyse an ecModel](analysis.md), for the objectives that go with `'max'` and `'min'`.
-- [Files in the data folder](data-folder-files.md).
+- [Project folder and data files](data-folder-files.md).

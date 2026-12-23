@@ -205,11 +205,11 @@ When the EC numbers of the GEM are not reliable, skip `getECfromGEM` (Python `fi
 
 ## Gather the source files
 
-`updateKcatSources` (Python `update_kcat_sources`) lists the source files that the preset reads and gathers each file that is missing or outdated. A file is outdated when the settings in its header differ from the settings of the preset and `[kcat_sources.<name>]`, when it was made from other EC numbers, enzymes, sequences or SMILES than those of the ecModel, or when it was made from another BRENDA release than the BRENDA files in use. The header line `# inputs:` of a source file records the data of the ecModel that the file was made from. A file without this line is not compared with the ecModel, and the report then has the note `no record of its inputs` (not for `dlkcat`, which can be made from a stored `data/DLKcat.tsv`). `custom.tsv` is never gathered or changed. The option `dryRun` (Python `dry_run`) reports the status of each file without gathering.
+`updateKcatSources` (Python `update_kcat_sources`) lists the source files that the preset reads and gathers each file that is missing or outdated. A file is outdated when the settings in its header differ from the settings of the preset and `[kcat_sources.<name>]`, when it was made from other EC numbers, enzymes, sequences or SMILES than those of the ecModel, or when it was made from another BRENDA release than the BRENDA files in use. The header line `# inputs:` of a source file records the data of the ecModel that the file was made from. A file without this line is not compared with the ecModel, and the report then has the note `no record of its inputs` (not for `dlkcat`, which can be made from a stored `data/DLKcat.tsv`). `custom.tsv` is never gathered or changed. The option `dryRun` (Python `dry_run`) reports the status of each file without gathering, and does not check the API key that the OKP sources need.
 
 After a change of the genes, the sequences or the SMILES, the OKP predictions need a new job, because `updateKcatSources` (Python `update_kcat_sources`) fetches the result of the earlier job. Enzymes and substrates that are new in the ecModel have no prediction in that result. The file stays `outdated` until a new job is submitted, and the note in the report gives the call. `kcatsFromOKP(ecModel, 'resubmit', true, 'wait', true)` (Python `kcats_from_okp(ec_model, resubmit=True, wait=True)`) submits the job, waits until it is finished and replaces the file.
 
-The output below the code is the status of the source files before and after `updateKcatSources` (Python `update_kcat_sources`) in the `full_ecModel` tutorial project of GECKO, whose source files are current.
+The output below the code is the status of the source files before and after `updateKcatSources` (Python `update_kcat_sources`) in the `full_ecModel` tutorial project of GECKO, whose source files are current. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -416,7 +416,7 @@ decisions, report = assign_kcats(ec_model)  # changes ec_model in place
 After the stages, two settings of `[kcat_assignment]` fill the reactions that are still without a *k*{sub}`cat`:
 
 - `isozymes` (default true): in a full ecModel, a reaction without a *k*{sub}`cat` gets the mean *k*{sub}`cat` of its isozymes. An isozyme reaction with a *k*{sub}`cat` of 0 has no enzyme cost after `applyKcatConstraints` (Python `apply_kcat_constraints`), so an optimisation uses it in place of the isozymes that have a *k*{sub}`cat`. A light ecModel uses the most efficient isozyme and skips this step.
-- `standard` (default true): the remaining reactions get a standard *k*{sub}`cat`. A reaction with an enzyme gets the median of all *k*{sub}`cat` values of the model. A reaction without an enzyme, because it has no gene association or because none of its genes matches an enzyme ([Choose the ecModel structure](ecmodel-structure.md)), gets the pseudo-enzyme `prot_standard`, with the median molecular weight of the proteins in `data/uniprot.tsv`. Its *k*{sub}`cat` is the median of its subsystem when at least 10 reactions of the subsystem have a *k*{sub}`cat`, and the median of all *k*{sub}`cat` values otherwise. Exchange, transport, spontaneous and pseudo-reactions without an enzyme get no standard *k*{sub}`cat`; list other reactions to leave out in `data/pseudoRxns.tsv` ([Files in the data folder](data-folder-files.md)).
+- `standard` (default true): the remaining reactions get a standard *k*{sub}`cat`. A reaction with an enzyme gets the median of all *k*{sub}`cat` values of the model. A reaction without an enzyme, because it has no gene association or because none of its genes matches an enzyme ([Choose the ecModel structure](ecmodel-structure.md)), gets the pseudo-enzyme `prot_standard`, with the median molecular weight of the proteins in `data/uniprot.tsv`. Its *k*{sub}`cat` is the median of its subsystem when at least 10 reactions of the subsystem have a *k*{sub}`cat`, and the median of all *k*{sub}`cat` values otherwise. Exchange, transport, spontaneous and pseudo-reactions without an enzyme get no standard *k*{sub}`cat`; list other reactions to leave out in `data/pseudoRxns.tsv` ([Project folder and data files](data-folder-files.md)).
 
 ## Add custom *k*{sub}`cat` values
 
@@ -437,7 +437,7 @@ After the stages, two settings of `[kcat_assignment]` fill the reactions that ar
 ## See also
 
 - [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, the stages and the presets in detail.
-- [Project format 4](../gecko4-project-format.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
+- [Project folder and data files](data-folder-files.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
 - [Model adapter parameters](model-adapter-parameters.md): `[kcat_assignment]` and `[kcat_sources]`.
 - [Set custom *k*{sub}`cat` values](custom-kcats.md): the curated *k*{sub}`cat` values of the project.
 - [Compare *k*{sub}`cat` sources](kcat-evidence.md): the values of all sources for selected reactions in one table.

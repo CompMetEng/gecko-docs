@@ -1,8 +1,25 @@
-# Files in the data folder
+# Project folder and data files
 
 <!-- docs-site: concept-page -->
 
-The `data` folder of a GECKO 4 project holds the input data of the reconstruction, the *k*{sub}`cat` source files and the files of the *k*{sub}`cat` predictors. GECKO (MATLAB) and geckopy (Python) read and write the same files, so a `data` folder made with one toolbox is used by the other. [Build an ecModel](first-ecmodel.md) describes the layout of a project and [Project format 4](../gecko4-project-format.md) the folders outside `data`.
+A GECKO 4 project is a folder with a configuration file, input data, *k*{sub}`cat` source files, saved models and output. GECKO (MATLAB) and geckopy (Python) read and write the same folder, so a project made with one toolbox is used by the other. The key `project_format = 4` in `model_adapter.toml` marks the layout described here. [Upgrade a GECKO 3 project](../gecko3-upgrade-project.md) converts a project made with GECKO 3.
+
+## Folder layout
+
+| Path | Content |
+| --- | --- |
+| `model_adapter.toml` | the parameters of the project, read by both toolboxes |
+| `data/` | input data, listed in the sections below |
+| `data/kcats/<source>.tsv` | one *k*{sub}`cat` source file per source: `custom`, `brenda`, `ec_tree`, `homologs`, `dlkcat`, `okp_<method>` |
+| `data/brenda/` | optional BRENDA files of the project. Without this folder, `fetchBrendaAsset` (Python `fetch_brenda_asset`) supplies the files of the toolbox-assets release `brenda-2026.1-1` |
+| `models/` | conventional GEM and saved ecModels |
+| `code/` | functions of the project, for example the MATLAB functions that `[matlab]` names. `createGECKOproject` creates this folder, and GECKO adds it to the MATLAB path |
+| `output/` | results, including `<model id>_kcatDecisions.tsv` written by `assignKcats` (Python `assign_kcats`) |
+| `legacy/<yyyy-mm-dd>/` | the originals of `data/customKcats.tsv` and of the ecModel files that `upgradeGECKOproject` (Python `upgrade_project`) converted |
+
+`createGECKOproject` (MATLAB) and `geckopy init` (Python) create the project with `model_adapter.toml`. `createGECKOproject` writes an adapter class instead with the option `'adapterFormat','class'`.
+
+The parameters of `model_adapter.toml` are on [Model adapter parameters](model-adapter-parameters.md), and the format of a saved ecModel on [ecModel YAML format](yaml-format.md).
 
 ## Databases and gene identifiers
 
@@ -15,13 +32,34 @@ The `data` folder of a GECKO 4 project holds the input data of the reconstructio
 | `ComplexPortal.json` | Enzyme complex information from the Complex Portal | `getComplexData` (Python: `get_complex_data`) writes; `applyComplexData` (Python `apply_complex_data`) reads | [Choose the ecModel structure](ecmodel-structure.md) |
 | `smilesDB.tsv` | SMILES for the metabolites of the ecModel, a cache of the PubChem queries | `findMetSmiles` (Python: `find_met_smiles`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 
-## *K*{sub}`cat` source files and BRENDA data
+## *K*{sub}`cat` source files
+
+A *k*{sub}`cat` source file stores the *k*{sub}`cat` values of one source. Each row is keyed by the conventional reaction and the enzyme set, which do not depend on the index in `model.ec.rxns`. A file stays valid when the ecModel is rebuilt and applies to full and light ecModels. GECKO and geckopy read and write the same files.
+
+`loadKcatSource` (Python `load_kcat_source`) maps a file to a model and reports the rows with an invalid *k*{sub}`cat`, the rows that fit no reaction, and the rows that match part of an enzyme set. `saveKcatSource` (Python `save_kcat_source`) writes a *k*{sub}`cat` list as a source file. `getEcRxnKeys` (Python `ec_rxn_keys`) returns the conventional reaction and the enzyme set of every reaction in `model.ec`.
+
+| Source file | Function that writes it |
+| --- | --- |
+| `custom.tsv` | `convertCustomKcats` (Python `convert_custom_kcats`), or written by hand |
+| `brenda.tsv` | `kcatsFromBrenda` (Python `kcats_from_brenda`) |
+| `ec_tree.tsv` | `kcatsFromECTree` (Python `kcats_from_ec_tree`) |
+| `homologs.tsv` | `kcatsFromHomologs` (Python `kcats_from_homologs`) |
+| `dlkcat.tsv` | `kcatsFromDLKcat` (Python `kcats_from_dlkcat`) |
+| `okp_<method>.tsv` | `kcatsFromOKP` (Python `kcats_from_okp`) |
+
+`updateKcatSources` (Python `update_kcat_sources`) gathers the files that the settings of the project need, and `collectKcats` (Python `collect_kcats`) reads them ([Choose the *k*{sub}`cat` sources](kcat-sources.md)).
+
+A GECKO 3 project has its curated *k*{sub}`cat` values in `data/customKcats.tsv` (columns `proteins`, `genes`, `gene_name`, `kcat`, `rxns`, `notes`, `stoicho`). `convertCustomKcats` (Python: `convert_custom_kcats`) converts it into `kcats/custom.tsv`. Without `kcats/custom.tsv`, `collectKcats` (Python `collect_kcats`) raises an error for such a project.
+
+## BRENDA data
+
+GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat.tsv`, `sa.tsv`, `mw.tsv` and `measurements.tsv` of the toolbox-assets release `brenda-2026.1-1` (BRENDA 2026.1, CC BY 4.0) on first use, checks them against the checksums of the toolbox-assets manifest, and unpacks them into `databases/brenda-2026.1-1` in the GECKO folder. When that folder is not writable, the files go to the folder `GECKO/brenda-2026.1-1` in the MATLAB preferences folder, or in the temporary folder. The release also holds `sequences.fasta`, `substrates.tsv` and `kcatCombineParams.tsv`. geckopy reads the same release (`fetch_brenda_asset`).
+
+`kcat.tsv` and `sa.tsv` record a maximum and a median per EC number, substrate and organism. `[kcat_sources.brenda] aggregation` (`"max"` or `"median"`) selects the value for `kcatsFromBrenda`, `fuzzyKcatMatching` and `loadBRENDAdata` (Python `kcats_from_brenda`, `fuzzy_kcat_matching` and `load_brenda_data`); without it, the value is the one of the *k*{sub}`cat` assignment preset, `median` for the default preset `brenda_ec_tree` (see [BRENDA aggregation](model-adapter-parameters.md#brenda-aggregation)). The option `aggregation` of `kcatsFromBrenda` (Python `kcats_from_brenda`) and the option `kcatAggregation` of `fuzzyKcatMatching` and `loadBRENDAdata` (Python `fuzzy_kcat_matching` and `load_brenda_data`) set it for one call.
 
 | Path | Content | Functions | Page |
 |---|---|---|---|
-| `kcats/<source>.tsv` | One *k*{sub}`cat` source file per source: `custom`, `brenda`, `ec_tree`, `homologs`, `dlkcat` and `okp_<method>`. The format is described in [*K*{sub}`cat` source files](../gecko4-project-format.md#kcat-source-files) | `updateKcatSources` (Python `update_kcat_sources`) writes; `loadKcatSource` (Python `load_kcat_source`) and `collectKcats` (Python `collect_kcats`) read. `custom.tsv` is written by hand or by `convertCustomKcats` (Python `convert_custom_kcats`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 | `brenda/` | Optional. The BRENDA files of the project: `kcat.tsv`, `sa.tsv`, `mw.tsv`, `measurements.tsv` and the other files of the BRENDA release. Without the folder, the files of the toolbox-assets release are downloaded once | `ModelAdapter.getBrendaDBFolder` (Python: `get_brenda_db_folder`); `geckopy brenda-refresh` writes `kcat.tsv`, `sa.tsv` and `mw.tsv` to the folder, by default `data/brenda` of the current directory; it does not produce `measurements.tsv`, `sequences.fasta` or `substrates.tsv`, and `kcats_from_ec_tree` then falls back to the asset | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
-| `customKcats.tsv` | Curated *k*{sub}`cat` values of a GECKO 3 project (columns `proteins`, `genes`, `gene_name`, `kcat`, `rxns`, `notes`, `stoicho`). Without `kcats/custom.tsv`, `collectKcats` (Python `collect_kcats`) raises an error | `convertCustomKcats` (Python: `convert_custom_kcats`) converts it into `kcats/custom.tsv` | [Set custom *k*{sub}`cat` values](custom-kcats.md) |
 | `PhylDist.mat` | KEGG phylogenetic distances, which geckopy uses to match *k*{sub}`cat` values of other organisms. Downloaded when it is missing. GECKO reads the corresponding file of RAVEN | `fuzzyKcatMatching` (Python `kcats_from_brenda`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 
 ## Predictor files
@@ -42,8 +80,27 @@ The `data` folder of a GECKO 4 project holds the input data of the reconstructio
 |---|---|---|---|
 | `paxDB.tsv` | Protein abundance data from [PaxDB](https://pax-db.org) for the f factor (the mass fraction of proteins accounted for in the ecModel). Header lines start with `#`, followed by three tab-separated columns: an internal identifier, the gene and the abundance. Without the file, the f factor is 0.5 | `calculateFfactor` (Python: `load_pax_db`, `calculate_f_factor`) | [Set the protein pool](protein-pool.md) |
 | `proteomics.tsv` | Measured protein levels (mg protein/gDCW) from one or more experiments: UniProt identifiers in the first column, protein levels from individual replicates in each subsequent column | `loadProtData` (Python: `load_prot_data`) | [Constrain enzymes with proteomics](proteomics.md) |
-| `fluxData.tsv` | Experimental growth rate, protein content and carbon-source uptake, that constrain the ecModel during proteomics integration and in flux-variability comparisons, and that the *k*{sub}`cat` tuning scores. Exchange fluxes in mmol/gDCWh; uptake negative, excretion positive. Not required for the initial reconstruction | `loadFluxData` (Python: `load_flux_data`), `constrainFluxData` (Python `apply_flux_data_constraints`) | [Experimental data](experimental-data.md), [Constrain enzymes with proteomics](proteomics.md), [Analyse an ecModel](analysis.md) |
-| `maxGrowth.tsv`, `zeroFlux.tsv` | Optional data of evotune, the *k*{sub}`cat` tuning with CMA-ES: maximum growth rates, and reactions with zero flux in every condition | `loadEvotuneData` (Python: `load_experiment_data`) | [Experimental data](experimental-data.md), [Tune *k*{sub}`cat` values with evotune](evotune.md) |
+| `fluxData.tsv` | Flux conditions: growth rate, protein content and measured exchange fluxes, one row per condition ([columns](#columns-of-the-flux-files)). They constrain an ecModel, and the *k*{sub}`cat` tuning scores a model against them. Not required for the reconstruction | `loadFluxData` (Python: `load_flux_data`), `constrainFluxData` (Python `apply_flux_data_constraints`) | [Experimental data](experimental-data.md), [Constrain enzymes with proteomics](proteomics.md), [Analyse an ecModel](analysis.md) |
+| `maxGrowth.tsv`, `zeroFlux.tsv` | Optional data of evotune. `maxGrowth.tsv` has the maximum growth rate with each carbon source, one carbon source per row, at an uptake of `-1000` (unconstrained; [columns](#columns-of-the-flux-files)). `zeroFlux.tsv` has the header `Rxns` and one reaction identifier per line, for reactions that carry no flux in any condition | `loadEvotuneData` (Python: `load_experiment_data`) | [Experimental data](experimental-data.md), [Tune *k*{sub}`cat` values with evotune](evotune.md) |
+
+## Columns of the flux files
+
+`fluxData.tsv` and `maxGrowth.tsv` are tab-separated and share one layout:
+
+```
+Condition   Ptot   grRate   glucose (r_1714)   fructose (r_1709)   ...   weight   source
+glucose     NaN    0.41     -1000              NaN                 ...   1        DLKcat
+fructose    NaN    0.338    NaN                -1000               ...   1        DLKcat
+```
+
+- `Condition` names the row. In the files of the *k*{sub}`cat` tuning, the name is the name of the carbon source of the row and equals the metabolite name of one exchange column, for example `glucose` for `glucose (r_1714)`. A name that matches no exchange column raises an error, except in a row with the `weight` 0.
+- `Ptot` is the measured protein content in g/gDCW, and `NaN` when it is not measured.
+- `grRate` is the measured growth rate in 1/h.
+- Each exchange column is headed `<metabolite> (<reaction ID>)` and holds the flux of that reaction in mmol/gDCW/h. Uptake is negative and excretion is positive. The header is split at the parenthesis that closes it, so a reaction ID may contain parentheses (`X (EX_a(e))` is the metabolite `X` and the reaction `EX_a(e)`). A flux of `-1000` or `1000` leaves uptake or excretion unconstrained, and an empty or non-numeric cell is read as `NaN`, which means not measured.
+- `weight` is optional and scales the error of the row in the score of the *k*{sub}`cat` tuning. A row with the weight `0` is left out of the simulation and of the score, and its `Condition` need not match an exchange column. Without the column every row has the weight 1. When the tuning functions load a file with the column `evotuneRMSEweight`, they raise an error that names `weight`.
+- `source` is optional free text that names where the data come from. The columns `weight` and `source` may stand in any position after `grRate`.
+
+A row with the weight `0` can hold a condition that the tuning does not use but another step reads. The first row of `fluxData.tsv` in the `full_ecModel` tutorial is `Std`, with `Ptot` 0.4228, the growth rate 0.1 and the glucose uptake -1.1. Its weight is `0`, so the tuning leaves it out, and the protein-constraint step of the tutorial reads it as the first condition (`condition=0` in Python, `'condition',1` in MATLAB).
 
 ## Spontaneous reactions
 
@@ -51,6 +108,6 @@ The file that `[spontaneous] file` in `model_adapter.toml` names is a TSV with a
 
 ## See also
 
-- [Build an ecModel](first-ecmodel.md), where a project's `data` folder is created.
-- [Model adapter parameters](model-adapter-parameters.md), the parameters of `model_adapter.toml`.
-- [Project format 4](../gecko4-project-format.md), the folder layout of a GECKO 4 project.
+- [Build an ecModel](first-ecmodel.md), where a project is created.
+- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md), the order in which the *k*{sub}`cat` source files are used.
+- [Experimental data](experimental-data.md), how an ecModel is constrained and scored with the flux files.

@@ -108,11 +108,11 @@ R1	P12345	120	custom	measured value of the organism
 R2_REV		35	custom	value for all isozymes
 ```
 
-`R1`, `R2` and `P12345` stand for reactions of the GEM and a UniProt accession of the organism. The rows are keyed by the conventional reaction and the enzyme set, which do not depend on how the ecModel is built. The file therefore stays valid when the ecModel is rebuilt, and it applies to full and light ecModels. [Project format 4](../gecko4-project-format.md#kcat-source-files) describes the format of all *k*{sub}`cat` source files.
+`R1`, `R2` and `P12345` stand for reactions of the GEM and a UniProt accession of the organism. The rows are keyed by the conventional reaction and the enzyme set, which do not depend on how the ecModel is built. The file therefore stays valid when the ecModel is rebuilt, and it applies to full and light ecModels. [Project folder and data files](data-folder-files.md#kcat-source-files) describes the format of all *k*{sub}`cat` source files.
 
 ## Apply the custom *k*{sub}`cat` values
 
-`assignKcats` (Python `assign_kcats`) reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file. In the `full_ecModel` tutorial project of GECKO, every row of `custom.tsv` is applied, so the three tables are empty:
+`assignKcats` (Python `assign_kcats`) reads `custom.tsv` with the other source files. A row whose *k*{sub}`cat` is empty, is text other than a number, or is 0 or below is not applied. A row that matches no reaction of the ecModel, or that matches part of an enzyme set, is not applied either. The report lists these rows per source file. In the `full_ecModel` tutorial project of GECKO, every row of `custom.tsv` is applied, so the three tables are empty (from one run with Gurobi, [not checked automatically](index.md#executed-examples)):
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
@@ -220,4 +220,4 @@ apply_kcat_constraints(ec_model)
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md): the presets and the order of the sources.
 - [Compare *k*{sub}`cat` sources](kcat-evidence.md): the values of all sources for selected reactions in one table.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): tuned *k*{sub}`cat` values to check and keep in `custom.tsv`.
-- [Project format 4](../gecko4-project-format.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
+- [Project folder and data files](data-folder-files.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.

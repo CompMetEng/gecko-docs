@@ -1,6 +1,6 @@
 # Guide
 
-The guide shows how to build an enzyme-constrained model (ecModel) from a conventional genome-scale metabolic model (GEM) with GECKO (MATLAB) or geckopy (Python), and how to analyse it. [Build an ecModel](first-ecmodel.md) makes a working ecModel with the default settings. Each step of that page links to a decision page, which describes the options of the step, what each option needs and what it changes in the model. The background pages describe the file formats and the parameters. [Executed examples](executed-examples.md) describes which examples are run again on every change and which are not.
+The guide shows how to build an enzyme-constrained model (ecModel) from a conventional genome-scale metabolic model (GEM) with GECKO (MATLAB) or geckopy (Python), and how to analyse it. [Build an ecModel](first-ecmodel.md) makes a working ecModel with the default settings. Each step of that page links to a decision page, which describes the options of the step, what each option needs and what it changes in the model. The background pages describe the file formats and the parameters. [About the examples](#about-the-examples) describes which examples are run again on every change.
 
 ## Start
 
@@ -46,13 +46,20 @@ The decision pages are in the order of the work.
 | Page | Content |
 | --- | --- |
 | [ecModel YAML format](yaml-format.md) | the file format that both toolboxes read and write |
-| [Files in the data folder](data-folder-files.md) | the files that the `data` folder of a project can hold |
+| [Project folder and data files](data-folder-files.md) | the layout of a project and the files that it can hold |
 | [Experimental data](experimental-data.md) | the growth rates and exchange fluxes of growth conditions that constrain and test an ecModel |
 | [Model adapter parameters](model-adapter-parameters.md) | every parameter of `model_adapter.toml` in both languages |
-| [Project format 4](../gecko4-project-format.md) | the project folder, `model_adapter.toml`, the *k*{sub}`cat` source files and the ecModel format |
 | [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md) | the *k*{sub}`cat` sources, stages and presets of `collectKcats` and `assignKcats` |
 | [Basic model operations](basic-model-operations.md) | bounds, objectives, flux balance analysis, flux inspection and export, for conventional GEMs and ecModels |
-| [Executed examples](executed-examples.md) | the examples that a workflow runs again on every change, and the pages that it does not run |
+
+## About the examples
+
+(executed-examples)=
+A workflow runs the examples of four pages after each change of a page and once a week, with the latest development versions of GECKO, geckopy and RAVEN, MATLAB and Python separately ([Guide examples](https://github.com/CompMetEng/gecko-docs/actions/workflows/examples.yml)): [Basic model operations](basic-model-operations.md), [Analyse an ecModel](analysis.md), [Enzyme usage and bottlenecks](enzyme-usage.md) and [Find engineering targets](engineering-targets.md). A run fails when a block raises an error or prints another output than the page. The blocks of a page run in order in one session, so a page is read from its Setup section.
+
+These pages load the tuned ecModel of the `full_ecModel` tutorial, its conventional GEM and its flux data from the folder [`docs/data/ecMyModel`](https://github.com/CompMetEng/gecko-docs/tree/develop/docs/data/ecMyModel). The workflow solves with GLPK, and Gurobi gives the same numbers to the digits shown. In an output, `...` stands for digits or lines that depend on the solver or the computer. Five analyses on these pages are not run, because they take long or do not finish with GLPK: the flux variability analysis, the sampling, the control coefficients and, in MATLAB, the parsimonious FBA and `ecFSEOF`.
+
+The other pages are not run. They need the database files of the tutorial, a tuning of up to several hours, or files that the tutorial does not have. Their output is from one run with the tutorial project and Gurobi.
 
 ## Notes
 
@@ -120,7 +127,5 @@ data-folder-files
 experimental-data
 model-adapter-parameters
 basic-model-operations
-executed-examples
-../gecko4-project-format
 ../gecko4-kcat-assignment
 ```

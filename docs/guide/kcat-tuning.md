@@ -121,7 +121,7 @@ The two tunings are alternatives. When the maximum growth rate of the organism i
 
 ## Check a tuned *k*{sub}`cat` against its source
 
-A tuning changes the *k*{sub}`cat` values that limit the fit of the model. It does not check whether the value before tuning was wrong. For each tuned *k*{sub}`cat`, look up where the value before tuning came from, and search the literature for a measured value.
+A tuning changes the *k*{sub}`cat` values that limit the fit of the model. It does not check whether the value before tuning was wrong. For each tuned *k*{sub}`cat`, look up where the value before tuning came from, and search the literature for a measured value. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
 
 `ec.source` of a tuned reaction gives the origin of the *k*{sub}`cat` and the *k*{sub}`cat` before tuning (`prior`). When the source is a file in `data/kcats` (for example `brenda` or `ec_tree`), `loadKcatSource` returns the rows of that file for the reaction; the `detail` column of a BRENDA row holds the EC wildcard level and the origin of the match (see [BRENDA origin and wildcard levels](kcat-sources.md#brenda-origin-and-wildcard-levels)). `output/<model id>_kcatDecisions.tsv` lists the stage of the assignment that set each *k*{sub}`cat` (see [Choose the *k*{sub}`cat` sources](kcat-sources.md)).
 

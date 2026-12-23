@@ -555,6 +555,6 @@ The tuned ecModel holds the tuned *k*{sub}`cat` values, but the next `assignKcat
 
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md), the choice between evotune and `sensitivityTuning`, and the check of a tuned *k*{sub}`cat`.
 - [Set the protein pool](protein-pool.md), Ptot, f and sigma.
-- [Files in the data folder](data-folder-files.md), every file of the `data` folder.
+- [Project folder and data files](data-folder-files.md), every file of a project.
 - [Model adapter parameters](model-adapter-parameters.md#kcat-tuning), the `[evotune]` settings in both toolboxes.
 - [API reference](../api/index.md), every function in both toolboxes.

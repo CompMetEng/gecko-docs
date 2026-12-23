@@ -1,6 +1,6 @@
 # Upgrade a GECKO 3 project
 
-An existing GECKO 3 project is converted to [project format 4](gecko4-project-format.md) in one call that first lists its steps and then performs them. The function is `upgradeGECKOproject` in MATLAB and `geckopy upgrade` (`upgrade_project`) in Python.
+An existing GECKO 3 project is converted to [project format 4](guide/data-folder-files.md) in one call that first lists its steps and then performs them. The function is `upgradeGECKOproject` in MATLAB and `geckopy upgrade` (`upgrade_project`) in Python.
 
 ## Functions
 
@@ -71,4 +71,4 @@ geckopy upgrade myproject --apply --ec-model models/ecModel.yml
 ## See also
 
 - [GECKO 3 to GECKO 4](gecko3-to-gecko4.md)
-- [Project format 4](gecko4-project-format.md)
+- [Project folder and data files](guide/data-folder-files.md)

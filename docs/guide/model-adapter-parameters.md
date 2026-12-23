@@ -3,7 +3,21 @@
 <!-- docs-site: concept-page -->
 <!-- run-examples: skip-file -->
 
-`model_adapter.toml` in the project folder holds the parameters of a GECKO 4 project. GECKO (MATLAB) and geckopy (Python) read the same file. The section overview is in [Project format 4](../gecko4-project-format.md). The tables give the parameters, their defaults and the MATLAB name of each parameter. The defaults are those of `src/model_adapter/adapterParameters.tsv` of GECKO, which geckopy uses as well.
+`model_adapter.toml` in the project folder holds the parameters of a GECKO 4 project. GECKO (MATLAB) and geckopy (Python) read the same file. The tables give the parameters, their defaults and the MATLAB name of each parameter. The defaults are those of `src/model_adapter/adapterParameters.tsv` of GECKO, which geckopy uses as well.
+
+## Sections of the file
+
+| Section | Content |
+| --- | --- |
+| top level | `project_format`, `conv_gem`, `org_name`, `sigma`, `p_tot`, `f`, `gr_exp`, `c_source`, `bio_rxn`, `enzyme_comp` |
+| `[kegg]`, `[uniprot]`, `[complex]` | the organism and gene identifiers for the database downloads |
+| `[spontaneous]` | reactions without an enzyme: a name fragment (`name_contains`) and a file with reaction identifiers (`file`) |
+| `[evotune]` | the hyperparameters of the CMA-ES *k*{sub}`cat` tuning, with one table per source group that holds its `sources` and its prior width `sigma0_log` |
+| `[kcat_assignment]` | a preset or stages, and the options `isozymes` and `standard` (see [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md)) |
+| `[kcat_sources.<name>]` | settings of one source, for example `aggregation` of `brenda` and `method` of `okp`, the OpenKineticsPredictor method |
+| `[okp]` | the options of the OpenKineticsPredictor requests: `handle_long_sequences`, `include_similarity_columns` and `canonicalize_substrates` |
+| `[matlab]` | names of MATLAB functions for the anaerobic model and the protein content of the biomass. GECKO alone reads this section |
+| `[matlab.params]` | parameters that GECKO uses and geckopy does not use |
 
 ## Reading the file
 
@@ -36,7 +50,7 @@ adapter = ModelAdapter.from_folder(project_path)
 :::
 ::::
 
-`ModelAdapterManager.setDefault` makes the adapter the default of all GECKO functions that take the option `modelAdapter`. In geckopy, `adapter.params` holds the parameters under the TOML key names, and an ecModel made with `make_ec_model` holds the adapter as `ec_model.adapter`.
+`ModelAdapterManager.setDefault` makes the adapter the default of all GECKO functions that take the option `modelAdapter`. It takes the project folder or the TOML file, and so does `ModelAdapterManager.getAdapter`; both return a `TomlAdapter`. A class that needs more code can subclass `TomlAdapter`. An adapter class of GECKO 3 keeps working, and `convertAdapterToToml` writes it as `model_adapter.toml` and lists the methods that it cannot convert. In geckopy, `adapter.params` holds the parameters under the TOML key names, and an ecModel made with `make_ec_model` holds the adapter as `ec_model.adapter`.
 
 The `full_ecModel` tutorial sets these entries for the organism and the protein pool:
 
@@ -312,7 +326,6 @@ A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GEC
 
 ## See also
 
-- [Project format 4](../gecko4-project-format.md), the sections of `model_adapter.toml`.
 - [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md), the presets and stages of `[kcat_assignment]`.
 - [Build an ecModel](first-ecmodel.md), where the model adapter is created and populated.
-- [Files in the data folder](data-folder-files.md), the other project-wide reference table.
+- [Project folder and data files](data-folder-files.md), every other file of a project.
