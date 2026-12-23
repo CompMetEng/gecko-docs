@@ -61,7 +61,7 @@ flowchart TB
 
 ## Setup
 
-The examples use the ecModel and the model adapter parameters `params`, loaded as in the setup of [Analyse an ecModel](analysis.md#setup). The biomass reaction is read from the model adapter. Set the bounds of the condition, such as the medium and the uptake rate of the carbon source, before the scan ([Basic model operations](basic-model-operations.md)).
+The examples use the ecModel and the model adapter parameters `params`, loaded as in the setup of [Analyse an ecModel](analysis.md#setup). The biomass reaction is read from the model adapter. Set the bounds of the condition, such as the medium and the uptake rate of the carbon source, before the scan ([Load and simulate an ecModel](basic-model-operations.md)).
 
 The other names in the examples are placeholders for values of the project:
 
@@ -194,6 +194,6 @@ The transport reactions are listed apart from the other target reactions, and ea
 
 ## See also
 
-- [Analyse an ecModel](analysis.md): the other analyses of an ecModel and the shared setup.
+- [Objectives, flux ranges and sampling](analysis.md): the other analyses of an ecModel and the shared setup.
 - [Enzyme usage and bottlenecks](enzyme-usage.md): the enzymes that a flux distribution uses and the enzymes that limit the objective.
 - [API reference](../api/index.md): the signature of each function in the table.

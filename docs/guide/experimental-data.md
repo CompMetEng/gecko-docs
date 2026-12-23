@@ -1,4 +1,4 @@
-# Experimental data
+# Compare an ecModel with measured conditions
 
 <!-- docs-site: concept-page -->
 <!-- run-examples: skip-file -->

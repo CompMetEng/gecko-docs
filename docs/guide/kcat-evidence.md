@@ -1,4 +1,4 @@
-# Compare *k*{sub}`cat` sources
+# Look up the *k*{sub}`cat` of a reaction
 
 <!-- run-examples: skip-file -->
 
@@ -259,6 +259,6 @@ The option `saveAs` (Python `save_as`) of `kcatEvidence` (Python `kcat_evidence`
 
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md), the source files and how `updateKcatSources` (Python `update_kcat_sources`) gathers them.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md), the check of a tuned *k*{sub}`cat` against its source.
-- [Tune *k*{sub}`cat` values to one maximum growth rate](standard-tuning.md), the tuning that returns `tunedKcats` (Python `TunedKcatsResult`).
+- [Tune *k*{sub}`cat` values with sensitivityTuning](standard-tuning.md), the tuning that returns `tunedKcats` (Python `TunedKcatsResult`).
 - [Relax proteomics constraints](relaxing-proteomics.md), the methods that return the relaxed enzymes.
 - [API reference](../api/index.md), every function in both toolboxes.

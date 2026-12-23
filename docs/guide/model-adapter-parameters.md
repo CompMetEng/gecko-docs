@@ -1,4 +1,4 @@
-# Model adapter parameters
+# Parameters of model_adapter.toml
 
 <!-- docs-site: concept-page -->
 <!-- run-examples: skip-file -->
@@ -13,7 +13,7 @@
 | `[kegg]`, `[uniprot]`, `[complex]` | the organism and gene identifiers for the database downloads |
 | `[spontaneous]` | reactions without an enzyme: a name fragment (`name_contains`) and a file with reaction identifiers (`file`) |
 | `[evotune]` | the hyperparameters of the CMA-ES *k*{sub}`cat` tuning, with one table per source group that holds its `sources` and its prior width `sigma0_log` |
-| `[kcat_assignment]` | a preset or stages, and the options `isozymes` and `standard` (see [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md)) |
+| `[kcat_assignment]` | a preset or stages, and the options `isozymes` and `standard` (see [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md)) |
 | `[kcat_sources.<name>]` | settings of one source, for example `aggregation` of `brenda` and `method` of `okp`, the OpenKineticsPredictor method |
 | `[okp]` | the options of the OpenKineticsPredictor requests: `handle_long_sequences`, `include_similarity_columns` and `canonicalize_substrates` |
 | `[matlab]` | names of MATLAB functions for the anaerobic model and the protein content of the biomass. GECKO alone reads this section |
@@ -176,7 +176,7 @@ A reaction is spontaneous when either rule matches. `getStandardKcat` (Python: `
 | `kcat_assignment.stage` | `kcat_assignment.stage` | none | Stages in place of a preset, written as `[[kcat_assignment.stage]]` tables |
 | `kcat_sources.<name>` | `kcat_sources.<name>` | set by the preset | Settings of one source file, described in [*K*{sub}`cat` source settings](#kcat-source-settings) |
 
-A stage has the keys `action` (`select`, the default, or `combine`), `sources`, `criteria` (`max`, `min`, `median` or `mean`; default `max`), `top_origin_limit` (default 4), `bottom_origin_limit` (default 6) and `wildcard_limit` (default 3). [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md) describes the presets and the stages.
+A stage has the keys `action` (`select`, the default, or `combine`), `sources`, `criteria` (`max`, `min`, `median` or `mean`; default `max`), `top_origin_limit` (default 4), `bottom_origin_limit` (default 6) and `wildcard_limit` (default 3). [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md) describes the presets and the stages.
 
 ## *K*{sub}`cat` source settings
 
@@ -326,6 +326,6 @@ A GECKO 3 adapter class sets the same parameters in MATLAB code; [GECKO 3 to GEC
 
 ## See also
 
-- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md), the presets and stages of `[kcat_assignment]`.
-- [Build an ecModel](first-ecmodel.md), where the model adapter is created and populated.
+- [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md), the presets and stages of `[kcat_assignment]`.
+- [Build an ecModel with the default settings](first-ecmodel.md), where the model adapter is created and populated.
 - [Project folder and data files](data-folder-files.md), every other file of a project.

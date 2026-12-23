@@ -26,6 +26,7 @@ extensions = [
     "sphinx.ext.intersphinx",
     "site_style",  # _ext/site_style.py: tab labels, long names and code lines
     "site_language",  # _ext/site_language.py: the examples in MATLAB and Python and the switch in the header
+    "task_list",  # _ext/task_list.py: the list of all guide pages on the home page
     "redirects",  # _ext/redirects.py: the former address of a page that was moved
     # The GECKO introduction has equations ($$ ... $$): dollarmath below parses
     # them into math nodes and this extension renders them with MathJax.
@@ -38,6 +39,8 @@ extensions = [
 redirects = {
     "matlab-vs-python": "find-a-function",
     "gecko4-project-format": "guide/data-folder-files",
+    "migrate": "gecko3-to-gecko4",
+    "release-notes/index": "release-notes/gecko",
     "guide/executed-examples": "guide/index#about-the-examples",
     # The guide before November 2026.
     "guide/getting-started": "guide/first-ecmodel",
@@ -181,12 +184,12 @@ html_theme_options = {
         },
     ],
     "navbar_align": "left",
-    "header_links_before_dropdown": 6,
+    "header_links_before_dropdown": 4,
     # repositories.html names the two repositories of icon_links in the header.
     "navbar_end": ["theme-switcher", "repositories"],
     # The header and both lists stay in view while the page scrolls.
     "back_to_top_button": False,
-    # One footer: the lab and the sibling site. The theme's copyright and
+    # One footer: the pages that the menu does not hold, the lab and the sibling site. The theme's copyright and
     # Sphinx version lines are left out.
     "footer_start": ["site-footer"],
     "footer_center": [],
@@ -232,7 +235,7 @@ def setup(app):
         if announcement:
             for key, target in (
                 ("{upgrade}", "gecko3-upgrade-project"),
-                ("{release_notes}", "release-notes/index"),
+                ("{release_notes}", "release-notes/gecko"),
             ):
                 announcement = announcement.replace(key, context["pathto"](target))
             context["theme_announcement"] = announcement

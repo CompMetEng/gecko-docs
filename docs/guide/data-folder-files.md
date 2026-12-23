@@ -19,15 +19,15 @@ A GECKO 4 project is a folder with a configuration file, input data, *k*{sub}`ca
 
 `createGECKOproject` (MATLAB) and `geckopy init` (Python) create the project with `model_adapter.toml`. `createGECKOproject` writes an adapter class instead with the option `'adapterFormat','class'`.
 
-The parameters of `model_adapter.toml` are on [Model adapter parameters](model-adapter-parameters.md), and the format of a saved ecModel on [ecModel YAML format](yaml-format.md).
+The parameters of `model_adapter.toml` are on [Parameters of model_adapter.toml](model-adapter-parameters.md), and the format of a saved ecModel on [ecModel YAML format](yaml-format.md).
 
 ## Databases and gene identifiers
 
 | File | Content | Functions | Page |
 |---|---|---|---|
-| `uniprot.tsv` | UniProt data for the organism: protein identifier, gene identifier, EC number, MW and sequence. Downloaded when it is missing | `loadDatabases` (Python `load_uniprot_tsv`) writes; `makeEcModel`, `getStandardKcat` and `calculateFfactor` (Python `make_ec_model`, `assign_standard_kcat` and `calculate_f_factor`) read | [Build an ecModel](first-ecmodel.md), [Choose the ecModel structure](ecmodel-structure.md) |
-| `kegg.tsv` | KEGG data for the organism: UniProt protein ID, gene, KEGG gene ID, EC number, MW, pathway and sequence. Downloaded when it is missing | `loadDatabases` (Python `load_kegg_tsv`) writes; `makeEcModel` (Python `make_ec_model`) reads | [Build an ecModel](first-ecmodel.md), [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
-| `uniprotConversion.tsv` | Conversion table for models whose gene identifiers match no UniProt field. A header row, then the gene identifier and the UniProt identifier. A gene that is not listed keeps its identifier in geckopy and gets an empty UniProt identifier in MATLAB. Written by the user | `ModelAdapter.getUniprotIDsFromTable` (Python: `get_uniprot_ids_from_table`) | [Build an ecModel](first-ecmodel.md) |
+| `uniprot.tsv` | UniProt data for the organism: protein identifier, gene identifier, EC number, MW and sequence. Downloaded when it is missing | `loadDatabases` (Python `load_uniprot_tsv`) writes; `makeEcModel`, `getStandardKcat` and `calculateFfactor` (Python `make_ec_model`, `assign_standard_kcat` and `calculate_f_factor`) read | [Build an ecModel with the default settings](first-ecmodel.md), [Choose the ecModel structure](ecmodel-structure.md) |
+| `kegg.tsv` | KEGG data for the organism: UniProt protein ID, gene, KEGG gene ID, EC number, MW, pathway and sequence. Downloaded when it is missing | `loadDatabases` (Python `load_kegg_tsv`) writes; `makeEcModel` (Python `make_ec_model`) reads | [Build an ecModel with the default settings](first-ecmodel.md), [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
+| `uniprotConversion.tsv` | Conversion table for models whose gene identifiers match no UniProt field. A header row, then the gene identifier and the UniProt identifier. A gene that is not listed keeps its identifier in geckopy and gets an empty UniProt identifier in MATLAB. Written by the user | `ModelAdapter.getUniprotIDsFromTable` (Python: `get_uniprot_ids_from_table`) | [Build an ecModel with the default settings](first-ecmodel.md) |
 | `pseudoRxns.tsv` | Optional. Reaction identifiers in the first column and reaction names, for reference, in the second. These reactions lose their gene association when the ecModel is made and receive no standard *k*{sub}`cat`. Written by the user | `makeEcModel`, `getStandardKcat` | [Choose the ecModel structure](ecmodel-structure.md), [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 | `ComplexPortal.json` | Enzyme complex information from the Complex Portal | `getComplexData` (Python: `get_complex_data`) writes; `applyComplexData` (Python `apply_complex_data`) reads | [Choose the ecModel structure](ecmodel-structure.md) |
 | `smilesDB.tsv` | SMILES for the metabolites of the ecModel, a cache of the PubChem queries | `findMetSmiles` (Python: `find_met_smiles`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
@@ -80,8 +80,8 @@ GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat
 |---|---|---|---|
 | `paxDB.tsv` | Protein abundance data from [PaxDB](https://pax-db.org) for the f factor (the mass fraction of proteins accounted for in the ecModel). Header lines start with `#`, followed by three tab-separated columns: an internal identifier, the gene and the abundance. Without the file, the f factor is 0.5 | `calculateFfactor` (Python: `load_pax_db`, `calculate_f_factor`) | [Set the protein pool](protein-pool.md) |
 | `proteomics.tsv` | Measured protein levels (mg protein/gDCW) from one or more experiments: UniProt identifiers in the first column, protein levels from individual replicates in each subsequent column | `loadProtData` (Python: `load_prot_data`) | [Constrain enzymes with proteomics](proteomics.md) |
-| `fluxData.tsv` | Flux conditions: growth rate, protein content and measured exchange fluxes, one row per condition ([columns](#columns-of-the-flux-files)). They constrain an ecModel, and the *k*{sub}`cat` tuning scores a model against them. Not required for the reconstruction | `loadFluxData` (Python: `load_flux_data`), `constrainFluxData` (Python `apply_flux_data_constraints`) | [Experimental data](experimental-data.md), [Constrain enzymes with proteomics](proteomics.md), [Analyse an ecModel](analysis.md) |
-| `maxGrowth.tsv`, `zeroFlux.tsv` | Optional data of evotune. `maxGrowth.tsv` has the maximum growth rate with each carbon source, one carbon source per row, at an uptake of `-1000` (unconstrained; [columns](#columns-of-the-flux-files)). `zeroFlux.tsv` has the header `Rxns` and one reaction identifier per line, for reactions that carry no flux in any condition | `loadEvotuneData` (Python: `load_experiment_data`) | [Experimental data](experimental-data.md), [Tune *k*{sub}`cat` values with evotune](evotune.md) |
+| `fluxData.tsv` | Flux conditions: growth rate, protein content and measured exchange fluxes, one row per condition ([columns](#columns-of-the-flux-files)). They constrain an ecModel, and the *k*{sub}`cat` tuning scores a model against them. Not required for the reconstruction | `loadFluxData` (Python: `load_flux_data`), `constrainFluxData` (Python `apply_flux_data_constraints`) | [Compare an ecModel with measured conditions](experimental-data.md), [Constrain enzymes with proteomics](proteomics.md), [Objectives, flux ranges and sampling](analysis.md) |
+| `maxGrowth.tsv`, `zeroFlux.tsv` | Optional data of evotune. `maxGrowth.tsv` has the maximum growth rate with each carbon source, one carbon source per row, at an uptake of `-1000` (unconstrained; [columns](#columns-of-the-flux-files)). `zeroFlux.tsv` has the header `Rxns` and one reaction identifier per line, for reactions that carry no flux in any condition | `loadEvotuneData` (Python: `load_experiment_data`) | [Compare an ecModel with measured conditions](experimental-data.md), [Tune *k*{sub}`cat` values with evotune](evotune.md) |
 
 ## Columns of the flux files
 
@@ -108,6 +108,6 @@ The file that `[spontaneous] file` in `model_adapter.toml` names is a TSV with a
 
 ## See also
 
-- [Build an ecModel](first-ecmodel.md), where a project is created.
-- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md), the order in which the *k*{sub}`cat` source files are used.
-- [Experimental data](experimental-data.md), how an ecModel is constrained and scored with the flux files.
+- [Build an ecModel with the default settings](first-ecmodel.md), where a project is created.
+- [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md), the order in which the *k*{sub}`cat` source files are used.
+- [Compare an ecModel with measured conditions](experimental-data.md), how an ecModel is constrained and scored with the flux files.

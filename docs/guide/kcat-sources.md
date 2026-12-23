@@ -110,7 +110,7 @@ The examples start from an ecModel made with `makeEcModel` (Python: `make_ec_mod
 | `gecko_median` | BRENDA median of matches without EC wildcards (origin 1 to 4); DLKcat; the other BRENDA matches | EC numbers, BRENDA files, SMILES, OKP API key or `data/DLKcat.tsv` |
 | `gecko_classic` | the order of the GECKO 3 tutorial: as `gecko_median` with the BRENDA maximum, and with the matches from specific activities (origin 5 and 6) before DLKcat | as `gecko_median` |
 
-A "combined" value is the mean of the values of several sources in log10 units, each corrected for the bias of its source and weighted by the precision of the source for that reaction. The origin levels of BRENDA matches are explained in [BRENDA origin and wildcard levels](#brenda-origin-and-wildcard-levels). [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md) describes each source and the exact stages of each preset.
+A "combined" value is the mean of the values of several sources in log10 units, each corrected for the bias of its source and weighted by the precision of the source for that reaction. The origin levels of BRENDA matches are explained in [BRENDA origin and wildcard levels](#brenda-origin-and-wildcard-levels). [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md) describes each source and the exact stages of each preset.
 
 A project can list its own stages in `[[kcat_assignment.stage]]` tables in place of a preset. [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md#presets) gives the TOML syntax and the stage options.
 
@@ -436,10 +436,10 @@ After the stages, two settings of `[kcat_assignment]` fill the reactions that ar
 
 ## See also
 
-- [*K*{sub}`cat` assignment](../gecko4-kcat-assignment.md): the sources, the stages and the presets in detail.
+- [*K*{sub}`cat` stages and ec.source](../gecko4-kcat-assignment.md): the sources, the stages and the presets in detail.
 - [Project folder and data files](data-folder-files.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
-- [Model adapter parameters](model-adapter-parameters.md): `[kcat_assignment]` and `[kcat_sources]`.
+- [Parameters of model_adapter.toml](model-adapter-parameters.md): `[kcat_assignment]` and `[kcat_sources]`.
 - [Set custom *k*{sub}`cat` values](custom-kcats.md): the curated *k*{sub}`cat` values of the project.
-- [Compare *k*{sub}`cat` sources](kcat-evidence.md): the values of all sources for selected reactions in one table.
+- [Look up the *k*{sub}`cat` of a reaction](kcat-evidence.md): the values of all sources for selected reactions in one table.
 - [Set the protein pool](protein-pool.md): the next step after the *k*{sub}`cat` values.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): when the model grows too slowly with the assigned *k*{sub}`cat` values.

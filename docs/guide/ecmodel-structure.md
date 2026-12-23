@@ -88,7 +88,7 @@ flowchart TB
 
 ## Setup
 
-The project folder has a `model_adapter.toml` (see [Build an ecModel](first-ecmodel.md)). The build reads these adapter keys, described in [Model adapter parameters](model-adapter-parameters.md):
+The project folder has a `model_adapter.toml` (see [Build an ecModel with the default settings](first-ecmodel.md)). The build reads these adapter keys, described in [Parameters of model_adapter.toml](model-adapter-parameters.md):
 
 - `conv_gem`: path of the conventional GEM.
 - `enzyme_comp`: name of the compartment (an entry of `model.compNames` in MATLAB, a value of `model.compartments` in Python) that receives the protein pseudometabolites.
@@ -307,7 +307,7 @@ The stoichiometry changes `ec.rxnEnzMat` (Python: `ec.rxn_enz_mat`). The enzyme 
 
 ## See also
 
-- [Introduction to ecModels](introduction.md), for the enzyme constraint that both structures encode.
+- [What is an ecModel?](introduction.md), for the enzyme constraint that both structures encode.
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md), the next step.
 - [Constrain enzymes with proteomics](proteomics.md) and [Enzyme usage and bottlenecks](enzyme-usage.md), which need a full ecModel.
 - [ecModel YAML format](yaml-format.md), for `gecko_light` and the `ec` fields in the saved file.

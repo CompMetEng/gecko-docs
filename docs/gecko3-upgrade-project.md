@@ -66,7 +66,7 @@ geckopy upgrade myproject --apply --ec-model models/ecModel.yml
 | Steps 2 and 3 are `skipped` | no ecModel was given, or in Python the project has an adapter class and no `model_adapter.toml` | Give the full ecModel the custom *k*{sub}`cat` values and predictions are for, and in Python convert the adapter by hand |
 | Step 1 lists methods | the adapter class overrides methods that the TOML file cannot hold | Keep the adapter class, or move the code to a subclass of `TomlAdapter`. The `[matlab]` section holds only `make_model_anaerobic` and `change_protein_biomass` |
 | Script lines are listed | the script calls renamed functions | Change the lines by hand, with [Renamed functions](gecko3-to-gecko4.md#renamed-functions) |
-| A *k*{sub}`cat` differs from the GECKO 3 model | the default *k*{sub}`cat` preset changed | Set `preset = "gecko_classic"` (see [*K*{sub}`cat` assignment](gecko4-kcat-assignment.md)) |
+| A *k*{sub}`cat` differs from the GECKO 3 model | the default *k*{sub}`cat` preset changed | Set `preset = "gecko_classic"` (see [*K*{sub}`cat` stages and ec.source](gecko4-kcat-assignment.md)) |
 
 ## See also
 

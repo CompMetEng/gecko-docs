@@ -100,7 +100,7 @@ flowchart TB
 
 ## Setup
 
-A full ecModel with *k*{sub}`cat` values and a protein pool (see [Build an ecModel](first-ecmodel.md)), in the variable `ecModel` (Python `ec_model`), and the files `data/proteomics.tsv` and `data/fluxData.tsv` of the project. In MATLAB, the model adapter of the project is the default adapter, and `params = ModelAdapterManager.getDefault().getParameters();` holds its parameters; in Python, `params = ec_model.adapter.params` holds them. The objective is the biomass reaction, maximised: `ecModel = setParam(ecModel, 'obj', params.bioRxn, 1);` in MATLAB, and `ec_model.objective = params.bio_rxn` with `ec_model.objective_direction = "max"` in Python (see [Basic model operations](basic-model-operations.md)). The examples use the `proteomics.tsv` of the tutorial, which has one condition of three replicates, and select the first condition in both files.
+A full ecModel with *k*{sub}`cat` values and a protein pool (see [Build an ecModel with the default settings](first-ecmodel.md)), in the variable `ecModel` (Python `ec_model`), and the files `data/proteomics.tsv` and `data/fluxData.tsv` of the project. In MATLAB, the model adapter of the project is the default adapter, and `params = ModelAdapterManager.getDefault().getParameters();` holds its parameters; in Python, `params = ec_model.adapter.params` holds them. The objective is the biomass reaction, maximised: `ecModel = setParam(ecModel, 'obj', params.bioRxn, 1);` in MATLAB, and `ec_model.objective = params.bio_rxn` with `ec_model.objective_direction = "max"` in Python (see [Load and simulate an ecModel](basic-model-operations.md)). The examples use the `proteomics.tsv` of the tutorial, which has one condition of three replicates, and select the first condition in both files.
 
 ## Choose the options
 
@@ -118,7 +118,7 @@ An unmeasured isozyme without a bound can carry the flux of a measured one. A bo
 
 The f in `model_adapter.toml` is often calculated from PaxDB data, or is the default 0.5 (see [Set the protein pool](protein-pool.md)).
 
-`'loose'` bounds each exchange reaction between 0 and the measured value. With a percentage, an error in the fluxes or in the enzyme data can make the ecModel infeasible. `'max'` sets the measured growth rate as upper bound and `'min'` as lower bound (see [Analyse an ecModel](analysis.md) for the objectives).
+`'loose'` bounds each exchange reaction between 0 and the measured value. With a percentage, an error in the fluxes or in the enzyme data can make the ecModel infeasible. `'max'` sets the measured growth rate as upper bound and `'min'` as lower bound (see [Objectives, flux ranges and sampling](analysis.md) for the objectives).
 
 Start with `'loose'` and `'max'`. The ecModel then has a solution also when the proteomics limit growth, unless the measured enzymes limit the energy metabolism below a fixed maintenance requirement. This happens in the `full_ecModel` tutorial when the concentrations of the complexes are not levelled. `flexibilizeEnzConcs` (Python `flexibilize_enz_concs`) and `relaxProteomicsGreedy` (Python `relax_proteomics_greedy`) need a solution, and `relaxEnzConcs` (Python `relax_enz_concs`) does not (see [Relax proteomics constraints](relaxing-proteomics.md)). With `'min'`, an ecModel that cannot reach the growth rate is infeasible.
 
@@ -126,7 +126,7 @@ Start with `'loose'` and `'max'`. The ecModel then has a solution also when the 
 
 `data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Any other cell that is not a number, such as a number with a decimal comma, raises the error `loadProtData:invalidCell` (Python: `ValueError`), which names the row and the column. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
 
-`data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Experimental data](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 17 columns of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
+`data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Compare an ecModel with measured conditions](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 17 columns of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
 
 ```text
 Condition	Ptot	grRate	glucose (r_1714)	CO2 (r_1672)	oxygen (r_1992)	ethanol (r_1761)
@@ -433,5 +433,5 @@ With `'max'`, the growth rate cannot exceed the measured one. A growth rate belo
 
 - [Relax proteomics constraints](relaxing-proteomics.md), for an ecModel that does not reach the measured growth rate.
 - [Set the protein pool](protein-pool.md), for Ptot, f and sigma.
-- [Analyse an ecModel](analysis.md), for the objectives that go with `'max'` and `'min'`.
+- [Objectives, flux ranges and sampling](analysis.md), for the objectives that go with `'max'` and `'min'`.
 - [Project folder and data files](data-folder-files.md).

@@ -85,10 +85,11 @@ The scenarios of the [raven-gecko-parity](https://github.com/CompMetEng/raven-ge
 - **`ecFSEOF` and `ec_fseof`** return the same target reactions on ecTestGEM. On the ecYeastGEM of the tutorial, with Gurobi in both languages, `ec_fseof` returns 376 targets and `ecFSEOF` 375 of these, in the same order. The pFBA solution that the regression uses is not unique, so the two languages can regress different, equally good fluxes, also with the same solver. On ecYeastGEM 9.1.1 the targets and their order are the same.
 - **`upgradeGECKOproject` and `upgrade_project`** differ for a project that has an adapter class and no `model_adapter.toml`. `upgradeGECKOproject` converts the class. `upgrade_project` lists the adapter for conversion by hand, because an adapter class is MATLAB code, and then skips the conversion of the custom *k*{sub}`cat` values and the stored predictions.
 - **`sigmaFitter` and `fit_sigma`** scan the same grid of 0.01 steps. `sigmaFitter` returns the smallest sigma whose growth rate differs from the target by at most the smallest difference plus 1e-9 times the growth rate at the smallest difference, and `fit_sigma` takes the first grid point with the smallest error, so solver rounding noise on a growth plateau can move its result to a later grid point. `fit_sigma` with `method="bisect"` returns a continuous sigma.
+- **Missing data** often gives a default without a message in GECKO, and an error in geckopy.
 - **`saveEcModel` and `save_ec_model`** write files that differ in charge, SBO terms, gene names and the subsystem of the protein usage reactions, because the models in memory differ in these fields; the layout of the files agrees.
 
 ## See also
 
 - [Find a function](find-a-function.md), the full function pairing.
 - [GECKO 3 to GECKO 4](gecko3-to-gecko4.md), the changes between the two major versions.
-- [Installation](installation/index.md)
+- [Install and upgrade](installation/index.md)

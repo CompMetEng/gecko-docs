@@ -389,6 +389,6 @@ A fitted $\sigma$ close to 1 means that the enzymes work at their maximum rate o
 
 ## See also
 
-- [Introduction to ecModels](introduction.md), for the enzyme constraint and the role of the protein pool.
+- [What is an ecModel?](introduction.md), for the enzyme constraint and the role of the protein pool.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md), when the growth rate stays below the target.
 - [Constrain enzymes with proteomics](proteomics.md), for $P_{tot}$ and $f$ of a condition with measured enzyme levels.

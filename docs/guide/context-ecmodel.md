@@ -102,7 +102,7 @@ The second way builds the enzyme data once, which saves time when many contexts 
 
 ## Build from the context-specific GEM
 
-On this way, the context-specific GEM is the GEM of a project, and every step of [Build an ecModel](first-ecmodel.md) runs for each context. Compared with the trimmed generic ecModel:
+On this way, the context-specific GEM is the GEM of a project, and every step of [Build an ecModel with the default settings](first-ecmodel.md) runs for each context. Compared with the trimmed generic ecModel:
 
 - The *k*{sub}`cat` assignment and the *k*{sub}`cat` tuning run on the reactions of the context. A *k*{sub}`cat` tuning fits the *k*{sub}`cat` values to the growth rate or the data of that context, so a *k*{sub}`cat` can differ between contexts.
 - Ptot, f and sigma in `model_adapter.toml` are the values of the context (see [Set the protein pool](protein-pool.md)).
@@ -148,6 +148,6 @@ The reaction bounds are also those of the generic ecModel. The bounds of the con
 
 ## See also
 
-- [Analyse an ecModel](analysis.md): the analyses to run on the context-specific ecModel, and the shared setup.
+- [Objectives, flux ranges and sampling](analysis.md): the analyses to run on the context-specific ecModel, and the shared setup.
 - [Set the protein pool](protein-pool.md): `Ptot`, `f` and `sigma` of the protein pool.
 - [API reference](../api/index.md): the signature of each function in the table.

@@ -1,4 +1,4 @@
-# *K*{sub}`cat` assignment
+# *K*{sub}`cat` stages and ec.source
 
 <!-- docs-site: concept-page -->
 
