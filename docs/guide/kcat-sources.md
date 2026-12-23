@@ -440,5 +440,6 @@ After the stages, two settings of `[kcat_assignment]` fill the reactions that ar
 - [Project format 4](../gecko4-project-format.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
 - [Model adapter parameters](model-adapter-parameters.md): `[kcat_assignment]` and `[kcat_sources]`.
 - [Set custom *k*{sub}`cat` values](custom-kcats.md): the curated *k*{sub}`cat` values of the project.
+- [Compare *k*{sub}`cat` sources](kcat-evidence.md): the values of all sources for selected reactions in one table.
 - [Set the protein pool](protein-pool.md): the next step after the *k*{sub}`cat` values.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): when the model grows too slowly with the assigned *k*{sub}`cat` values.

@@ -35,7 +35,9 @@ The default of `upgradeGECKOproject` (Python `upgrade_project`) is a dry run. Th
 :sync: matlab
 
 ```matlab
-upgradeGECKOproject(projectPath)                                  % list the steps
+upgradeGECKOproject(projectPath)                % list the steps
+ModelAdapterManager.setDefault(adapterClass);   % path of the .m file of the GECKO 3 adapter
+ecModel = loadEcModel('ecModel.yml');           % the full ecModel in models/
 upgradeGECKOproject(projectPath, 'dryRun', false, 'ecModel', ecModel)
 ```
 :::
@@ -49,7 +51,7 @@ geckopy upgrade myproject --apply --ec-model models/ecModel.yml
 :::
 ::::
 
-`ecModel` (Python `--ec-model`) is the full ecModel for steps 2 and 3.
+`ecModel` (Python `--ec-model`) is the full ecModel for steps 2 and 3. In MATLAB, `ModelAdapterManager.setDefault` takes the path of the adapter class, or the project folder when it has a `model_adapter.toml`. `loadEcModel` turns the protein reactions of a GECKO 3 ecModel forward in the loaded model and gives a warning. In MATLAB, only the call with `dryRun` false lists the methods that the adapter class overrides.
 
 ## Upgrade one ecModel
 

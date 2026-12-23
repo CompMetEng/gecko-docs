@@ -12,7 +12,24 @@ Publications that use GECKO or geckopy cite the paper of the GECKO 3 protocol be
 > models using GECKO Toolbox 3.0.** *Nature Protocols* 19: 629-667.
 > <https://doi.org/10.1038/s41596-023-00931-7>
 
-## DLKcat
+## Sources of the *k*{sub}`cat` values
+
+A publication also cites the sources of its *k*{sub}`cat` values. `ec.source` names the source of each value. The default preset uses BRENDA and the predictions of KinForm-H.
+
+### BRENDA
+
+> Chang, A. et al. (2021). **BRENDA, the ELIXIR core data resource in 2021:
+> new developments and updates.** *Nucleic Acids Research* 49: D498-D508.
+> <https://doi.org/10.1093/nar/gkaa1025>
+
+### KinForm
+
+> Alwer, S. & Fleming, R. M. T. (2026). **KinForm: kinetics-informed feature
+> optimised representation models for enzyme *k*{sub}`cat` and *K*{sub}`M`
+> prediction.** *npj Systems Biology and Applications* 12: 71.
+> <https://doi.org/10.1038/s41540-026-00692-5>
+
+### DLKcat
 
 > Li, F. et al. (2022). **Deep learning-based *k*{sub}`cat` prediction enables
 > improved enzyme-constrained model reconstruction.** *Nature Catalysis* 5:

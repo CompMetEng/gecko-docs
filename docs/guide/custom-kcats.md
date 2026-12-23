@@ -218,5 +218,6 @@ apply_kcat_constraints(ec_model)
 ## See also
 
 - [Choose the *k*{sub}`cat` sources](kcat-sources.md): the presets and the order of the sources.
+- [Compare *k*{sub}`cat` sources](kcat-evidence.md): the values of all sources for selected reactions in one table.
 - [Choose a *k*{sub}`cat` tuning](kcat-tuning.md): tuned *k*{sub}`cat` values to check and keep in `custom.tsv`.
 - [Project format 4](../gecko4-project-format.md): the layout of `data/kcats` and of the *k*{sub}`cat` source files.
