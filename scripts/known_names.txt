@@ -10,6 +10,7 @@ camelCase
 
 # -- parameters, struct fields, table columns and file keys of the toolboxes ------
 addStdevs
+closeOthers
 add_stdevs
 apiKey
 bioRxn
@@ -292,10 +293,16 @@ plot_crabtree
 plot_ec_fva
 plotlightVSfull
 randomSampling
+removeGenes
+knock_out
+calculate_mw
+calculateMW
 random_sampling
 ravenCobraWrapper
 readYAMLmodel
 read_yaml_model
+setExchangeBounds
+set_exchange_bounds
 setParam
 setRavenSolver
 solveLP

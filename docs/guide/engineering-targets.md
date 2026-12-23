@@ -14,6 +14,10 @@ Needs
 | MATLAB | Python | Note |
 | --- | --- | --- |
 | `ecFSEOF` | `ec_fseof` | flux scanning with enforced objective function on an ecModel |
+| `removeGenes` (RAVEN) | `Gene.knock_out` | remove a gene and block the reactions that need it |
+| `addNewRxnsToEC` | `add_new_rxns_to_ec` | add reactions and their enzymes to an ecModel |
+| `setKcatForReactions` | `set_kcat_for_reactions` | set `ec.kcat` of named reactions |
+| `applyKcatConstraints` | `apply_kcat_constraints` | write `ec.kcat` into the stoichiometry |
 
 ## Setup
 
@@ -138,6 +142,143 @@ The label `essential` does not show that a gene is essential for growth alone, b
 Check the mechanism of a target before it is used. `GUK1` is a target of the example because its reaction is part of a cycle that removes ATP: two kinase reactions convert dGMP to dGTP with 2 ATP, dGTP is hydrolysed to dGMP and diphosphate, and diphosphate is hydrolysed to phosphate. The cycle consumes the ATP that the production of ethanol makes in excess of the need of the cell. The glucose uptake is not limited in the example and reaches 129 mmol/gDCW/h at the last step, so the ATP excess and the flux of the cycle are high. For the targets of a measured condition, set the lower bound of `csRxn` (Python `cs_rxn`) to the measured uptake rate before the scan.
 
 The transport reactions are listed apart from the other target reactions, and each of the two groups is ordered by the product of the absolute slope and the absolute correlation. The gene targets have one row per gene of the target reactions, ordered by the mean absolute slope of these reactions. The function warns when the lower bound of `csRxn` (Python `cs_rxn`) is below the uptake at maximum growth, that is, when the uptake does not reach its bound.
+
+## Test a target in the ecModel
+
+A target of the scan is a suggestion. Simulating the change in the ecModel shows what it costs and whether the ecModel still grows.
+
+### Knock out a gene
+
+`removeGenes` (RAVEN) blocks every reaction whose gene rule is false without the gene, and so does `knock_out` in Python. The example removes `YLR044C` (`PDC1`), the first target of the scan that is marked essential, without a fixed production:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+ecModel  = setParam(ecModel, 'obj', params.bioRxn, 1);
+sol = solveLP(ecModel);
+fprintf('growth: %.4f 1/h\n', sol.f);
+
+knockOut = removeGenes(ecModel, {'YLR044C'});     % PDC1
+sol = solveLP(knockOut);
+fprintf('growth without PDC1: %.4f 1/h\n', sol.f);
+```
+
+```text
+growth: 0.4110 1/h
+growth without PDC1: 0.3706 1/h
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+ec_model.objective = params.bio_rxn
+print(f"growth: {ec_model.slim_optimize():.4f} 1/h")
+
+with ec_model as model:
+    model.genes.get_by_id("YLR044C").knock_out()        # PDC1
+    print(f"growth without PDC1: {model.slim_optimize():.4f} 1/h")
+```
+
+```text
+growth: 0.4110 1/h
+growth without PDC1: 0.3706 1/h
+```
+:::
+::::
+
+The ecModel grows at 0.3706 1/h without `PDC1`, where it grows at 0.4110 1/h with it, so the gene is not essential for growth. It is marked `essential` in the scan because the production of ethanol is fixed there. In Python the `with` block restores the bounds of the model at its end; `removeGenes` returns a new model and leaves its input unchanged.
+
+### Add an enzyme
+
+`addNewRxnsToEC` (Python `add_new_rxns_to_ec`) adds reactions with their enzymes. A new reaction starts with a *k*{sub}`cat` of 0, which gives it no enzyme coefficient and so no protein cost, and the pathway then looks better than it is. `setKcatForReactions` (Python `set_kcat_for_reactions`) and `applyKcatConstraints` (Python `apply_kcat_constraints`) set and apply the *k*{sub}`cat`; `assignKcats` (Python `assign_kcats`) does the same from a row in `data/kcats/custom.tsv` ([Set custom *k*{sub}`cat` values](custom-kcats.md)).
+
+The example adds the lactate dehydrogenase of *Bos taurus* ([P19858](https://www.uniprot.org/uniprotkb/P19858), 36,598 Da) and a transport reaction that moves (S)-lactate out of the cell, which yeast-GEM does not have. It then maximises the lactate exchange `r_1551` at a glucose uptake of 10 mmol/gDCW/h and a growth rate of at least 0.1 1/h, before and after a *k*{sub}`cat` of 1 1/s. The *k*{sub}`cat` is an example value and not a measurement of this enzyme:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+newRxns.rxns      = {'LDH'; 'LACtex'};
+newRxns.rxnNames  = {'L-lactate dehydrogenase'; '(S)-lactate transport'};
+newRxns.equations = {'pyruvate[c] + NADH[c] + H+[c] => (S)-lactate[c] + NAD[c]'; ...
+                     '(S)-lactate[c] => (S)-lactate[e]'};
+newRxns.grRules   = {'LDHA'; ''};
+newEnzymes.enzymes = {'P19858'};
+newEnzymes.genes   = {'LDHA'};
+newEnzymes.mw      = 36598;
+
+[producer, rxnsAdded, enzAdded] = addNewRxnsToEC(ecModel, newRxns, newEnzymes);
+fprintf('added reactions: %s | enzymes: %s\n', ...
+    strjoin(rxnsAdded, ', '), strjoin(enzAdded, ', '));
+
+producer = setParam(producer, 'lb', 'r_1714', -10);
+producer = setParam(producer, 'lb', params.bioRxn, 0.1);
+producer = setParam(producer, 'obj', 'r_1551', 1);
+sol = solveLP(producer);
+fprintf('lactate, kcat 0:  %.2f mmol/gDCW/h\n', sol.f);
+
+producer = setKcatForReactions(producer, 'LDH', 1);
+producer = applyKcatConstraints(producer);
+sol = solveLP(producer);
+fprintf('lactate, kcat 1:  %.2f mmol/gDCW/h\n', sol.f);
+```
+
+```text
+added reactions: LDH, LACtex | enzymes: P19858
+lactate, kcat 0:  17.92 mmol/gDCW/h
+lactate, kcat 1:  7.58 mmol/gDCW/h
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+import cobra
+from geckopy import NewEnzyme, add_new_rxns_to_ec, set_kcat_for_reactions
+
+producer = ec_model.copy()
+pyruvate = producer.metabolites.get_by_id("s_1399")
+nadh = producer.metabolites.get_by_id("s_1203")
+proton = producer.metabolites.get_by_id("s_0794")
+nad = producer.metabolites.get_by_id("s_1198")
+lactate_c = producer.metabolites.get_by_id("s_0063")
+lactate_e = producer.metabolites.get_by_id("s_0064")
+
+ldh = cobra.Reaction("LDH", name="L-lactate dehydrogenase")
+ldh.add_metabolites({pyruvate: -1, nadh: -1, proton: -1, lactate_c: 1, nad: 1})
+ldh.gene_reaction_rule = "LDHA"
+transport = cobra.Reaction("LACtex", name="(S)-lactate transport")
+transport.add_metabolites({lactate_c: -1, lactate_e: 1})
+
+added = add_new_rxns_to_ec(producer, [ldh, transport],
+                          [NewEnzyme(enzyme="P19858", gene="LDHA", mw=36598)])
+print(f"added reactions: {', '.join(added.rxns_added)} | "
+      f"enzymes: {', '.join(added.enz_added)}")
+
+producer.reactions.get_by_id("r_1714").lower_bound = -10
+producer.reactions.get_by_id(params.bio_rxn).lower_bound = 0.1
+producer.objective = "r_1551"
+print(f"lactate, kcat 0:  {producer.slim_optimize():.2f} mmol/gDCW/h")
+
+set_kcat_for_reactions(producer, ["LDH"], 1.0, apply=True)
+print(f"lactate, kcat 1:  {producer.slim_optimize():.2f} mmol/gDCW/h")
+```
+
+```text
+added reactions: LDH, LACtex | enzymes: P19858
+lactate, kcat 0:  17.92 mmol/gDCW/h
+lactate, kcat 1:  7.58 mmol/gDCW/h
+```
+:::
+::::
+
+Without a *k*{sub}`cat`, the lactate production reaches 17.92 mmol/gDCW/h, the limit that the carbon and the redox balance allow. With a *k*{sub}`cat` of 1 1/s, the enzyme takes mass from the protein pool and the production falls to 7.58 mmol/gDCW/h. The enzyme of a new reaction needs its molecular weight; `calculateMW` (Python `calculate_mw`) computes it from the sequence. A new gene whose UniProt accession the ecModel already has joins that enzyme instead of adding one.
+
+Over-expression, the third action of the scan, has no agreed representation in an ecModel: raising the bound of a usage reaction above the measured concentration states an amount that was not measured.
 
 ## Troubleshooting
 

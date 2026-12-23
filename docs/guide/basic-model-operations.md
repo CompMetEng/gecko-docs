@@ -6,6 +6,9 @@ Load an ecModel, also one that somebody else built, change its bounds and its ob
 
 | MATLAB | Python | Note |
 | --- | --- | --- |
+| `loadEcModel`, `readYAMLmodel` (RAVEN) | `load_ec_model` | load an ecModel from a project folder or from a file |
+| `mergeSharedEnzymes` | (not needed) | join the entries of enzymes that share a UniProt accession |
+| `getExchangeRxns` (RAVEN) | `Model.exchanges` | the exchange reactions of the model |
 | `setParam` | `Reaction.upper_bound`, `Reaction.lower_bound`, `Model.objective` | sets bounds and the objective |
 | `solveLP` | `Model.optimize` | runs FBA, or parsimonious FBA with the argument `1` in MATLAB |
 | `getPfbaEnzymes` | `pfba_enzymes` | minimises the total enzyme usage |
@@ -39,6 +42,98 @@ ec_model = load_ec_model("ecModel.yml", adapter=adapter)
 ```
 :::
 ::::
+
+## Load an ecModel from a file
+
+An ecModel that somebody else built is often a single YAML file without a project folder. `loadEcModel` (Python `load_ec_model`) reads the file of the project, so this file is read with the readers below. The model has one enzyme per UniProt accession; a file that names an accession in several enzymes needs `mergeSharedEnzymes` in MATLAB, which `loadEcModel` calls itself. In Python, `load_ec_model` does this for a file as well, and it takes a path without a model adapter when the path is absolute. The example prints the size of the ecModel of the guide examples:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+fromFile = readYAMLmodel('ecMyModel/models/ecModel.yml');
+fromFile = mergeSharedEnzymes(fromFile);
+fprintf('%d reactions, %d enzymes\n', numel(fromFile.rxns), numel(fromFile.ec.enzymes));
+```
+
+```text
+8207 reactions, 1147 enzymes
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+from pathlib import Path
+
+from_file = load_ec_model(Path("ecMyModel/models/ecModel.yml").resolve())
+print(f"{len(from_file.reactions)} reactions, {len(from_file.ec.enzymes)} enzymes")
+```
+
+```text
+8207 reactions, 1147 enzymes
+```
+:::
+::::
+
+Without a model adapter, the parameters of the project are not available, so the biomass reaction, the carbon source and the protein pool parameters are given by their identifiers. The functions that read these parameters, such as `setProtPoolSize` (Python `set_prot_pool_size`) and the *k*{sub}`cat` tuning, need an adapter or the values as arguments.
+
+## Check a loaded ecModel
+
+A saved ecModel keeps the bounds of its last use, so the medium of the file is not always the medium of the next simulation. These three checks show what the file holds: how many exchange reactions are open for uptake, the growth rate, how much of the protein pool the solution uses, and the uptake of the carbon source.
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+[~, exchIdx] = getExchangeRxns(ecModel);
+openUptake = exchIdx(ecModel.lb(exchIdx) < 0);
+fprintf('%d exchange reactions are open for uptake\n', numel(openUptake));
+
+sol  = solveLP(ecModel);
+pool = strcmp(ecModel.rxns, 'prot_pool_exchange');
+fprintf('growth: %.4f 1/h\n', sol.f);
+fprintf('protein pool: %.1f of %.1f mg/gDCW\n', sol.x(pool), ecModel.ub(pool));
+fprintf('%s uptake: %.3f mmol/gDCW/h\n', params.c_source, ...
+    -sol.x(strcmp(ecModel.rxns, params.c_source)));
+```
+
+```text
+16 exchange reactions are open for uptake
+growth: 0.4110 1/h
+protein pool: 111.9 of 111.9 mg/gDCW
+r_1714 uptake: 28.800 mmol/gDCW/h
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+open_uptake = [r.id for r in ec_model.exchanges if r.lower_bound < 0]
+print(f"{len(open_uptake)} exchange reactions are open for uptake")
+
+sol = ec_model.optimize()
+pool = ec_model.reactions.get_by_id("prot_pool_exchange")
+print(f"growth: {sol.objective_value:.4f} 1/h")
+print(f"protein pool: {sol.fluxes[pool.id]:.1f} of {pool.upper_bound:.1f} mg/gDCW")
+print(f"{params.c_source} uptake: "
+      f"{-sol.fluxes[params.c_source]:.3f} mmol/gDCW/h")
+```
+
+```text
+16 exchange reactions are open for uptake
+growth: 0.4110 1/h
+protein pool: 111.9 of 111.9 mg/gDCW
+r_1714 uptake: 28.800 mmol/gDCW/h
+```
+:::
+::::
+
+The sixteen open uptake reactions are the minimal medium of yeast-GEM: glucose, ammonium, phosphate, sulphate, oxygen, water, protons and eight ions. The protein pool usage equals its upper bound, so the enzymes limit growth here; a usage below the bound means that a bound of the model limits the solution. The uptake of the carbon source is unlimited in this file, and a measured condition is set before the simulation ([Compare an ecModel with measured conditions](experimental-data.md)).
+
+The three checks show that the ecModel was loaded and constrained as intended. They do not show that its predictions are right: for that, compare it with measured conditions.
 
 ## Set bounds and the objective
 
@@ -273,6 +368,47 @@ Name: fluxes, dtype: float64
 :::{difference} MATLAB also lists `r_2111` (growth) and `prot_pool_exchange`
 `printFluxes` counts every reaction without substrates or without products as an exchange reaction. `ec_model.exchanges` holds the exchange reactions of the extracellular compartment, and the metabolites of `r_2111` and `prot_pool_exchange` are in the cytoplasm.
 :::
+
+## Change the carbon source
+
+An ecModel takes up every carbon source whose exchange reaction is open. To simulate another one, close the uptake of the current carbon source and open the other, in a copy of the ecModel. The example grows the ecModel on ethanol (`r_1761`), whose maximum growth rate in `maxGrowth.tsv` of the `full_ecModel` tutorial is 0.12 1/h:
+
+::::{tab-set}
+:::{tab-item} Ⓜ️ MATLAB
+:sync: matlab
+
+```matlab
+ethanol = setParam(ecModel, 'lb', 'r_1714', 0);       % glucose
+ethanol = setParam(ethanol, 'lb', 'r_1761', -1000);   % ethanol
+sol = solveLP(ethanol);
+fprintf('growth on ethanol: %.4f 1/h\n', sol.f);
+```
+
+```text
+growth on ethanol: 0.0548 1/h
+```
+:::
+:::{tab-item} 🐍 Python
+:sync: python
+
+```python
+ethanol = ec_model.copy()
+ethanol.reactions.get_by_id("r_1714").lower_bound = 0       # glucose
+ethanol.reactions.get_by_id("r_1761").lower_bound = -1000   # ethanol
+print(f"growth on ethanol: {ethanol.slim_optimize():.4f} 1/h")
+```
+
+```text
+growth on ethanol: 0.0548 1/h
+```
+:::
+::::
+
+This ecModel grows at less than half the measured rate on ethanol. It was tuned to the maximum growth rate on glucose alone, so the *k*{sub}`cat` values of the reactions that another carbon source needs were never corrected ([Compare an ecModel with measured conditions](experimental-data.md)).
+
+`setExchangeBounds` (Python `set_exchange_bounds`) sets a medium of several metabolites at once. Its option `closeOthers` closes the uptake of the metabolites that are not named, but on an ecModel `prot_pool_exchange` runs in the opposite direction to the other exchange reactions, so the function warns that it sets `closeOthers` to false and the other uptake reactions stay open. Close them before the call when only the named metabolites may be taken up.
+
+Growth without oxygen needs more than closing the oxygen uptake: the biomass composition and the uptake of sterols and fatty acids change as well, and these changes differ per organism. The `full_ecModel` tutorial of GECKO shows them for yeast.
 
 ## Export results and models
 
