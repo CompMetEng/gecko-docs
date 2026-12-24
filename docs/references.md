@@ -8,6 +8,17 @@ orphan: true
 
 Publications that use GECKO or geckopy cite the paper of the GECKO 3 protocol below, which describes GECKO 3; the changes in GECKO 4 are in [GECKO 3 to GECKO 4](gecko3-to-gecko4.md). A publication also names the version that it used: the version of a GECKO release is in the file `version.txt` of the toolbox, a clone of the `develop` branch is identified by its commit, and the versions of the Python packages geckopy and raven-toolbox are printed by `pip show geckopy raven-toolbox`.
 
+## Describe an ecModel in a publication
+
+A publication that reports results of an ecModel states what it was built from and how it was changed, so that another group can rebuild it:
+
+- the conventional GEM and its version;
+- the *k*{sub}`cat` assignment preset, the key `preset` of `[kcat_assignment]` in `model_adapter.toml` ([*K*{sub}`cat` stages and ec.source](gecko4-kcat-assignment.md));
+- the values of `p_tot`, `f` and `sigma` of `model_adapter.toml`, and for each whether it is a measurement, a published value or a fit of `sigmaFitter` (Python `fit_sigma`) ([Set the protein pool](guide/protein-pool.md));
+- the *k*{sub}`cat` values that a tuning or a change by hand replaced, with the value before and after; the column `prior` of `kcatEvidence` (Python `kcat_evidence`) gives the value before a tuning ([Look up the *k*{sub}`cat` of a reaction](guide/kcat-evidence.md));
+- the rows of `data/fluxData.tsv` that the tuning used and the rows that the ecModel was tested against ([Compare an ecModel with measured conditions](guide/experimental-data.md));
+- the enzymes whose measured concentration was relaxed, and which of `relaxEnzConcs`, `flexibilizeEnzConcs` and `relaxProteomicsGreedy` (Python `relax_enz_concs`, `flexibilize_enz_concs` and `relax_proteomics_greedy`) relaxed it ([Relax proteomics constraints](guide/relaxing-proteomics.md)).
+
 ## GECKO 3 protocol
 
 > Chen, Y., Gustafsson, J., Tafur Rangel, A., Anton, M., Domenzain, I.,
