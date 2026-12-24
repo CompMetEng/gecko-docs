@@ -102,6 +102,16 @@ fructose    NaN    0.338    NaN                -1000               ...   1      
 
 A row with the weight `0` can hold a condition that the tuning does not use but another step reads. The first row of `fluxData.tsv` in the `full_ecModel` tutorial is `Std`, with `Ptot` 0.4228, the growth rate 0.1 and the glucose uptake -1.1. Its weight is `0`, so the tuning leaves it out, and the protein-constraint step of the tutorial reads it as the first condition (`condition=0` in Python, `'condition',1` in MATLAB).
 
+## Missing files and values
+
+| Missing | What the build does |
+| --- | --- |
+| complex data, because `complex.taxonomic_id` is not set or the Complex Portal holds no complex of the enzymes | the stoichiometry of `makeEcModel` (Python `make_ec_model`) stays: each subunit counts once, or as many times as the reaction has genes of its UniProt accession ([Add the stoichiometry of enzyme complexes](ecmodel-structure.md#add-the-stoichiometry-of-enzyme-complexes)) |
+| `[kegg] id`, with no `data/kegg.tsv` in the project | `loadDatabases` (Python `load_kegg_tsv`) warns that no KEGG code is given and returns no KEGG data; the genes then match through `data/uniprot.tsv` alone ([Match genes to UniProt and KEGG](ecmodel-structure.md#match-genes-to-uniprot-and-kegg)) |
+| a *k*{sub}`cat` for a reaction | the reaction gets the standard *k*{sub}`cat`, unless it is one of the reactions that get none ([Assign the *k*{sub}`cat` values](kcat-sources.md#assign-the-kcat-values)) |
+| `gr_exp`, when the call gives no growth rate | `sensitivityTuning`, `sigmaFitter`, `flexibilizeEnzConcs` and `relaxEnzConcs` (Python `sensitivity_tuning`, `fit_sigma`, `flexibilize_enz_concs` and `relax_enz_concs`) raise the error `gr_exp is not set in model_adapter.toml` ([Model and protein pool](model-adapter-parameters.md#model-and-protein-pool)) |
+| `p_tot`, `f` or `sigma` | the default 0.5 of `adapterParameters.tsv` is used ([Set the protein pool](protein-pool.md#the-three-parameters)) |
+
 ## Spontaneous reactions
 
 The file that `[spontaneous] file` in `model_adapter.toml` names is a TSV with a header row. It lists reaction identifiers in the first column and, optionally, a second column in which `1` or `true` marks the spontaneous reactions. The path is relative to the project folder and the file name is free. See [Model adapter parameters](model-adapter-parameters.md#spontaneous-reactions).

@@ -33,7 +33,7 @@ Next
 The project folder has a `model_adapter.toml` (see [Build an ecModel with the default settings](first-ecmodel.md)). The build reads these adapter keys, described in [Parameters of model_adapter.toml](model-adapter-parameters.md):
 
 - `conv_gem`: path of the conventional GEM.
-- `enzyme_comp`: name of the compartment (an entry of `model.compNames` in MATLAB, a value of `model.compartments` in Python) that receives the protein pseudometabolites.
+- `enzyme_comp`: name of the compartment (an entry of `model.compNames` in MATLAB, a value of `model.compartments` in Python) that receives the protein pseudometabolites. Every `prot_<id>` and `prot_pool` is in this one compartment, whichever compartments the reactions of the enzyme are in.
 - `uniprot.id`, `uniprot.type`, `uniprot.gene_id_field`, `uniprot.reviewed`: the UniProt query that gives `data/uniprot.tsv`.
 - `kegg.id`, `kegg.gene_id`: the KEGG organism and field that give `data/kegg.tsv`.
 - `complex.taxonomic_id`: the taxonomy identifier for the Complex Portal.
