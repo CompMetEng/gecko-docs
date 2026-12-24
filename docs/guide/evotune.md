@@ -148,7 +148,19 @@ The screen has one row per *k*{sub}`cat` or tied group: `rxnId` (Python `rxn_id`
 
 ## Review the assignments of the top *k*{sub}`cat` values
 
-`reviewKcatAssignment` checks each *k*{sub}`cat` for these problems: an EC number with specific-activity rows but no *k*{sub}`cat` rows in BRENDA (`no-ec-evidence`; an EC number that is not in BRENDA is not flagged), the same value in 5 or more reactions (`repeated-value`), the maximum of an EC number that is more than 3 times its median (`ec-maximum`), a value outside 0.01 to 10000 per s (`magnitude`), and a custom value that equals a BRENDA value of its EC number (`custom-duplicate`). The checks that need BRENDA statistics are skipped without `ecStats`. With the leverage of the screen the findings are sorted by leverage, and `coverage` or `top` shortens the list. Correct a wrong *k*{sub}`cat` in its source (see [Choose the *k*{sub}`cat` sources](kcat-sources.md) and [Set custom *k*{sub}`cat` values](custom-kcats.md)); every model built from the same files then has the correction.
+`reviewKcatAssignment` (Python `review_assignment`) checks each *k*{sub}`cat` for five problems and names them in `checks`, a column of the findings table in MATLAB and a field of each finding in Python:
+
+| Check | What it marks | Option |
+| --- | --- | --- |
+| `no-ec-evidence` | a complete EC number for which BRENDA holds no *k*{sub}`cat` rows, whether or not it has specific-activity rows, which the detail then counts. A partial EC number, such as `9.9.9.-`, is left out | none |
+| `repeated-value` | one value that 5 or more reactions share | `repeatMin` (Python `repeat_min`), default 5 |
+| `ec-maximum` | a value that equals the largest *k*{sub}`cat` of its EC number in BRENDA, when that largest value is more than 3 times the median of the EC number | `ecMaxGap` (Python `ec_max_gap`), default 3.0 |
+| `magnitude` | a value below 0.01 or above 10000 per s | `slow` and `fast`, default 0.01 and 10000 |
+| `custom-duplicate` | a custom value that equals, to six decimals, the maximum or the median *k*{sub}`cat` of its EC number in BRENDA | none |
+
+Two further names are reported only when `include` lists them, because each is a deliberate choice: `standard-fallback` for a reaction with the standard *k*{sub}`cat`, and `tied-isozymes` for the isozyme copies that share one value. Without `standard-fallback` in `include`, a reaction with the standard *k*{sub}`cat` is left out of the findings altogether, so its other checks are left out as well.
+
+The checks that need BRENDA statistics are skipped without `ecStats` (Python `ec_stats`). With the leverage of the screen the findings are sorted by leverage, and `coverage` or `top` shortens the list. Correct a wrong *k*{sub}`cat` in its source (see [Choose the *k*{sub}`cat` sources](kcat-sources.md) and [Set custom *k*{sub}`cat` values](custom-kcats.md)); every model built from the same files then has the correction.
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
