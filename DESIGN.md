@@ -29,8 +29,8 @@ One documentation site for **GECKO**, the MATLAB toolbox, and **geckopy**, its P
 
 - Sphinx, MyST Markdown, PyData theme, `sphinx-design`, `sphinx-copybutton`. Read the Docs builds with warnings as errors.
 - Submodules: `GECKO` (branch `develop`) and `geckopy` (branch `develop`).
-- The API reference is generated at build time by `scripts/gen_api_pages.py`, called from `docs/conf.py`. The scripts in `scripts/` are copies of `docs-site/scripts` in CompMetEng/skills; what is specific to this site is in `scripts/project.yml`, `scripts/curated_pairs.yml` and `scripts/known_names.txt`. A change to a script is made in the plugin first.
-- `.github/workflows/docs-build.yml` runs `scripts/check_site.py`, the build with `-W`, the name check and the link check.
+- The API reference is generated at build time by `scripts/gen_api_pages.py`, called from `docs/conf.py`. The scripts in `scripts/` are copies of `docs-site/scripts` in CompMetEng/skills; what is specific to this site is in `scripts/project.yml`, `scripts/curated_pairs.yml`, `scripts/known_names.txt` and `scripts/check_parameters.py`, which compares the parameter tables of `docs/guide/model-adapter-parameters.md` with the `adapterParameters.tsv` of both toolboxes. A change to a script that comes from the plugin is made in the plugin first.
+- `.github/workflows/docs-build.yml` runs `scripts/check_site.py`, the name check, the parameter check, the build with `-W` and the link check.
 
 ## 4. Site structure
 
