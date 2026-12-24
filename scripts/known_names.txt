@@ -46,10 +46,12 @@ desiredGrowthRate
 desired_growth_rate
 dryRun
 ec_codes
+ecMaxGap
 ecModel
 ecRxns
 ecStats
 ec_code
+ec_max_gap
 ec_model
 ec_rxns
 ec_tree
@@ -199,7 +201,9 @@ prot_to_ignore
 ratioIncr
 ratio_incr
 relaxedUniprot
+repeatMin
 replPerCond
+repeat_min
 repl_per_cond
 rmseTrace
 rmse_threshold
