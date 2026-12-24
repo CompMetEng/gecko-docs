@@ -58,6 +58,16 @@ With the three defaults, the bound is 0.5 × 0.5 × 0.5 × 1000 = 125 mg/gDCW.
 
 $P_{tot}$ and $f$ are measured properties of the cell; set them from data when data exist. $\sigma$ has no direct measurement, so it is the parameter that is fitted.
 
+The three defaults of 0.5 are the values of the adapter template. Published ecModels state the $P_{tot}$ they used:
+
+| Organism and condition | $P_{tot}$ (g/gDCW) | Source |
+| --- | --- | --- |
+| *Saccharomyces cerevisiae* CEN.PK, anaerobic batch, measured for both strains of the study | 0.45 | [Sjöberg et al. 2024](https://doi.org/10.1016/j.ymben.2024.01.007) |
+| *Escherichia coli* K-12 MG1655, taken from the literature | 0.56 | [Huang et al. 2027](https://doi.org/10.1007/978-1-0716-5583-2_7) |
+| CHO cells, the value behind the enzyme pool of the model iCHO2291 | 0.555 | [Wee et al. 2026](https://doi.org/10.1016/j.bej.2026.110325) |
+
+A published $f$ or $\sigma$ belongs to the ecModel it was calculated or fitted for: $f$ follows from the enzymes that the ecModel covers and from the abundance data, and $\sigma$ from the *k*{sub}`cat` values of the ecModel, the $P_{tot}$ and $f$ it was fitted with, and the growth rate it was fitted to.
+
 ## Set the pool from the adapter
 
 Each of $P_{tot}$, $f$ and $\sigma$ that is not given is read from the model adapter. The examples print the upper bound of `prot_pool_exchange` (mg/gDCW) after each of two calls. The first call uses the adapter values of the `full_ecModel` tutorial, and the second uses the given values for $P_{tot}$ and $f$. The output on this page is from one run with Gurobi and is [not checked automatically](index.md#executed-examples).
