@@ -87,6 +87,8 @@ Matches at wildcard level 4 are kept in `brenda.tsv`, and no stage uses them: th
 
 For each EC number, the origins are tried in the order 1, 2, 3, 5, 4, 6, so a specific activity of the organism is used before a *k*{sub}`cat` of another organism on another substrate. When no origin gives a value, the rightmost level of the EC number that is not yet a wildcard is replaced by `-`, and the origins are tried again. With a wildcard, origins 1 and 2 are skipped, because the last levels of an EC number define the substrate specificity. When a reaction has several EC numbers, the match with the fewest wildcards, then the earliest tried origin, then the highest *k*{sub}`cat` is used.
 
+An EC number with fewer than four levels, such as `1.2.3`, is not escalated, so the search ends after the attempt with the number as given; `1.2.3.-` has four levels and is escalated. The EC tree uses the levels that the EC number has, so a three-level number gets the estimate of its three-level group, blended with the group above it.
+
 ## Prepare the inputs
 
 The sources read different parts of the ecModel and of the project:
