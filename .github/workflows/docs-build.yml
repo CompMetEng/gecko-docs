@@ -43,9 +43,7 @@ jobs:
       - name: Build with warnings as errors
         run: sphinx-build -W --keep-going -b html docs docs/_build/html
 
-      # Not yet blocking: the state of the external links of this site was not
-      # known when the check was added. Remove continue-on-error after a run
-      # that is clean, or list the links that reject crawlers in linkcheck_ignore.
+      # A link that rejects crawlers but opens in a browser goes into
+      # linkcheck_ignore in docs/conf.py, with the reason as a comment.
       - name: Check external links
-        continue-on-error: true
         run: sphinx-build -b linkcheck docs docs/_build/linkcheck
