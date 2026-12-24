@@ -53,14 +53,7 @@ glucose	NaN	0.41	-1000	NaN	NaN	NaN	1	reference
 fructose	NaN	0.338	NaN	-1000	NaN	NaN	1	reference
 ```
 
-| Column | Meaning |
-| --- | --- |
-| 1 (`Condition`) | the carbon source of the row. It must equal the metabolite name of one exchange column, for example `glucose` for `glucose (r_1714)` |
-| 2 (`Ptot`) | total protein content in g/gDCW, or `NaN`. A value other than `NaN` or 0 changes the protein content of the biomass for that condition (see [Conditions that change the model](#conditions-that-change-the-model)) |
-| 3 (`grRate`) | measured growth rate in 1/h |
-| `<metabolite> (<reaction id>)` | measured exchange flux in mmol/gDCW/h, or `NaN` when it was not measured. A column `oxygen` with the value 0 makes the condition anaerobic |
-| `weight` | optional; the error of the row is multiplied by this weight, so that a row of lower quality counts less. A row with the weight 0 is left out of the simulation and of the score; without the column every row has the weight 1 |
-| `source` | optional; free text, not used in the fit |
+The columns are those of [Columns of the flux files](data-folder-files.md#columns-of-the-flux-files). Two columns have a further effect in the tuning: a `Ptot` other than `NaN` or 0 changes the protein content of the biomass, and an exchange column `oxygen` with the value 0 makes the row anaerobic. Both need a function of the `[matlab]` table (see [Conditions that change the model](#conditions-that-change-the-model)).
 
 Each row is simulated with the uptake of its own carbon source open and the uptake of the carbon sources of the other rows of the same file closed (lower bound 0):
 
@@ -73,7 +66,7 @@ The conditions are simulated by maximising the growth reaction `bioRxn` of the m
 
 `zeroFlux.tsv` has the header `Rxns` and one reaction ID per line.
 
-A file with the column `evotuneRMSEweight` raises an error that names `weight`. The first row of `fluxData.tsv` in the `full_ecModel` tutorial, `Std`, has the weight 0: it holds the standard condition of the protein-constraint step, which the tuning does not use.
+The first row of `fluxData.tsv` in the `full_ecModel` tutorial, `Std`, has the weight 0: it holds the standard condition of the protein-constraint step, which the tuning does not use.
 
 ## Configure the tuning
 
