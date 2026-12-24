@@ -58,7 +58,25 @@ Start with `'loose'` and `'max'`. The ecModel then has a solution also when the 
 
 ## Prepare the data files
 
-`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Any other cell that is not a number, such as a number with a decimal comma, raises the error `loadProtData:invalidCell` (Python: `ValueError`), which names the row and the column. Relative proteomics data cannot be used: a concentration in another unit gives wrong bounds and no error.
+`data/proteomics.tsv` is tab-delimited with one header row. The first column holds the UniProt identifiers, and every following column holds one replicate, in mg/gDCW. The replicates of the first condition come first, then those of the second condition, and so on. The header must have one column more than the total number of replicates; otherwise `loadProtData` (Python `load_prot_data`) raises the error `loadProtData:replicateMismatch` (Python: `ValueError`). A cell with `NA`, `na`, `NaN`, `#VALUE!` or no value is not measured, and a row without an identifier is removed. Any other cell that is not a number, such as a number with a decimal comma, raises the error `loadProtData:invalidCell` (Python: `ValueError`), which names the row and the column. Relative proteomics data, such as a ratio between two samples or a spectral count, cannot be used: a concentration in another unit gives wrong bounds and no error.
+
+The first lines of `data/proteomics.tsv` of the `full_ecModel` tutorial, with one column per replicate of the condition `Standard`:
+
+```text
+uniprotID_S288c	Standard _A	Standard _B	Standard _C
+P00359	5.58E-01	8.08E-01	8.22E-01
+P00358	3.40E-02	4.55E-02	3.18E-02
+```
+
+Measurements in another unit are converted before they are written to the file. $c$ is the measured value of one replicate, $MW$ is the molecular weight of the enzyme in Da, the column `Mass` of `data/uniprot.tsv`, and $P_{tot}$ is the total protein content in g/gDCW, the column `Ptot` of `data/fluxData.tsv`.
+
+| Measured as | Concentration in mg/gDCW | Example: an enzyme of 50 kDa, $P_{tot}$ 0.5 g/gDCW |
+| --- | --- | --- |
+| fmol per µg of total protein | $c \cdot MW \cdot P_{tot} \cdot 10^{-6}$ | 1 fmol/µg gives 0.025 |
+| mass fraction of the total protein, in g/g | $c \cdot P_{tot} \cdot 1000$ | 0.01 g/g gives 5 |
+| copies per cell | $c \cdot MW \cdot 1000 / (6.022 \cdot 10^{23} \cdot m_{cell})$, with $m_{cell}$ the dry mass of one cell in g | 100,000 copies in a cell of 15 pg give 0.55 |
+
+The measured proteins do not account for all of $P_{tot}$: the 1,772 proteins with a value in the tutorial sum to 203.4 mg/gDCW, against a $P_{tot}$ of 422.8 mg/gDCW. Scaling the measured concentrations so that they sum to $P_{tot}$ gives the mass of the proteins that were not detected to the enzymes that were measured, and raises every bound. Every usage reaction draws from the protein pool, whose upper bound is $P_{tot} \cdot f \cdot \sigma \cdot 1000$ mg/gDCW, so an enzyme without a measurement is limited by the pool alone (see [Set the protein pool for the condition](#set-the-protein-pool-for-the-condition)).
 
 `data/fluxData.tsv` is tab-delimited with one header row and one row per condition. The columns are the condition name, the total protein content Ptot (g/gDCW), the growth rate (1/h), and then one column per exchange reaction, in mmol/gDCW/h, negative for uptake and positive for excretion. The header of an exchange column has the form `<metabolite> (<reaction id>)`. Optional columns `weight` and `source` can be at any position. [Compare an ecModel with measured conditions](experimental-data.md) describes the columns. A line with a different number of cells than the header raises an error. The example shows 7 of the 17 columns of `fluxData.tsv` in the `full_ecModel` tutorial of GECKO, which uses yeast-GEM; `r_1714` is the glucose exchange of yeast-GEM:
 
