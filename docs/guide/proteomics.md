@@ -148,7 +148,7 @@ levelResult
 levelResult =
   struct with fields:
 
-    adjusted: {65x1 cell}
+    adjusted: {66x1 cell}
        added: {49x1 cell}
       shared: {25x1 cell}
      skipped: {51x1 cell}
@@ -168,7 +168,7 @@ print(len(level_result.adjusted), len(level_result.added),
 ```
 
 ```text
-65 49 25 51
+66 49 25 51
 ```
 
 `level_complex_concs` changes `ec_model.ec.concs` and returns a `LevelComplexResult` with one attribute for each list.

@@ -127,6 +127,9 @@ linkcheck_ignore: list[str] = [
     # These sites answer the link checker with 403 but open in a browser.
     r"https://doi\.org/10\.1128/spectrum\.01705-23",  # ASM journals
     r"https://doi\.org/10\.3390/biom12010065",  # MDPI
+    r"https://doi\.org/10\.1021/bi00432a017",  # ACS journals
+    r"https://doi\.org/10\.1093/nar/gkaa1025",  # Oxford University Press
+    r"https://doi\.org/10\.1128/AEM\.64\.11\.4226-4233\.1998",  # ASM journals
     r"https://mathworks\.com/.*",  # MathWorks
 ]
 linkcheck_timeout = 20

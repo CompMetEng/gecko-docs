@@ -58,7 +58,7 @@ fprintf('%d reactions, %d enzymes\n', numel(fromFile.rxns), numel(fromFile.ec.en
 ```
 
 ```text
-8207 reactions, 1147 enzymes
+8204 reactions, 1147 enzymes
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -72,7 +72,7 @@ print(f"{len(from_file.reactions)} reactions, {len(from_file.ec.enzymes)} enzyme
 ```
 
 ```text
-8207 reactions, 1147 enzymes
+8204 reactions, 1147 enzymes
 ```
 :::
 ::::

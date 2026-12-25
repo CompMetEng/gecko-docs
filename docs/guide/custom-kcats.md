@@ -32,7 +32,7 @@ The examples start from an ecModel made with `makeEcModel` (Python: `make_ec_mod
 
 ## Select the *k*{sub}`cat` values to curate
 
-An ecModel holds one *k*{sub}`cat` per reaction and enzyme set: the tuned ecModel of the `full_ecModel` tutorial has 4,998 of them. Five signs select the values to read first, the values that the fluxes of the model depend on and the values that come from a prediction, from another enzyme or from the standard *k*{sub}`cat`.
+An ecModel holds one *k*{sub}`cat` per reaction and enzyme set: the tuned ecModel of the `full_ecModel` tutorial has 4,995 of them. Five signs select the values to read first, the values that the fluxes of the model depend on and the values that come from a prediction, from another enzyme or from the standard *k*{sub}`cat`.
 
 | Sign | Where it is visible | What it leaves out |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ report.sources.custom.partial
 ```
 
 ```text
-Kcats decided for 4998 of 4998 reactions.
+Kcats decided for 4995 of 4995 reactions.
 ans =
   0x4 empty table
     line    rxn    enzymes    kcat

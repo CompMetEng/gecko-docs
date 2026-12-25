@@ -75,7 +75,6 @@ One documentation site for **GECKO**, the MATLAB toolbox, and **geckopy**, its P
 
 ## 7. Open questions
 
-- **Link check.** `docs-build.yml` does not fail on the link check yet; the state of the external links was not known when the check was added.
 - **Most examples are not run by the workflow.** `.github/workflows/examples.yml` runs four guide pages. The other pages need the database files of the tutorial or a long tuning; their output is from one run by hand, which each page states.
 
 ## 8. Decisions log
@@ -97,3 +96,4 @@ One documentation site for **GECKO**, the MATLAB toolbox, and **geckopy**, its P
 - 2026-12-23: project files. *Project folder and data files* describes the folder of a project and every file in it; the page *GECKO 4 project format* is merged into it, and the sections of `model_adapter.toml` are on *Model adapter parameters*. The page *Executed examples* is a section of the guide index, and an output that the workflow does not check says so where it is shown. The former addresses of the guide and of the first site redirect.
 - 2026-12-23: organisation. The menu has three entries in place of six, the guide has five groups in place of five sections with one group of 14 decisions, and the home page lists all tasks in place of 12 cards, as on raven-docs. Pages have titles that name the task. The page *Migration* and the index of the release notes redirect. The addresses of all other pages are the same.
 - 2026-12-23: the lines *Needs*, *Default* and *Next* replace the closed box with a diagram on 14 guide pages. *The workflow as a diagram* keeps the full diagram.
+- 2026-12-25: closed boxes. Two passages with background measurements are in a closed box: the comparison of the four samplers (*Objectives, flux ranges and sampling*) and the BRENDA median and maximum (*Choose the kcat sources*). The open text above the box states the result that the reader needs. The BRENDA section now starts with the size of the difference.
