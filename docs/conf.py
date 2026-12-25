@@ -130,7 +130,7 @@ linkcheck_ignore: list[str] = [
     r"https://doi\.org/10\.1021/bi00432a017",  # ACS journals
     r"https://doi\.org/10\.1093/nar/gkaa1025",  # Oxford University Press
     r"https://doi\.org/10\.1128/AEM\.64\.11\.4226-4233\.1998",  # ASM journals
-    r"https://mathworks\.com/.*",  # MathWorks
+    r"https://(www\.)?mathworks\.com/.*",  # MathWorks
 ]
 linkcheck_timeout = 20
 linkcheck_retries = 2
