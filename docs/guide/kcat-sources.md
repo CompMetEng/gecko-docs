@@ -54,13 +54,35 @@ Against measured *k*{sub}`cat` values hidden from the search, the EC tree was as
 
 ### BRENDA median and maximum
 
-`kcat.tsv` of the BRENDA release has one entry per EC number, substrate and organism, with the maximum and the median of the measured *k*{sub}`cat` values of that entry. When several entries match a reaction, for example with an EC wildcard or on any substrate, `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) takes the maximum or the median of the matched values as well, with the same setting. The presets `brenda_ec_tree`, `ec_tree_homologs`, `ec_tree_okp` and `gecko_median` use the median, because the maximum is often far above a typical measurement; `gecko_classic` uses the maximum. In `kcat.tsv` of the release `brenda-2026.1-1`, with trypsin (EC 3.4.21.4) left out of the analysis:
+The maximum *k*{sub}`cat` of an EC number in BRENDA is far above the median: about 16 times or more for half of the EC numbers with at least five entries, and 100 times or more for about one in four. With the maximum, one extreme measurement sets the *k*{sub}`cat` of a reaction, and a *k*{sub}`cat` that is too high makes the enzyme too cheap in the ecModel. The presets `brenda_ec_tree`, `ec_tree_homologs`, `ec_tree_okp` and `gecko_median` therefore use the median. `gecko_classic` uses the maximum, as GECKO 3 did.
 
-- 9,549 of the 39,053 entries (24 %) hold more than one measurement. In these entries, the median of log10(maximum/median) was 0.16 and the mean 0.26 (a factor of 1.5 and 1.8). The maximum was at least 10 times the median in 4.8 % of these entries, and at least 100 times in 1.2 %.
-- For the 1,722 EC numbers with at least five entries, the maximum over all entries of the EC number was at least 10 times the median of the entry medians for 59.5 % of the EC numbers, at least 100 times for 24.2 % and at least 1,000 times for 8.6 %. The mean log10 ratio was 1.45. Of this, 1.38 came from taking the maximum over the entries and 0.06 from taking the maximum within an entry.
-- For esterase (EC 3.1.1.1, 355 entries), the maximum was 431,000 s⁻¹ and the median of the entry medians 24 s⁻¹.
+The difference is large when several BRENDA entries match a reaction, for example with an EC wildcard or on any substrate. `fuzzyKcatMatching` (Python: `fuzzy_kcat_matching`) then takes the maximum or the median of the matched values. Within one entry, that is one EC number, substrate and organism, the maximum and the median are usually close.
+
+:::{dropdown} How far the maximum is above the median in BRENDA
+The numbers are from `kcat.tsv` of the release `brenda-2026.1-1`, with trypsin (EC 3.4.21.4) left out. The file has the maximum and the median of the measured *k*{sub}`cat` values for each entry.
+
+**All entries of an EC number.** The maximum of the entries against the median of their medians, for the 1,722 EC numbers with at least five entries:
+
+| Maximum / median | EC numbers |
+| --- | --- |
+| at least 2 | 92.3 % |
+| at least 10 | 59.5 % |
+| at least 100 | 24.2 % |
+| at least 1,000 | 8.6 % |
+
+Four examples:
+
+| Enzyme | Entries | Median (s⁻¹) | Maximum (s⁻¹) | Maximum / median |
+| --- | --- | --- | --- | --- |
+| Pyruvate kinase (EC 2.7.1.40) | 19 | 56 | 3,204 | 57 |
+| Hexokinase (EC 2.7.1.1) | 27 | 4.2 | 483 | 116 |
+| Alcohol dehydrogenase (EC 1.1.1.1) | 318 | 2.8 | 3,500 | 1,237 |
+| Esterase (EC 3.1.1.1) | 355 | 24 | 431,000 | 17,958 |
+
+**One entry.** Of the 39,053 entries, 9,549 (24 %) hold more than one measurement. In half of these, the maximum is at most 1.5 times the median. It is at least 10 times the median in 4.8 % and at least 100 times in 1.2 %.
 
 These numbers compare the BRENDA values with each other. They do not compare the predictions of ecModels made with the maximum and with the median.
+:::
 
 ## BRENDA origin and wildcard levels
 

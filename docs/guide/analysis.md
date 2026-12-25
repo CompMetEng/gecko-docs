@@ -297,7 +297,10 @@ A smaller range in the ecModel than in the conventional GEM shows a reaction tha
 
 ## Sample the solution space
 
-FVA gives the extremes of each reaction, one reaction at a time. A sampler draws flux vectors from the space that the bounds of the model define, so the samples depend on every bound of the model at the time of the call (growth rate, uptake rates, enzyme bounds). The samplers are part of RAVEN (MATLAB) and raven-toolbox (Python). The default method `'crhmc'` needs a compiled solver, which is downloaded on the first use. When no method is given and this solver is not available, both toolboxes give a warning and use `'achr'`. The last column of the table shows the result on an ecModel of yeast with 8,010 reactions, measured in MATLAB with a time limit of 4 hours per run. A split R-hat below 1.01 means that independent runs agree.
+FVA gives the extremes of each reaction, one reaction at a time. A sampler draws flux vectors from the space that the bounds of the model define, so the samples depend on every bound of the model at the time of the call (growth rate, uptake rates, enzyme bounds). The samplers are part of RAVEN (MATLAB) and raven-toolbox (Python). The default method `'crhmc'` needs a compiled solver, which is downloaded on the first use. When no method is given and this solver is not available, both toolboxes give a warning and use `'achr'`.
+
+:::{dropdown} Comparison of the four samplers on an ecModel of yeast
+The last column of the table shows the result on an ecModel of yeast with 8,010 reactions, measured in MATLAB with a time limit of 4 hours per run. A split R-hat below 1.01 means that independent runs agree.
 
 | `method` | Samples | Result on the ecModel of yeast |
 | --- | --- | --- |
@@ -305,6 +308,7 @@ FVA gives the extremes of each reaction, one reaction at a time. A sampler draws
 | `'achr'` | points inside the solution space | split R-hat up to 10.2, so the runs do not agree |
 | `'chrr'` | points inside the solution space | no samples; the setup had not finished after 4.8 hours, when the job ended |
 | `'randomObjective'` (Python: `"random_objective"`) | corners of the solution space | not measured; each sample optimises a random objective of a few reactions; in MATLAB, the `usage_prot_*` reactions of an ecModel are not used as objectives |
+:::
 
 ::::{tab-set}
 :::{tab-item} Ⓜ️ MATLAB
