@@ -204,8 +204,8 @@ html_theme_options = {
         "image_dark": "_static/gecko-logo-white.png",
     },
     "announcement": (
-        "Pre-release GECKO <strong>4.0.0b3</strong>: the API may change before 4.0.0. "
-        "Stable: GECKO <strong>3.2.5</strong>, a MATLAB Add-On. "
+        "GECKO <strong>4.0.0</strong> and geckopy <strong>4.0.0</strong>. "
+        "Projects of GECKO 3 need changes: "
         '<a href="{upgrade}">Upgrade a GECKO 3 project</a> '
         '<a href="{release_notes}">Release notes</a>'
     ),

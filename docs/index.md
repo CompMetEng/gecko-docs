@@ -10,28 +10,24 @@
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-GECKO 4 needs [RAVEN](https://raven-docs.readthedocs.io/en/latest/) 3.0.0b3 or later. Clone the latest release:
+1. In MATLAB, open the **Home** tab and click **Add-Ons**. The Add-On Explorer opens.
+2. Install the [`RAVEN Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185617) (RAVEN 3) and the [`GECKO Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185629) (GECKO 4): search for the name, open the page and click **Add** or **Install**.
+3. In the MATLAB command window, run:
 
-```bash
-git clone --depth=1 https://github.com/CompMetEng/GECKO
-```
+   ```matlab
+   GECKOInstaller.install
+   ```
 
-Then run the installer in the GECKO folder in MATLAB:
-
-```matlab
-GECKOInstaller.install
-```
-
-The Add-Ons manager installs GECKO 3 and not the documented release.
+`GECKOInstaller.install` tests RAVEN and the solvers, and prints the version of GECKO.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```bash
-pip install "geckopy>=4.0.0b1"
+pip install geckopy
 ```
 
-The version specifier selects the GECKO 4 releases of geckopy, which are pre-releases, and the matching release of raven-toolbox. Without it, pip installs geckopy 2.0.2, the Python package of GECKO 2.
+The command also installs raven-toolbox, the Python counterpart of RAVEN.
 :::
 ::::
 
