@@ -151,13 +151,13 @@ updateKcatSources(ecModel);
 `updateKcatSources` prints the status of each source file and `assignKcats` the number of reactions that received a *k*{sub}`cat`:
 
 ```text
-         source            status                                    note
-    _________________    ___________    _______________________________________________________________
-    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
-    {'brenda'       }    {'current'}    {0x0 char                                                     }
-    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
-    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
-Kcats decided for 4998 of 4998 reactions.
+         source            status                                        note
+    _________________    ___________    ______________________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                                   }
+    {'brenda'       }    {'current'}    {0x0 char                                                            }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                            }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; a new job ('resubmit', true) records them'}
+Kcats decided for 4995 of 4995 reactions.
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -192,7 +192,7 @@ decisions, report = assign_kcats(ec_model)
 0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
+3  okp_kinform_h  current  no record of its inputs; a new job (resubmit=T...
 ```
 
 `assign_kcats` changes `ec_model` in place.

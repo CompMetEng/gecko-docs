@@ -157,18 +157,18 @@ report = updateKcatSources(ecModel);
 ```
 
 ```text
-         source            status                                    note
-    _________________    ___________    _______________________________________________________________
-    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
-    {'brenda'       }    {'current'}    {0x0 char                                                     }
-    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
-    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
-         source            status                                    note
-    _________________    ___________    _______________________________________________________________
-    {'custom'       }    {'skipped'}    {'curated by hand'                                            }
-    {'brenda'       }    {'current'}    {0x0 char                                                     }
-    {'ec_tree'      }    {'current'}    {0x0 char                                                     }
-    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; delete the file to gather it again'}
+         source            status                                        note
+    _________________    ___________    ______________________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                                   }
+    {'brenda'       }    {'current'}    {0x0 char                                                            }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                            }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; a new job ('resubmit', true) records them'}
+         source            status                                        note
+    _________________    ___________    ______________________________________________________________________
+    {'custom'       }    {'skipped'}    {'curated by hand'                                                   }
+    {'brenda'       }    {'current'}    {0x0 char                                                            }
+    {'ec_tree'      }    {'current'}    {0x0 char                                                            }
+    {'okp_kinform_h'}    {'current'}    {'no record of its inputs; a new job ('resubmit', true) records them'}
 ```
 :::
 :::{tab-item} 🐍 Python
@@ -188,12 +188,12 @@ print(report)
 0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
+3  okp_kinform_h  current  no record of its inputs; a new job (resubmit=T...
           source   status                                               note
 0         custom  skipped                                    curated by hand
 1         brenda  current
 2        ec_tree  current
-3  okp_kinform_h  current  no record of its inputs; delete the file to ga...
+3  okp_kinform_h  current  no record of its inputs; a new job (resubmit=T...
 ```
 :::
 ::::
@@ -264,8 +264,8 @@ Homolog kcats for 341 reactions written to /tmp/ecMyModel/data/kcats/homologs.ts
     {'ec_tree'      }    {'current' }    {0x0 char                                                     }
     {'homologs'     }    {'gathered'}    {0x0 char                                                     }
     {'okp_kinform_h'}    {'current' }    {'no record of its inputs; delete the file to gather it again'}
-Kcats decided for 4998 of 4998 reactions.
-Kcats decided for 4998 of 4998 reactions.
+Kcats decided for 4995 of 4995 reactions.
+Kcats decided for 4995 of 4995 reactions.
 ans =
   4x3 table
        stage        GroupCount    Percent
@@ -303,13 +303,13 @@ print(b["stage"].value_counts())
 
 ```text
 stage
-1           4018
+1           4015
 2            708
 standard     269
 isozymes       3
 Name: count, dtype: int64
 stage
-2           4295
+2           4292
 1            431
 standard     269
 isozymes       3

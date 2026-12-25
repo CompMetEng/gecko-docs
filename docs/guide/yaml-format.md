@@ -28,9 +28,10 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
 ```yaml
 !!omap
 - metaData: !!omap
-  - id: yeastGEM_develop
+  - id: yeastGEM_v9.1.2
   - name: The Consensus Genome-Scale Metabolic Model of Yeast
-  - date: "2026-02-26"
+  - version: 9.1.2
+  - date: "2026-12-23"
   - defaultLB: -1000.0
   - defaultUB: 1000.0
   - givenName: Eduard
@@ -79,7 +80,7 @@ The metaData section and the first metabolite of `ecYeastGEM.yml` in the `full_e
 | `generator` | the release that wrote the file: `GECKO <version>` from GECKO and `geckopy <version>` from geckopy |
 
 ```yaml
-  - description: Enzyme-constrained model of yeastGEM_develop
+  - description: Enzyme-constrained model of yeastGEM_v9.1.2
   - gecko_format: "4"
   - generator: GECKO <version>
 ```
