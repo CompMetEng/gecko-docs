@@ -17,14 +17,14 @@ An existing GECKO 3 project is converted to [project format 4](guide/data-folder
 
 1. Adapter: in MATLAB, an adapter class without `model_adapter.toml` gets one (`convertAdapterToToml`), and the methods that the class overrides are listed, because they need to be converted by hand. The fields `kcatAggregation`, `evotune.kcatSources` and `evotune.sigma0logSource` are listed as not carried over; their settings are `[kcat_sources.brenda] aggregation` and `[evotune.source_groups]` (see [Adapter classes](gecko3-to-gecko4.md#adapter-classes)). The class stays. `geckopy upgrade` lists the adapter as a step to do by hand and skips steps 2 and 3 for such a project.
 2. Custom *k*{sub}`cat` values: `data/customKcats.tsv` becomes `data/kcats/custom.tsv` (`convertCustomKcats` (Python `convert_custom_kcats`)). The *k*{sub}`cat` values are those that `applyCustomKcats` gives the ecModel, including which of two entries for the same reaction applies. The column `stoicho` is not copied, because the complex stoichiometry comes from `applyComplexData` (Python `apply_complex_data`).
-3. Stored predictions: `data/DLKcat.tsv` and stored OpenKineticsPredictor results become *k*{sub}`cat` source files (`kcatsFromDLKcat`, and `kcatsFromOKP` (Python `kcats_from_dlkcat`, and `kcats_from_okp`) with the option for stored results). No prediction is run.
+3. Stored predictions: `data/DLKcat.tsv` and stored OpenKineticsPredictor results become *k*{sub}`cat` source files (`kcatsFromDLKcat`, and `kcatsFromOKP` (Python `kcats_from_dlkcat`, and `kcats_from_okp`) with the option for stored results). The job, input and result files of an OpenKineticsPredictor job (`data/OKP*`) are moved to `legacy/<yyyy-mm-dd>/` once the source file exists. No prediction is run.
 4. Saved ecModels: The ecModels in `models/*.yml` made with GECKO 3 get their protein usage and pool reactions turned forward, and the entries of an enzyme that is listed once for each of its genes are merged (`upgradeEcModel` (Python `upgrade_ec_model`)).
 5. Project format: `project_format = 4` is written to `model_adapter.toml`.
 6. Scripts: the lines of the `.m` files of the project (in Python, the `.py` files) that call renamed or replaced functions are listed and not changed.
 
 Steps 2 and 3 need the full ecModel that the custom *k*{sub}`cat` values and the predictions are for. Without it they are listed and skipped.
 
-The originals of `data/customKcats.tsv` and of the ecModel files that are turned forward are moved to `legacy/<yyyy-mm-dd>/`, at their place in the folder tree. `model_adapter.toml` is changed in place, and the files with stored predictions stay where they are. A step that is done is left out, so the function can run again.
+The originals of `data/customKcats.tsv`, of the ecModel files that are turned forward and of the converted OpenKineticsPredictor files are moved to `legacy/<yyyy-mm-dd>/`, at their place in the folder tree. `model_adapter.toml` is changed in place, and `data/DLKcat.tsv` stays where it is. A step that is done is left out, so the function can run again.
 
 ## Run the upgrade
 
