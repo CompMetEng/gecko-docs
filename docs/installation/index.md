@@ -1,6 +1,6 @@
 # Install and upgrade
 
-GECKO is available as a MATLAB toolbox and as the Python package geckopy. Both implement the same procedure and reconstruct, simulate and analyse the same ecModels (see [GECKO and geckopy](../gecko-to-geckopy.md)). GECKO 4 and geckopy 4 are pre-releases.
+GECKO is available as a MATLAB toolbox and as the Python package geckopy. Both implement the same procedure and reconstruct, simulate and analyse the same ecModels (see [GECKO and geckopy](../gecko-to-geckopy.md)).
 
 ## Requirements
 
@@ -14,7 +14,7 @@ The starting point is a conventional constraint-based metabolic model, at genome
 
 - **MATLAB**. The test workflow of GECKO runs MATLAB R2024b; the repository states no minimum version
   ([MathWorks](https://mathworks.com/products/matlab.html)). No additional MathWorks toolboxes are required.
-- **RAVEN toolbox** version 3.0.0b3 or later ([repository](https://github.com/CompMetEng/RAVEN)), which provides the reconstruction functions GECKO builds on, and some of the functions used to simulate and analyse ecModels. GECKO 4 does not support RAVEN 2.
+- **RAVEN toolbox** version 3.0.0 or later ([repository](https://github.com/CompMetEng/RAVEN)), which provides the reconstruction functions GECKO builds on, and some of the functions used to simulate and analyse ecModels. GECKO 4 does not support RAVEN 2.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -34,7 +34,7 @@ Both toolboxes also need a linear-programming solver (see [Solver](#solver)). Pr
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Installation instructions are in the [RAVEN documentation](inv:raven:std:doc#installation/raven): the repository is downloaded with `git clone` or as a ZIP archive from GitHub. The MATLAB Add-On installs RAVEN 2, which GECKO 4 does not support. Instructions for installing the solver Gurobi are in the same page, under the section "Solver".
+Installation instructions are in the [RAVEN documentation](inv:raven:std:doc#installation/raven). The Add-On [`RAVEN Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185617) installs RAVEN 3. The Add-On of [RAVEN 2](https://www.mathworks.com/matlabcentral/fileexchange/112330) is another entry, and GECKO 4 does not support RAVEN 2. Instructions for installing the solver Gurobi are in the same page, under the section "Solver".
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -50,17 +50,19 @@ raven-toolbox is a dependency of geckopy and is installed with it (see [GECKO an
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-GECKO 4 is a pre-release. It is installed with `git` or from a ZIP archive of a release tag:
+**Add-Ons manager.** In MATLAB, open the **Home** tab, click **Add-Ons**, search for [`GECKO Toolbox`](https://www.mathworks.com/matlabcentral/fileexchange/185629), open its page and click **Add** or **Install**. The Add-On holds the BRENDA files, and MATLAB adds its folders to the path. GECKO 3 is [another entry](https://www.mathworks.com/matlabcentral/fileexchange/125960) with the same name, and MATLAB does not update it to GECKO 4. The Add-On of GECKO 3 is uninstalled first.
+
+**Git clone.**
 
 ```bash
 git clone --depth=1 https://github.com/CompMetEng/GECKO
 ```
 
-The clone is the latest release, the `main` branch. `--branch develop` selects the development version, and `--branch <tag>` selects a release tag. The tags and their ZIP archives are on the [tags page](https://github.com/CompMetEng/GECKO/tags) of the repository; a ZIP archive is extracted to a location with read and write access.
+The clone is the latest release, the `main` branch. `--branch develop` selects the development version, and `--branch <tag>` selects a release tag. The tags are on the [tags page](https://github.com/CompMetEng/GECKO/tags) of the repository.
 
-The [MATLAB Add-On](https://mathworks.com/help/matlab/matlab_env/get-add-ons.html) (Home → Add-Ons → Get Add-Ons → search "GECKO Toolbox") installs a GitHub release; the latest, v3.2.5, is GECKO 3 (see [GECKO 3 to GECKO 4](../gecko3-to-gecko4.md#staying-on-gecko-3)).
+**Full package.** `GECKO-<version>-full.zip` on the [releases page](https://github.com/CompMetEng/GECKO/releases) holds GECKO and the BRENDA files, which a clone downloads at first use. It is extracted to a location with read and write access.
 
-After cloning or extracting, navigate to the GECKO folder in MATLAB and install it, which adds the GECKO subfolders to the MATLAB path:
+After any of the three, run the installer. For a clone or an extracted package, navigate to the GECKO folder first; the installer then also adds the GECKO subfolders to the MATLAB path:
 
 ```matlab
 cd('path/to/GECKO')
@@ -70,13 +72,11 @@ GECKOInstaller.install
 :::{tab-item} 🐍 Python
 :sync: python
 
-The GECKO 4 releases of geckopy are pre-releases on PyPI. The version specifier in the command selects them, together with the matching release of raven-toolbox. Without it, pip installs geckopy 2.0.2, the Python package of GECKO 2:
-
 ```bash
-pip install "geckopy>=4.0.0b1"
+pip install geckopy
 ```
 
-The option `--pre` is not needed, and it also installs pre-releases of other dependencies, for example numpy and scipy. A version of geckopy is pinned with `==` and the version number from the [PyPI release history](https://pypi.org/project/geckopy/):
+The command also installs raven-toolbox. A version of geckopy is pinned with `==` and the version number from the [PyPI release history](https://pypi.org/project/geckopy/):
 
 ```bash
 pip install geckopy==<version>
@@ -90,10 +90,12 @@ pip install \
     git+https://github.com/CompMetEng/geckopy.git@develop
 ```
 
+`geckopy-<version>-full.zip` on the [releases page](https://github.com/CompMetEng/geckopy/releases) holds the package and the BRENDA files, which geckopy otherwise downloads at first use; its `README.txt` describes the installation. The Python dependencies are not included.
+
 The extra `geckopy[tutorial]` adds matplotlib for the plots of the tutorial.
 
 ```bash
-pip install "geckopy[tutorial]>=4.0.0b1"
+pip install "geckopy[tutorial]"
 ```
 
 geckopy installs the command-line tool `geckopy` with the subcommands `init` (new ecModel project), `upgrade` (GECKO 3 project to the GECKO 4 layout), `brenda-refresh`, `uniprot-download`, `kegg-download` and `adapter` (`adapter show` prints the parameters of a project).
@@ -125,13 +127,17 @@ python -c "from importlib.metadata import version; print(version('geckopy'))"
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
-Upgrading with any install method: run `GECKOInstaller.uninstall` first, regardless of how GECKO was installed: it clears the old GECKO folder from the MATLAB path so a later session does not warn about paths that no longer exist. Then update (the Add-On manager's Check for Updates, a fresh ZIP extract, or `git pull`) and run `GECKOInstaller.install` again.
+An Add-On is updated with **Check for Updates** in the Add-On Manager.
+
+For a clone or an extracted package, run `GECKOInstaller.uninstall` first, which removes the GECKO folders from the MATLAB path, so that a later session does not warn about folders that no longer exist. Then update with `git pull` or extract the new package, and run `GECKOInstaller.install` again.
+
+GECKO 3 is removed before GECKO 4 is installed, because the two have functions with the same names.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
 
 ```bash
-pip install --upgrade "geckopy>=4.0.0b1"
+pip install --upgrade geckopy
 ```
 :::
 ::::
@@ -144,11 +150,13 @@ A GECKO 3 project is converted to GECKO 4 with the steps of [Upgrade a GECKO 3 p
 :::{tab-item} Ⓜ️ MATLAB
 :sync: matlab
 
+An Add-On is uninstalled in the Add-On Manager. For a clone or an extracted package, run:
+
 ```matlab
 GECKOInstaller.uninstall
 ```
 
-The command removes the GECKO folders from the MATLAB path. Then delete the GECKO folder, or remove the Add-On in the Add-On Manager.
+The command removes the GECKO folders from the MATLAB path. Then delete the GECKO folder.
 :::
 :::{tab-item} 🐍 Python
 :sync: python
@@ -168,8 +176,6 @@ pip uninstall geckopy raven-toolbox
 | SCIP | Open source | In MATLAB, an alternative to HiGHS (`setRavenSolver('scip')`) |
 
 MATLAB reaches the solvers through RAVEN, Python through cobrapy. In MATLAB, `checkRaven` stores Gurobi as the solver when it works and HiGHS otherwise, unless another solver that works was stored before. `setRavenSolver('gurobi')` selects Gurobi. In Python, geckopy uses Gurobi when it is installed with a valid licence and HiGHS otherwise. The [RAVEN documentation](inv:raven:std:doc#installation/index) describes the solvers and their installation.
-
-The releases RAVEN 3.0.0b3 and geckopy 4.0.0b3 use GLPK when Gurobi does not work. In Python, `cobra.Configuration().solver = "scipy"` then selects HiGHS. RAVEN 3.0.0b3 does not support HiGHS, and it provides the SCIP interface for Windows only.
 
 :::{admonition} Avoid GLPK
 :class: tip

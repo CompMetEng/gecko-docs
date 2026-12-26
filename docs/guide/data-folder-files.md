@@ -15,7 +15,7 @@ A GECKO 4 project is a folder with a configuration file, input data, *k*{sub}`ca
 | `models/` | conventional GEM and saved ecModels |
 | `code/` | functions of the project, for example the MATLAB functions that `[matlab]` names. `createGECKOproject` creates this folder, and GECKO adds it to the MATLAB path |
 | `output/` | results, including `<model id>_kcatDecisions.tsv` written by `assignKcats` (Python `assign_kcats`) |
-| `legacy/<yyyy-mm-dd>/` | the originals of `data/customKcats.tsv` and of the ecModel files that `upgradeGECKOproject` (Python `upgrade_project`) converted |
+| `legacy/<yyyy-mm-dd>/` | the originals of `data/customKcats.tsv`, of the ecModel files and of the OpenKineticsPredictor files (`data/OKP*`) that `upgradeGECKOproject` (Python `upgrade_project`) converted |
 
 `createGECKOproject` (MATLAB) and `geckopy init` (Python) create the project with `model_adapter.toml`. `createGECKOproject` writes an adapter class instead with the option `'adapterFormat','class'`.
 
@@ -69,9 +69,9 @@ GECKO does not include BRENDA data. `fetchBrendaAsset` downloads the files `kcat
 | `DLKcat.tsv` | Input of a local DLKcat run in Docker and, after the run, its output | `kcatsFromDLKcat` (Python: `kcats_from_dlkcat`) with `via` `docker` writes, and with `via` `file` reads | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 | `DLKcat_run.txt` | The number of reactions that the last DLKcat run covered, when it covered a subset of the reactions | `kcatsFromDLKcat` (Python: `kcats_from_dlkcat`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 | `DLKcatIgnoreMets.tsv`, `DLKcatCurrencyMets.tsv` | Optional project copies of the metabolites left out of the DLKcat and OKP input and the homolog search (names with SMILES; pairs of currency metabolites). Default: the toolbox files | `kcatsFromOKP`, `kcatsFromDLKcat`, `kcatsFromHomologs` (Python `kcats_from_okp`, `kcats_from_dlkcat`, `kcats_from_homologs`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
-| `OKP.csv` | Input of the last OpenKineticsPredictor job | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
-| `OKP_job_<method>.txt`, `OKP_output_<method>.csv` | The job and the result of the OKP method | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
-| `OKP_job.txt`, `OKP_output.csv` | The job and the result of a job, written by earlier versions of GECKO. `kcatsFromOKP` adopts them for its method when no job of that method exists | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
+| `OKP.csv` | Input of the last OpenKineticsPredictor job; deleted with the job file | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
+| `OKP_job_<method>.txt` | The submitted job of the OKP method; deleted when its result is written to `data/kcats/okp_<method>.tsv` | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
+| `OKP_output_<method>.csv`, `OKP_job.txt`, `OKP_output.csv` | The result of a job, and the job and result without a method in the name, written by the beta versions of GECKO 4. `upgradeGECKOproject` (Python `upgrade_project`) writes the source file from them and moves them to `legacy` | `kcatsFromOKP` (Python: `kcats_from_okp`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 | `okpApiKey.txt` | The API key of OpenKineticsPredictor, read when the environment variable `OKP_API_KEY` is not set | `kcatsFromOKP`, `kcatsFromDLKcat` (Python: `kcats_from_okp`, `kcats_from_dlkcat`) | [Choose the *k*{sub}`cat` sources](kcat-sources.md) |
 
 ## Proteomics, flux data and tuning data

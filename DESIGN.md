@@ -36,8 +36,8 @@ One documentation site for **GECKO**, the MATLAB toolbox, and **geckopy**, its P
 
 - **Menu**: Install and upgrade, Guide, Reference. A fourth entry, Defaults and evidence, is added when the first study is public. The pages that the menu does not hold (release notes, Citations) are in the footer.
 - **Home** (`docs/index.md`), in this order, as on raven-docs:
-  - a tagline, and the banner above the page, which names the documented version, says that it is a pre-release, names the stable version with the way to install it, and links the upgrade page and the release notes;
-  - *Installation*: one way per language, in the tabs MATLAB and Python. The Python tab says why `pip install` needs the version specifier. The MATLAB tab says that GECKO needs RAVEN 3 and that the Add-On installs GECKO 3. One link leads to the page Install and upgrade, which has the other ways;
+  - a tagline, and the banner above the page, which names the documented versions and links the upgrade page and the release notes;
+  - *Installation*: one way per language, in the tabs MATLAB and Python. The MATLAB tab installs the Add-Ons of RAVEN 3 and GECKO 4. One link leads to the page Install and upgrade, which has the other ways;
   - *Where to start*: one line per kind of reader, with links;
   - *All tasks*: every guide page by group, from the toctrees of `docs/guide/index.md` (`docs/_ext/task_list.py`);
   - *Help*: the discussions and the issues of both repositories.

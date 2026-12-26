@@ -175,7 +175,7 @@ Download the v3.2.5 archive from the [GitHub releases page](https://github.com/S
 :::
 :::{tab-item} MATLAB (Add-On)
 
-The [MATLAB Add-On](https://mathworks.com/help/matlab/matlab_env/get-add-ons.html) (Home → Add-Ons → Get Add-Ons → search "GECKO Toolbox") installs v3.2.5, the latest stable release.
+The [Add-On of GECKO 3](https://www.mathworks.com/matlabcentral/fileexchange/125960) installs v3.2.5. The Add-On of [GECKO 4](https://www.mathworks.com/matlabcentral/fileexchange/185629) is another entry with the same name.
 :::
 ::::
 
